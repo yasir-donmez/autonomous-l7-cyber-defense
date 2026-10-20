@@ -102,6 +102,7 @@ Web paneli üzerindeki sağ taraftaki **"Jüri Sunum Kılavuzu"** butonlarını 
 ## 📚 Dokümantasyon Dizini
 
 - **[ARCHITECTURE.md](ARCHITECTURE.md):** Ayrıntılı MAPE-K kapalı döngü tasarımı ve güvenlik sınırları (Guardrails).
+- **[AJANLAR_VE_PROMPTLAR.md](AJANLAR_VE_PROMPTLAR.md):** 4 savunma ajanının görevleri, yetenekleri, tam sistem istemleri (prompts) ve canlı düşünce akışı (scratchpad) mekanizmaları.
 - **[JURI_DEMO_KILAVUZU.md](JURI_DEMO_KILAVUZU.md):** Tez jürisi ve danışman sunumu için adım adım konuşma metni ve senaryo kılavuzu.
 - **[API_DOKUMANTASYONU.md](API_DOKUMANTASYONU.md):** Savunma ajanı ve mikroservis REST API uç noktaları.
 - **[SUNUM_NOTLARI.md](SUNUM_NOTLARI.md):** 9 slaytlık sunum slaytı rehberi.
