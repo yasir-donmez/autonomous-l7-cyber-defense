@@ -59,56 +59,53 @@ async def closed_loop_worker():
                 }
             )
 
-            # 2. ANALYZE STEP
+            # 2. ANALYZE STEP (Saldırı Analisti - LLM 1)
             t1 = time.time()
             diagnosis = diagnostician.analyze(window_stats)
             diag_dur = round((time.time() - t1) * 1000, 1)
 
             diag_detail = AgentStepDetail(
-                agent="TEŞHİS",
-                status="ALERT" if diagnosis.is_threat else ("WARN" if diagnosis.is_flash_crowd else "NORMAL"),
+                agent="ANALİST (LLM 1)",
+                status="ALERT" if diagnosis.is_threat else "NORMAL",
                 duration_ms=diag_dur,
                 summary=f"{diagnosis.threat_type} (Güven: %{int(diagnosis.confidence*100)})",
                 thought=diagnosis.thought_process,
+                tool_calls=diagnosis.tool_calls,
                 details={
                     "threat_type": diagnosis.threat_type,
                     "is_threat": diagnosis.is_threat,
                     "confidence": diagnosis.confidence,
-                    "attacker_ips": diagnosis.attacker_ips,
-                    "is_flash_crowd": diagnosis.is_flash_crowd,
-                    "recommended_action": diagnosis.recommended_action,
+                    "target_ip": diagnosis.target_ip,
+                    "candidate_action": diagnosis.candidate_action,
+                    "forensic_evidence": diagnosis.forensic_evidence,
                     "thought_process": diagnosis.thought_process
                 }
             )
 
-            # 3. PLAN STEP
+            # 3. PLAN & VERIFY STEP (Güvenlik Müfettişi / Critic - LLM 2)
             t2 = time.time()
-            proposals = responder.plan(diagnosis)
+            proposals, verification = responder.plan(diagnosis, window_stats)
             plan_dur = round((time.time() - t2) * 1000, 1)
 
-            if proposals:
-                approved_cnt = sum(1 for p in proposals if p.approved_by_guardrails)
-                plan_summary = f"{len(proposals)} eylem planlandı ({approved_cnt} onaylandı)"
-                plan_thought = (
-                    f"Allowlist denetimi yapıldı: Hedef ({', '.join(p.target for p in proposals)}) "
-                    f"kritik sistem bileşeni değil. Engelleme onaylandı."
-                )
-            else:
-                plan_summary = "Müdahale gerekmiyor"
-                plan_thought = "Trafik normal sınırlar içinde, savunma eylemi planlanmadı."
+            critic_status = "ALERT" if (diagnosis.is_threat and verification.verdict == "APPROVED") else ("WARN" if verification.verdict == "VETOED" else "NORMAL")
+            plan_summary = f"Karar: {verification.verdict} ({verification.approved_action})" if diagnosis.is_threat else "Sistem Normal (Onaylandı)"
 
             plan_detail = AgentStepDetail(
-                agent="MÜDAHALE",
-                status="ALERT" if any(p.approved_by_guardrails for p in proposals) else "NORMAL",
+                agent="MÜFETTİŞ (LLM 2)",
+                status=critic_status,
                 duration_ms=plan_dur,
                 summary=plan_summary,
-                thought=plan_thought,
+                thought=verification.verifier_thought,
+                tool_calls=verification.tool_calls,
                 details={
+                    "verdict": verification.verdict,
+                    "approved_action": verification.approved_action,
+                    "service_impact": verification.service_impact,
                     "proposals": [p.model_dump() for p in proposals]
                 }
             )
 
-            # 4. EXECUTE STEP
+            # 4. EXECUTE STEP (Uygulayıcı Ajan)
             t3 = time.time()
             executor.execute_proposals(proposals)
             exec_dur = round((time.time() - t3) * 1000, 1)

@@ -2,11 +2,12 @@ import json
 import httpx
 from typing import List, Dict, Any, Optional
 from agents.config import OLLAMA_BASE_URL, OLLAMA_MODEL, LLM_TIMEOUT
-from agents.models import WindowStats, DiagnosisReport
+from agents.models import WindowStats, IndictmentReport
+from agents.tools import SecurityInvestigationTools
 from agents.state import system_state
 
-SYSTEM_PROMPT = """You are an autonomous Cybersecurity Diagnostician AI Agent.
-Analyze the provided traffic indicators and output your thought process (scratchpad) in Turkish, followed by the threat classification.
+ANALYST_SYSTEM_PROMPT = """You are a Senior Cyber Threat Analyst AI Agent (LLM 1).
+Analyze the network traffic indicators AND forensic tool investigation findings to produce an indictment report (Scratchpad).
 
 Categories:
 - BRUTEFORCE: High authentication failure rate (401/403) targeting login endpoints from an IP.
@@ -18,13 +19,13 @@ Categories:
 
 You MUST respond ONLY with a strict JSON object:
 {
-  "thought_process": "Analist düşünce akışı (scratchpad): Trafikte ne gözlemlendi? Sayılar, tekil IP ve hata oranları neye işaret ediyor? Neden bu karara varıldı? (Türkçe 2-3 cümle)",
+  "thought_process": "Adli Analist Düşünce Akışı: Araçlarla toplanan deliller (User-Agent, durum kodları, hedef URL'ler) neyi gösteriyor? Hata oranları ve geçmiş sabıka kaydı ne anlama geliyor? Neden bu sonuca vardın? (Türkçe 2-3 canlı cümle)",
   "threat_type": "NORMAL" | "DOS" | "DDOS" | "BRUTEFORCE" | "SCANNING" | "FLASH_CROWD",
   "is_threat": boolean,
   "confidence": float,
-  "attacker_ips": ["string"],
-  "is_flash_crowd": boolean,
-  "recommended_action": "block_at_gateway" | "observe"
+  "target_ip": "string",
+  "candidate_action": "block_at_gateway" | "observe" | "rate_limit",
+  "forensic_evidence": "Bulunan delil özeti (Örn: 14 başarısız login isteği, User-Agent: python-requests)"
 }
 """
 
@@ -33,31 +34,19 @@ class DiagnosticianAgent:
         self.base_url = base_url
         self.model = model
 
-    def tool_top_sources(self) -> List[dict]:
-        if not system_state.window_history:
-            return []
-        latest = system_state.window_history[-1]
-        return [ip.model_dump() for ip in latest.top_ips]
-
-    def tool_endpoint_distribution(self) -> Dict[str, int]:
-        if not system_state.window_history:
-            return {}
-        return system_state.window_history[-1].endpoints
-
-    def analyze(self, current_window: WindowStats) -> DiagnosisReport:
+    def analyze(self, current_window: WindowStats) -> IndictmentReport:
         if current_window.total_requests == 0:
-            return DiagnosisReport(
+            return IndictmentReport(
                 is_threat=False,
                 threat_type="NORMAL",
                 confidence=1.0,
-                attacker_ips=[],
-                is_flash_crowd=False,
+                target_ip="",
+                candidate_action="observe",
+                forensic_evidence="Trafik tespit edilmedi",
                 thought_process="Pencerede herhangi bir ağ trafiği tespit edilmedi, sistem beklemede.",
-                reasoning_tr="Pencerede hiç trafik tespit edilmedi.",
-                recommended_action="observe"
+                tool_calls=[]
             )
 
-        # Pre-calculated indicators to guide LLM reasoning
         tot = max(current_window.total_requests, 1)
         single_ratio = current_window.max_req_per_ip / tot
 
@@ -67,9 +56,23 @@ class DiagnosticianAgent:
         scanning = (current_window.unique_endpoints >= 4 and current_window.error_rate >= 0.30)
         flash_crowd = (current_window.unique_ips >= 5 and current_window.error_rate <= 0.05 and current_window.req_per_sec >= 15)
 
-        # Identify bad IPs
         bad_auth_ips = [ip.ip for ip in current_window.top_ips if ip.auth_fail_count >= 2]
         dominant_ips = [ip.ip for ip in current_window.top_ips if ip.req_count >= 10]
+
+        candidate_ip = bad_auth_ips[0] if bad_auth_ips else (dominant_ips[0] if dominant_ips else (current_window.top_ips[0].ip if current_window.top_ips else ""))
+
+        # 1. TOOL CALLS: Adli delil toplama (Sadece şüpheli durumlarda çağrılır)
+        tool_calls = []
+        forensic_tool_data = {}
+        if candidate_ip and (high_auth_fails or extreme_single or extreme_multi or scanning):
+            tool1 = SecurityInvestigationTools.inspect_ip_payloads(candidate_ip, limit=5)
+            tool2 = SecurityInvestigationTools.query_ip_history(candidate_ip, lookback_seconds=30)
+            tool_calls.extend([tool1, tool2])
+            forensic_tool_data = {
+                "inspected_ip": candidate_ip,
+                "payload_analysis": tool1.output,
+                "behavioral_history": tool2.output
+            }
 
         indicators = {
             "high_auth_failures": high_auth_fails,
@@ -82,36 +85,49 @@ class DiagnosticianAgent:
                 "req_per_sec": round(current_window.req_per_sec, 1),
                 "unique_ips": current_window.unique_ips,
                 "error_rate": round(current_window.error_rate, 2),
-                "auth_fail_rate": round(current_window.auth_fail_rate, 2),
-                "unique_endpoints": current_window.unique_endpoints
+                "auth_fail_rate": round(current_window.auth_fail_rate, 2)
             },
-            "candidate_attacker_ips": bad_auth_ips if high_auth_fails else (dominant_ips[:2] if (extreme_single or extreme_multi) else [])
+            "candidate_attacker_ip": candidate_ip,
+            "forensic_tool_findings": forensic_tool_data
         }
 
-        user_content = f"Traffic Window Indicators:\n{json.dumps(indicators, ensure_ascii=False, indent=2)}"
+        user_content = f"Traffic Window & Forensic Investigation:\n{json.dumps(indicators, ensure_ascii=False, indent=2)}"
 
-        report = self._call_ollama(user_content)
-        if report:
-            if not report.thought_process or len(report.thought_process.strip()) < 5:
-                report.thought_process = report.reasoning_tr or f"{report.threat_type} analizi tamamlandı."
-            
+        report_dict = self._call_ollama(user_content)
+        if report_dict:
+            thought = report_dict.get("thought_process", "")
+            threat_type = report_dict.get("threat_type", "NORMAL")
+            is_threat = report_dict.get("is_threat", False)
+            evidence = report_dict.get("forensic_evidence", f"{threat_type} incelemesi tamamlandı.")
+            target = report_dict.get("target_ip", candidate_ip)
+
             system_state.log_thought(
-                "TEŞHİS",
-                f"💭 {report.thought_process} ➔ Sonuç: {report.threat_type} (%{int(report.confidence*100)})",
-                level="ALERT" if report.is_threat else "INFO"
+                "ANALİST",
+                f"🔍 {thought} ➔ İddia: {threat_type} (Hedef: {target})",
+                level="ALERT" if is_threat else "INFO"
             )
-            return report
 
-        # Fallback if Ollama timeout/error
-        system_state.log_thought("TEŞHİS", "Ollama yanıt vermedi; acil durum kural motoru devreye girdi.", level="WARN")
-        return self._heuristic_fallback(current_window)
+            return IndictmentReport(
+                is_threat=is_threat,
+                threat_type=threat_type,
+                confidence=float(report_dict.get("confidence", 0.90)),
+                target_ip=target,
+                candidate_action=report_dict.get("candidate_action", "block_at_gateway" if is_threat else "observe"),
+                forensic_evidence=evidence,
+                thought_process=thought,
+                tool_calls=tool_calls
+            )
 
-    def _call_ollama(self, user_content: str) -> Optional[DiagnosisReport]:
+        # Fallback if Ollama timeout
+        system_state.log_thought("ANALİST", "Ollama yanıt vermedi; acil durum kural motoru devrede.", level="WARN")
+        return self._heuristic_fallback(current_window, candidate_ip, tool_calls)
+
+    def _call_ollama(self, user_content: str) -> Optional[dict]:
         url = f"{self.base_url}/api/chat"
         payload = {
             "model": self.model,
             "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "system", "content": ANALYST_SYSTEM_PROMPT},
                 {"role": "user", "content": user_content}
             ],
             "stream": False,
@@ -125,68 +141,45 @@ class DiagnosticianAgent:
                 if resp.status_code == 200:
                     data = resp.json()
                     content = data.get("message", {}).get("content", "").strip()
-                    parsed = json.loads(content)
-                    
-                    # Ensure thought_process is saved to reasoning_tr if missing
-                    if "thought_process" in parsed and not parsed.get("reasoning_tr"):
-                        parsed["reasoning_tr"] = parsed["thought_process"]
-                    elif "reasoning_tr" in parsed and not parsed.get("thought_process"):
-                        parsed["thought_process"] = parsed["reasoning_tr"]
-
-                    return DiagnosisReport(**parsed)
+                    return json.loads(content)
         except Exception:
             return None
 
-    def _heuristic_fallback(self, w: WindowStats) -> DiagnosisReport:
-        top_ips = [ip.ip for ip in w.top_ips]
-
+    def _heuristic_fallback(self, w: WindowStats, target_ip: str, tool_calls: list) -> IndictmentReport:
         if w.auth_fail_rate > 0.25 and w.total_requests >= 5:
-            bad_ips = [ip.ip for ip in w.top_ips if ip.auth_fail_count >= 2]
-            target_ip = bad_ips[0] if bad_ips else (top_ips[0] if top_ips else "172.18.0.8")
-            thought = f"{target_ip} IP adresinden arka arkaya başarısız parola denemeleri tespit edildi (%{int(w.auth_fail_rate*100)} yetki hatası). Bu durum açık bir parola tahmin saldırısıdır."
-            return DiagnosisReport(
+            thought = f"inspect_ip_payloads aracıyla yapılan incelemede {target_ip} adresinden sürekli 401 yetki hatası alındığı saptandı. Parola deneme saldırısı tespit edildi."
+            return IndictmentReport(
                 is_threat=True,
                 threat_type="BRUTEFORCE",
                 confidence=0.95,
-                attacker_ips=[target_ip],
+                target_ip=target_ip,
+                candidate_action="block_at_gateway",
+                forensic_evidence=f"{target_ip} üzerinden %{int(w.auth_fail_rate*100)} yetki hatası",
                 thought_process=thought,
-                reasoning_tr=thought,
-                recommended_action="block_at_gateway"
+                tool_calls=tool_calls
             )
 
         if w.req_per_sec >= 15:
-            dominant_ip = top_ips[0] if top_ips else "172.18.0.8"
-            thought = f"{dominant_ip} adresinden gelen saniyede {w.req_per_sec:.1f} istek sunucu kapasitesini zorluyor. Tekil kaynaklı DoS saldırısı olarak değerlendirildi."
-            return DiagnosisReport(
+            thought = f"{target_ip} adresinden saniyede {w.req_per_sec:.1f} istek gönderiliyor. DoS saldırısı olarak değerlendirildi."
+            return IndictmentReport(
                 is_threat=True,
                 threat_type="DOS",
                 confidence=0.90,
-                attacker_ips=[dominant_ip],
+                target_ip=target_ip,
+                candidate_action="block_at_gateway",
+                forensic_evidence=f"Aşırı istek hızı: {w.req_per_sec:.1f} req/s",
                 thought_process=thought,
-                reasoning_tr=thought,
-                recommended_action="block_at_gateway"
+                tool_calls=tool_calls
             )
 
-        if w.unique_endpoints >= 4 and w.error_rate >= 0.30:
-            scanner_ip = top_ips[0] if top_ips else "172.18.0.8"
-            thought = f"{scanner_ip} adresinden mevcut olmayan uç noktalara ({w.unique_endpoints} farklı URL) yönelik dizin taraması (404) yapılıyor."
-            return DiagnosisReport(
-                is_threat=True,
-                threat_type="SCANNING",
-                confidence=0.88,
-                attacker_ips=[scanner_ip],
-                thought_process=thought,
-                reasoning_tr=thought,
-                recommended_action="block_at_gateway"
-            )
-
-        thought = "Trafik parametreleri olağan sınırlar içerisinde. Sistem kararlı ve meşru kullanıcılar hizmet alıyor."
-        return DiagnosisReport(
+        thought = "Trafik parametreleri ve adli göstergeler olağan sınırlar içerisinde. Sistem kararlı."
+        return IndictmentReport(
             is_threat=False,
             threat_type="NORMAL",
             confidence=1.0,
-            attacker_ips=[],
+            target_ip="",
+            candidate_action="observe",
+            forensic_evidence="Temiz trafik akışı",
             thought_process=thought,
-            reasoning_tr=thought,
-            recommended_action="observe"
+            tool_calls=tool_calls
         )

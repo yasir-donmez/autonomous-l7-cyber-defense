@@ -46,6 +46,7 @@ interface AgentStepDetail {
   duration_ms: number;
   summary: string;
   thought?: string;
+  tool_calls?: Array<{ tool_name: string; arguments: any; output: any; duration_ms: number }>;
   details: Record<string, any>;
 }
 
@@ -796,7 +797,7 @@ export default function Dashboard() {
                           </div>
                         </div>
 
-                        {/* Step 2: Analyze (Diagnostician LLM with Scratchpad) */}
+                        {/* Step 2: Saldırı Analisti (LLM 1 - Threat Hunter) */}
                         <div className={`p-3.5 rounded-xl border flex flex-col justify-between ${
                           cycle.threat_detected 
                             ? "bg-purple-950/20 border-purple-800/80 text-purple-200" 
@@ -805,7 +806,7 @@ export default function Dashboard() {
                           <div>
                             <div className="flex items-center justify-between text-xs mb-2">
                               <span className="font-bold text-purple-400 flex items-center gap-1.5">
-                                <BrainIcon className="w-3.5 h-3.5" /> Yapay Zeka Teşhisi
+                                <BrainIcon className="w-3.5 h-3.5" /> Saldırı Analisti (LLM 1)
                               </span>
                               <span className="text-[10px] font-mono text-slate-500">
                                 {diagMs} ms
@@ -823,10 +824,18 @@ export default function Dashboard() {
                               )}
                             </div>
 
+                            {/* Forensic Evidence Badge if available */}
+                            {cycle.diagnostician_step?.details?.forensic_evidence && cycle.threat_detected && (
+                              <div className="mb-2 text-[10px] font-mono text-cyan-300 bg-cyan-950/50 p-1.5 rounded border border-cyan-800/60 flex items-center gap-1">
+                                <span>🛠️ Adli Delil:</span>
+                                <span className="truncate">{cycle.diagnostician_step.details.forensic_evidence}</span>
+                              </div>
+                            )}
+
                             {/* Prominent AI Scratchpad / Thought Process */}
                             <div className="p-2.5 rounded-lg bg-slate-950/70 border border-purple-900/50 space-y-1">
                               <div className="text-[10px] font-bold text-purple-300 tracking-wide uppercase flex items-center gap-1">
-                                <span>💭 Düşünce Akışı (Scratchpad):</span>
+                                <span>💭 Analist Düşünce Akışı:</span>
                               </div>
                               <p className="text-[11px] text-purple-100/90 leading-relaxed italic font-sans">
                                 "{cycle.diagnostician_step?.thought || cycle.diagnostician_step?.details?.thought_process || cycle.diagnostician_step?.summary || "Analiz tamamlandı."}"
@@ -835,7 +844,7 @@ export default function Dashboard() {
                           </div>
                         </div>
 
-                        {/* Step 3: Plan (Responder & Guardrail) */}
+                        {/* Step 3: Güvenlik Müfettişi (LLM 2 - Safety Critic & Verifier) */}
                         <div className={`p-3.5 rounded-xl border flex flex-col justify-between ${
                           cycle.threat_detected 
                             ? "bg-amber-950/20 border-amber-800/80 text-amber-200" 
@@ -844,21 +853,41 @@ export default function Dashboard() {
                           <div>
                             <div className="flex items-center justify-between text-xs mb-2">
                               <span className="font-bold text-amber-400 flex items-center gap-1.5">
-                                <Shield className="w-3.5 h-3.5" /> Müdahale Planı
+                                <Shield className="w-3.5 h-3.5" /> Güvenlik Müfettişi (LLM 2)
                               </span>
                               <span className="text-[10px] font-mono text-slate-500">
                                 {respMs} ms
                               </span>
                             </div>
-                            <div className="text-xs font-semibold text-slate-200">
-                              {cycle.responder_step?.summary || "Müdahale planı"}
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-xs font-semibold text-slate-200">
+                                {cycle.responder_step?.summary || "Denetim Tamamlandı"}
+                              </span>
+                              {cycle.responder_step?.details?.verdict && (
+                                <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold border ${
+                                  cycle.responder_step.details.verdict === "APPROVED" 
+                                    ? "bg-emerald-950 text-emerald-300 border-emerald-800"
+                                    : "bg-rose-950 text-rose-300 border-rose-800"
+                                }`}>
+                                  {cycle.responder_step.details.verdict}
+                                </span>
+                              )}
                             </div>
-                            <div className="mt-2 text-[11px] text-slate-300 leading-relaxed bg-slate-950/70 p-2.5 rounded-lg border border-amber-900/50">
-                              <div className="text-[10px] font-bold text-amber-300 uppercase tracking-wide mb-1">
-                                🛡️ Güvenlik Sınırı (Guardrail):
+
+                            {/* Service Impact Probe Badge */}
+                            {cycle.responder_step?.details?.service_impact && (
+                              <div className="mb-2 text-[10px] font-mono text-amber-300 bg-amber-950/50 p-1.5 rounded border border-amber-800/60 flex items-center gap-1">
+                                <span>🩺 Sistem Durumu:</span>
+                                <span className="truncate">{cycle.responder_step.details.service_impact}</span>
                               </div>
-                              <p className="font-sans text-amber-100/90">
-                                {cycle.responder_step?.thought || "Allowlist denetimi yapıldı; sistem bileşenleri koruma altında."}
+                            )}
+
+                            <div className="p-2.5 rounded-lg bg-slate-950/70 border border-amber-900/50 space-y-1">
+                              <div className="text-[10px] font-bold text-amber-300 uppercase tracking-wide flex items-center gap-1">
+                                <span>⚖️ Müfettiş Karar Muhakemesi:</span>
+                              </div>
+                              <p className="text-[11px] text-amber-100/90 leading-relaxed italic font-sans">
+                                "{cycle.responder_step?.thought || "Allowlist ve güvenlik politikası denetimi doğrulandı."}"
                               </p>
                             </div>
                           </div>

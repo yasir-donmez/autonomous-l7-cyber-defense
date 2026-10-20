@@ -29,6 +29,9 @@ class SystemState:
         # Backup redirection state
         self.payment_backup_active: bool = False
 
+        # Raw requests buffer for forensic tools (last 1000 requests)
+        self.raw_requests_buffer: List[dict] = []
+
         # Grouped Multi-Agent Cycles (last 30 cycles)
         self.cycles: List[CycleRecord] = []
         self.cycle_counter: int = 1
@@ -37,6 +40,11 @@ class SystemState:
         self.window_history.append(stats)
         if len(self.window_history) > 60:
             self.window_history.pop(0)
+
+    def add_raw_requests(self, entries: List[dict]):
+        self.raw_requests_buffer.extend(entries)
+        if len(self.raw_requests_buffer) > 1000:
+            self.raw_requests_buffer = self.raw_requests_buffer[-1000:]
 
     def log_thought(self, agent: str, message: str, level: str = "INFO"):
         entry = ScratchpadEntry(

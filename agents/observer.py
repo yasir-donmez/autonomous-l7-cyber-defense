@@ -115,6 +115,8 @@ class ObserverAgent:
         )
 
         system_state.add_window(stats)
+        if entries:
+            system_state.add_raw_requests(entries)
         
         # Log thought if traffic exists
         if total_reqs > 0:
