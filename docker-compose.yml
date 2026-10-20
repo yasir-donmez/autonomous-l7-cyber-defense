@@ -1,0 +1,122 @@
+version: '3.8'
+
+networks:
+  app-net:
+    name: app-net
+    driver: bridge
+
+volumes:
+  nginx_logs:
+  shared_config:
+
+services:
+  gateway:
+    build:
+      context: ./gateway
+    container_name: nginx-gateway
+    ports:
+      - "80:80"
+    volumes:
+      - nginx_logs:/var/log/nginx
+      - ./gateway/conf.d:/etc/nginx/conf.d
+    networks:
+      - app-net
+    restart: unless-stopped
+
+  auth-service:
+    build:
+      context: ./services/auth_service
+    container_name: auth-service
+    networks:
+      - app-net
+    restart: unless-stopped
+
+  order-service:
+    build:
+      context: ./services/order_service
+    container_name: order-service
+    volumes:
+      - shared_config:/config
+    environment:
+      - PRIMARY_PAYMENT_URL=http://payment-service:8000
+      - BACKUP_PAYMENT_URL=http://payment-backup:8000
+      - CONFIG_FILE_PATH=/config/payment_target.json
+    networks:
+      - app-net
+    restart: unless-stopped
+
+  payment-service:
+    build:
+      context: ./services/payment_service
+    container_name: payment-service
+    environment:
+      - SERVICE_NAME=payment-service
+      - IS_BACKUP=false
+    networks:
+      - app-net
+    restart: unless-stopped
+
+  payment-backup:
+    build:
+      context: ./services/payment_service
+    container_name: payment-backup
+    environment:
+      - SERVICE_NAME=payment-backup
+      - IS_BACKUP=true
+    networks:
+      - app-net
+    restart: unless-stopped
+
+  defense-agent:
+    build:
+      context: ./agents
+    container_name: defense-agent
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./agents:/app/agents
+      - nginx_logs:/var/log/nginx
+      - ./gateway/conf.d:/etc/nginx/conf.d
+      - /var/run/docker.sock:/var/run/docker.sock
+      - shared_config:/config
+    environment:
+      - LOG_FILE_PATH=/var/log/nginx/access.json.log
+      - BLOCKLIST_FILE_PATH=/etc/nginx/conf.d/blocklist.conf
+      - NGINX_CONTAINER_NAME=nginx-gateway
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - OLLAMA_MODEL=llama3.2:3b
+      - WINDOW_SIZE_SECONDS=3
+      - DEFAULT_QUARANTINE_TTL=30
+      - AUTH_SERVICE_URL=http://auth-service:8000/health
+      - ORDER_SERVICE_URL=http://order-service:8000/health
+      - PAYMENT_SERVICE_URL=http://payment-service:8000/health
+      - PAYMENT_BACKUP_URL=http://payment-backup:8000/health
+      - ORDER_ADMIN_URL=http://order-service:8000/admin/payment-target
+    networks:
+      - app-net
+    depends_on:
+      - gateway
+      - auth-service
+      - order-service
+      - payment-service
+      - payment-backup
+    restart: unless-stopped
+
+  attacker:
+    build:
+      context: ./simulation
+    container_name: attacker-container
+    networks:
+      - app-net
+    restart: unless-stopped
+
+  locust-traffic:
+    build:
+      context: ./simulation
+    container_name: locust-traffic
+    command: locust -f locustfile.py --host=http://gateway --headless -u 5 -r 1
+    networks:
+      - app-net
+    depends_on:
+      - gateway
+    restart: unless-stopped
