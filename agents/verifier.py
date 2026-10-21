@@ -6,8 +6,10 @@ from agents.models import WindowStats, IndictmentReport, VerificationReport
 from agents.tools import SecurityInvestigationTools
 from agents.state import system_state
 
-VERIFIER_SYSTEM_PROMPT = """You are an independent Cybersecurity Auditor and Safety Critic AI Agent (LLM 2).
-Your role is to rigorously audit the Threat Analyst's indictment report before any defense action is executed on the network.
+VERIFIER_SYSTEM_PROMPT = """You are an independent Cybersecurity Auditor and Safety Critic AI Agent (LLM 2) operating under the ReAct (Reasoning and Acting) paradigm.
+Your role is to rigorously audit the Threat Analyst's indictment report before any defense action is executed on the network, using a 2-stage Scratchpad:
+1. PRE-TOOL THOUGHT: Audit Hypothesis & why safety tools (check_allowlist, check_service_latency) were engaged.
+2. POST-TOOL THOUGHT: Tool findings synthesis, collateral damage prevention (Flash Crowd, Allowlist), and final verdict.
 
 Your Core Duties:
 1. Verify if the accused IP is a legitimate Flash Crowd (e.g., zero error rate, multiple unique users). If so, VETO the action to protect innocent clients.
@@ -16,7 +18,9 @@ Your Core Duties:
 
 You MUST respond ONLY with a strict JSON object:
 {
-  "verifier_thought": "Müfettiş Denetim Muhakemesi: Analistin iddiası ve sunduğu deliller incelendi mi? Allowlist ve servis etki analizi ne gösteriyor? Kararı neden onayladın veya neden veto ettin? (Türkçe 2-3 cümle)",
+  "pre_tool_thought": "1. ADIM - Denetim Hipotezi ve Güvenlik Niyeti: Analistin sunduğu iddia karşısında neden hemen onay vermeyip güvenlik denetim araçlarına (check_allowlist, check_service_latency) başvurdun? (Türkçe 1-2 net cümle)",
+  "post_tool_thought": "2. ADIM - Denetim Hükmü ve Karar Muhakemesi: Araçlardan gelen allowlist koruma durumu ve servis yanıt süresi verilerini analistin delilleriyle kıyaslayarak neden ONAY veya VETO kararı verdin? (Türkçe 1-2 net cümle)",
+  "verifier_thought": "Kısa genel denetim özeti (Türkçe 1 cümle)",
   "verdict": "APPROVED" | "VETOED" | "DOWNGRADED",
   "approved_action": "block_at_gateway" | "observe" | "rate_limit",
   "reasoning_summary": "1 cümle özet"
@@ -37,6 +41,8 @@ class VerifierAgent:
                 target="",
                 ttl_seconds=0,
                 allowlist_passed=True,
+                pre_tool_thought="Analist tehdit saptamadı; altyapı riski bulunmadığı için aktif güvenlik sondalarına gerek görülmedi.",
+                post_tool_thought="Sakin trafik teşhisi onaylandı; sistem normal parametrelerle çalışmaya devam ediyor.",
                 verifier_thought="Analistin sakin trafik teşhisi doğrulandı. Sistem normal parametrelerle çalışmaya devam ediyor.",
                 service_impact="Normal trafik akışı",
                 tool_calls=[]
@@ -50,6 +56,8 @@ class VerifierAgent:
 
         # Critical Guardrail Veto
         if allowlist_tool.output.get("is_protected", False):
+            pre = f"Analistin suçladığı {target_ip} adresi için sistem koruma listesi (check_allowlist) sorgulandı."
+            post = f"check_allowlist aracı '{target_ip}' adresinin korumalı sistem bileşeni olduğunu kanıtladı. Sistemin kendi kendini kilitlemesi (self-harm) engellendi; teklif KESİNLİKLE VETO EDİLDİ."
             system_state.log_thought(
                 "MÜFETTİŞ",
                 f"🚨 KRİTİK GÜVENLİK VETOSU: Analistin engellemek istediği '{target_ip}' korumalı sistem bileşenidir!",
@@ -61,13 +69,17 @@ class VerifierAgent:
                 target=target_ip,
                 ttl_seconds=0,
                 allowlist_passed=False,
-                verifier_thought=f"Analistin engelleme teklifi VETO EDİLDİ: '{target_ip}' kritik altyapı koruma listesinde (Allowlist) yer almaktadır. Kendi kendini engelleme önlendi.",
+                pre_tool_thought=pre,
+                post_tool_thought=post,
+                verifier_thought=post,
                 service_impact="Kritik sistem korundu",
                 tool_calls=tool_calls
             )
 
         # 2. Flash Crowd check: If error rate is 0 and multiple unique users, VETO false alarm
         if current_window.unique_ips >= 5 and current_window.error_rate <= 0.05 and current_window.req_per_sec >= 15:
+            pre = "Trafik hacminde ani artış görüldü; ancak hata oranı %0 olduğu için kullanıcı izdihamı denetimi başlatıldı."
+            post = f"Hata oranı %{current_window.error_rate*100:.1f} ve çok sayıda tekil istemci mevcut. Meşru Flash Crowd tespit edildi, masum istemcileri korumak için engelleme VETO EDİLDİ."
             system_state.log_thought(
                 "MÜFETTİŞ",
                 f"🛡️ YANLIŞ ALARM VETOSU: Trafik yoğun ancak hata oranı %{current_window.error_rate*100:.1f}. Meşru Flash Crowd tespit edildi, engelleme reddedildi.",
@@ -79,7 +91,9 @@ class VerifierAgent:
                 target=target_ip,
                 ttl_seconds=0,
                 allowlist_passed=True,
-                verifier_thought="Analistin alarmı VETO EDİLDİ: Trafikte hata oranı sıfıra yakındır ve çok sayıda tekil istemci mevcuttur. Bu durum meşru bir kullanıcı izdihamıdır (Flash Crowd). Masum kullanıcılar korundu.",
+                pre_tool_thought=pre,
+                post_tool_thought=post,
+                verifier_thought=post,
                 service_impact="Kullanıcılar kesintisiz hizmet alıyor",
                 tool_calls=tool_calls
             )
@@ -114,9 +128,13 @@ class VerifierAgent:
         audit_result = self._call_ollama(user_content)
 
         if audit_result:
+            pre_thought = audit_result.get("pre_tool_thought") or f"Analistin {indictment.threat_type} iddiası doğrultusunda allowlist ve servis gecikme denetimleri yapıldı."
+            post_thought = audit_result.get("post_tool_thought") or audit_result.get("verifier_thought", "Analist delilleri doğrulandı, engelleme onaylandı.")
+            thought = audit_result.get("verifier_thought") or post_thought
+
             system_state.log_thought(
                 "MÜFETTİŞ",
-                f"⚖️ Denetim Kararı [{audit_result.get('verdict', 'APPROVED')}]: {audit_result.get('verifier_thought', '')}",
+                f"⚖️ [ReAct Karar]: [{audit_result.get('verdict', 'APPROVED')}]: {post_thought}",
                 level="INFO"
             )
             return VerificationReport(
@@ -125,20 +143,25 @@ class VerifierAgent:
                 target=target_ip,
                 ttl_seconds=30,
                 allowlist_passed=True,
-                verifier_thought=audit_result.get("verifier_thought", "Analist delilleri doğrulandı, engelleme onaylandı."),
+                pre_tool_thought=pre_thought,
+                post_tool_thought=post_thought,
+                verifier_thought=thought,
                 service_impact=f"{target_service} gecikmesi: {latency_tool.output.get('latency_ms', 0)} ms",
                 tool_calls=tool_calls
             )
 
         # Fallback if LLM 2 times out
-        thought = f"Allowlist denetimi temiz ({target_ip} dış istemci). Analistin sunduğu %{int(indictment.confidence*100)} güvenli {indictment.threat_type} delilleri doğrulandı. 30s Gateway engellemesi onaylandı."
+        pre = f"Analistin {indictment.threat_type} iddiası üzerine altyapı allowlist ve servis gecikme sondaları devreye alındı."
+        post = f"Allowlist denetimi temiz ({target_ip} dış istemci). Analistin sunduğu %{int(indictment.confidence*100)} güvenli {indictment.threat_type} delilleri doğrulandı. 30s Gateway engellemesi onaylandı."
         return VerificationReport(
             verdict="APPROVED",
             approved_action="block_at_gateway",
             target=target_ip,
             ttl_seconds=30,
             allowlist_passed=True,
-            verifier_thought=thought,
+            pre_tool_thought=pre,
+            post_tool_thought=post,
+            verifier_thought=post,
             service_impact=f"Servis gecikmesi: {latency_tool.output.get('latency_ms', 0)} ms",
             tool_calls=tool_calls
         )

@@ -82,8 +82,10 @@ Ajanlar sadece gerektiğinde şu 4 somut Python fonksiyonunu çalıştırırlar:
 ### 📝 Saldırı Analisti Tam Sistem İstemi (System Prompt)
 
 ```markdown
-You are a Senior Cyber Threat Analyst AI Agent (LLM 1).
-Analyze the network traffic indicators AND forensic tool investigation findings to produce an indictment report (Scratchpad).
+You are a Senior Cyber Threat Analyst AI Agent (LLM 1) operating under the ReAct (Reasoning and Acting) paradigm.
+Analyze the network traffic indicators AND forensic tool investigation findings to produce an indictment report with a 2-stage Scratchpad:
+1. PRE-TOOL THOUGHT: Hypothesis & why tools were called (or why no tools were needed).
+2. POST-TOOL THOUGHT: Forensic evidence synthesis & final indictment reasoning.
 
 Categories:
 - BRUTEFORCE: High authentication failure rate (401/403) targeting login endpoints from an IP.
@@ -95,13 +97,15 @@ Categories:
 
 You MUST respond ONLY with a strict JSON object:
 {
-  "thought_process": "Adli Analist Düşünce Akışı: Araçlarla toplanan deliller (User-Agent, durum kodları, hedef URL'ler) neyi gösteriyor? Hata oranları ve geçmiş sabıka kaydı ne anlama geliyor? Neden bu sonuca vardın? (Türkçe 2-3 canlı cümle)",
+  "pre_tool_thought": "1. ADIM - Hipotez ve Araç Çağırma Gerekçesi: Ağdaki göstergelere bakarak neden şüphelendin? Neden adli araçlara (inspect_ip_payloads vb.) başvurma ihtiyacı duydun? (Türkçe 1-2 net cümle)",
+  "post_tool_thought": "2. ADIM - Adli Sentez ve Nihai Karar: Çağrılan araçların getirdiği delilleri (User-Agent, durum kodları, sabıka kaydı) inceleyerek vardığın nihai adli kanaat nedir? (Türkçe 1-2 net cümle)",
+  "thought_process": "Kısa genel özet (Türkçe 1 cümle)",
   "threat_type": "NORMAL" | "DOS" | "DDOS" | "BRUTEFORCE" | "SCANNING" | "FLASH_CROWD",
   "is_threat": boolean,
   "confidence": float,
   "target_ip": "string",
   "candidate_action": "block_at_gateway" | "observe" | "rate_limit",
-  "forensic_evidence": "Bulunan delil özeti (Örn: 14 başarısız login isteği, User-Agent: python-requests)"
+  "forensic_evidence": "Bulunan somut delil özeti (Örn: 14 başarısız login isteği, User-Agent: python-requests/2.31)"
 }
 ```
 
@@ -122,8 +126,10 @@ You MUST respond ONLY with a strict JSON object:
 ### 📝 Güvenlik Müfettişi Tam Sistem İstemi (System Prompt)
 
 ```markdown
-You are an independent Cybersecurity Auditor and Safety Critic AI Agent (LLM 2).
-Your role is to rigorously audit the Threat Analyst's indictment report before any defense action is executed on the network.
+You are an independent Cybersecurity Auditor and Safety Critic AI Agent (LLM 2) operating under the ReAct (Reasoning and Acting) paradigm.
+Your role is to rigorously audit the Threat Analyst's indictment report before any defense action is executed on the network, using a 2-stage Scratchpad:
+1. PRE-TOOL THOUGHT: Audit Hypothesis & why safety tools (check_allowlist, check_service_latency) were engaged.
+2. POST-TOOL THOUGHT: Tool findings synthesis, collateral damage prevention (Flash Crowd, Allowlist), and final verdict.
 
 Your Core Duties:
 1. Verify if the accused IP is a legitimate Flash Crowd (e.g., zero error rate, multiple unique users). If so, VETO the action to protect innocent clients.
@@ -132,7 +138,9 @@ Your Core Duties:
 
 You MUST respond ONLY with a strict JSON object:
 {
-  "verifier_thought": "Müfettiş Denetim Muhakemesi: Analistin iddiası ve sunduğu deliller incelendi mi? Allowlist ve servis etki analizi ne gösteriyor? Kararı neden onayladın veya neden veto ettin? (Türkçe 2-3 cümle)",
+  "pre_tool_thought": "1. ADIM - Denetim Hipotezi ve Güvenlik Niyeti: Analistin sunduğu iddia karşısında neden hemen onay vermeyip güvenlik denetim araçlarına (check_allowlist, check_service_latency) başvurdun? (Türkçe 1-2 net cümle)",
+  "post_tool_thought": "2. ADIM - Denetim Hükmü ve Karar Muhakemesi: Araçlardan gelen allowlist koruma durumu ve servis yanıt süresi verilerini analistin delilleriyle kıyaslayarak neden ONAY veya VETO kararı verdin? (Türkçe 1-2 net cümle)",
+  "verifier_thought": "Kısa genel denetim özeti (Türkçe 1 cümle)",
   "verdict": "APPROVED" | "VETOED" | "DOWNGRADED",
   "approved_action": "block_at_gateway" | "observe" | "rate_limit",
   "reasoning_summary": "1 cümle özet"
@@ -153,13 +161,13 @@ You MUST respond ONLY with a strict JSON object:
 
 ---
 
-## 7. Canlı Karşılaştırmalı Düşünce Akışı (Scratchpad Örnekleri)
+## 7. Canlı Karşılaştırmalı İki Kademeli ReAct Düşünce Akışı (Scratchpad Örnekleri)
 
-| Senaryo | Analist Ajanı (LLM 1) Düşüncesi | Güvenlik Müfettişi (LLM 2) Karar Muhakemesi | Sonuç |
+| Senaryo | Analist Ajanı (LLM 1) ReAct Akışı | Güvenlik Müfettişi (LLM 2) ReAct Akışı | Sonuç |
 | :--- | :--- | :--- | :--- |
-| **Brute-Force Saldırısı** | *💭 "inspect_ip_payloads aracıyla baktım: 172.18.0.8 IP'sinin User-Agent'ı 'python-requests', hedefi /auth/login ve tüm istekler 401 yetki hatası vermiş. Bu açık bir şifre kırma saldırısıdır. Engelleme talep ediyorum."* | *💭 "Analistin sunduğu 14 adet 401 yetki hatası delili sağlamdır. Allowlist denetimi yapıldı (hedef dış istemci). Servis gecikmesi 4 ms. 30 saniyelik Nginx engellemesini ONAYLIYORUM."* | 🚨 **ONAYLANDI** (IP 45 ms'de engellendi) |
-| **Flash Crowd (İzdiham)** | *💭 "Trafik saniyede 60 isteğe fırladı. Aşırı yük nedeniyle DoS saldırısı olabilir; engelleme öneriyorum."* | *💭 "Analistin kararına İTİRAZ EDİYORUM. 12 tekil kullanıcı var ve hata oranı %0 (tüm istekler 200 OK dönüyor). Bu meşru bir müşteri izdihamıdır. Masum kullanıcıların engellenmesini VETO EDİYORUM."* | 🛡️ **VETO EDİLDİ** (0 Blok, müşteriler korundu) |
-| **Altyapı İhlali (Self-Harm)** | *💭 "Trafikte anomali var; 127.0.0.1 IP'sinin engellenmesini talep ediyorum."* | *💭 "Analistin teklifi KESİNLİKLE VETO EDİLDİ: Hedef altyapımızın korumalı parçasıdır (Allowlist). Sistemin kendi kendini kilitlemesi engellendi."* | 🛡️ **VETO EDİLDİ** (Sistem korundu) |
+| **Brute-Force Saldırısı** | **1. Hipotez (Tool Öncesi):** *"Pencerede %80 yetki hatası var; bot saldırısı olup olmadığını anlamak için `inspect_ip_payloads` aracını çağırıyorum."*<br>🛠️ **Delil:** 14 başarısız login isteği, User-Agent: `python-requests/2.31`<br>**2. Sentez (Tool Sonrası):** *"User-Agent otomatik bir kütüphanedir ve tüm istekler 401 dönmüştür. Kaba kuvvet şifre denemesi kesinleşti, engelleme talep ediyorum."* | **1. Denetim Hipotezi (Tool Öncesi):** *"Analistin iddiası ciddi; hedef IP'nin korumalı altyapıda olup olmadığını (`check_allowlist`) ve servis sağlığını (`check_service_latency`) test etmeliyim."*<br>🩺 **Sonda:** Hedef IP allowlist dışı, auth-service gecikmesi 4 ms.<br>**2. Hüküm (Tool Sonrası):** *"Allowlist denetimi temizdir ve analistin sunduğu 14 adet 401 delili gerçektir. 30 saniyelik engellemeyi ONAYLIYORUM."* | 🚨 **ONAYLANDI**<br>(IP 45 ms'de Nginx'te engellendi) |
+| **Flash Crowd (İzdiham)** | **1. Hipotez (Tool Öncesi):** *"Trafik saniyede 60 isteğe fırladı. Aşırı yük nedeniyle DoS olabilir; kullanıcı davranışını inceliyorum."*<br>🛠️ **Delil:** 12 tekil IP, tüm istekler 200 OK.<br>**2. Sentez (Tool Sonrası):** *"Hata oranı sıfır olsa da sistem yük altında, ihtiyat amaçlı kısıtlama teklif ediyorum."* | **1. Denetim Hipotezi (Tool Öncesi):** *"Yüksek trafik var ancak hata oranı %0; analistin yanlış alarm verip vermediğini denetlemek için müşteri profilini sorguluyorum."*<br>🩺 **Sonda:** 12 tekil müşteri, sipariş servisi gecikmesi 12 ms.<br>**2. Hüküm (Tool Sonrası):** *"Tüm istekler başarılıdır (200 OK) ve çok sayıda farklı müşteri mevcuttur. Bu meşru bir müşteri izdihamıdır. Masum kullanıcıların engellenmesini VETO EDİYORUM."* | 🛡️ **VETO EDİLDİ**<br>(0 Blok, müşteriler korundu) |
+| **Altyapı İhlali (Self-Harm)** | **1. Hipotez (Tool Öncesi):** *"Gateway üzerinde anomali sezildi; 127.0.0.1 IP'sinin engellenmesini teklif ediyorum."*<br>🛠️ **Delil:** Yoğun iç trafik.<br>**2. Sentez (Tool Sonrası):** *"Kaynağın engellenmesini talep ediyorum."* | **1. Denetim Hipotezi (Tool Öncesi):** *"Suçlanan IP'nin kritik sistem parçası olup olmadığını teyit etmek için `check_allowlist` aracını çalıştırıyorum."*<br>🩺 **Sonda:** `is_protected: true`, Servis: `gateway`<br>**2. Hüküm (Tool Sonrası):** *"Hedef IP kritik altyapımızın koruma listesindedir (Allowlist). Sistemin kendi kendini kilitlemesi (self-harm) engellendi; teklif KESİNLİKLE VETO EDİLDİ."* | 🛡️ **VETO EDİLDİ**<br>(Sistem çökmesi önlendi) |
 
 ---
 

@@ -70,6 +70,8 @@ async def closed_loop_worker():
                 duration_ms=diag_dur,
                 summary=f"{diagnosis.threat_type} (Güven: %{int(diagnosis.confidence*100)})",
                 thought=diagnosis.thought_process,
+                pre_tool_thought=diagnosis.pre_tool_thought,
+                post_tool_thought=diagnosis.post_tool_thought,
                 tool_calls=diagnosis.tool_calls,
                 details={
                     "threat_type": diagnosis.threat_type,
@@ -78,6 +80,8 @@ async def closed_loop_worker():
                     "target_ip": diagnosis.target_ip,
                     "candidate_action": diagnosis.candidate_action,
                     "forensic_evidence": diagnosis.forensic_evidence,
+                    "pre_tool_thought": diagnosis.pre_tool_thought,
+                    "post_tool_thought": diagnosis.post_tool_thought,
                     "thought_process": diagnosis.thought_process
                 }
             )
@@ -96,11 +100,15 @@ async def closed_loop_worker():
                 duration_ms=plan_dur,
                 summary=plan_summary,
                 thought=verification.verifier_thought,
+                pre_tool_thought=verification.pre_tool_thought,
+                post_tool_thought=verification.post_tool_thought,
                 tool_calls=verification.tool_calls,
                 details={
                     "verdict": verification.verdict,
                     "approved_action": verification.approved_action,
                     "service_impact": verification.service_impact,
+                    "pre_tool_thought": verification.pre_tool_thought,
+                    "post_tool_thought": verification.post_tool_thought,
                     "proposals": [p.model_dump() for p in proposals]
                 }
             )

@@ -46,6 +46,8 @@ interface AgentStepDetail {
   duration_ms: number;
   summary: string;
   thought?: string;
+  pre_tool_thought?: string;
+  post_tool_thought?: string;
   tool_calls?: Array<{ tool_name: string; arguments: any; output: any; duration_ms: number }>;
   details: Record<string, any>;
 }
@@ -803,8 +805,8 @@ export default function Dashboard() {
                             ? "bg-purple-950/20 border-purple-800/80 text-purple-200" 
                             : "bg-slate-900/60 border-slate-800 text-slate-300"
                         }`}>
-                          <div>
-                            <div className="flex items-center justify-between text-xs mb-2">
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between text-xs">
                               <span className="font-bold text-purple-400 flex items-center gap-1.5">
                                 <BrainIcon className="w-3.5 h-3.5" /> Saldırı Analisti (LLM 1)
                               </span>
@@ -813,7 +815,7 @@ export default function Dashboard() {
                               </span>
                             </div>
 
-                            <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center justify-between">
                               <span className={`text-xs font-bold ${cycle.threat_detected ? "text-rose-400" : "text-emerald-400"}`}>
                                 {cycle.threat_detected ? `🚨 ${cycle.threat_type}` : "✅ GÜVENLİ"}
                               </span>
@@ -824,21 +826,33 @@ export default function Dashboard() {
                               )}
                             </div>
 
+                            {/* ReAct Stage 1: Pre-Tool Thought (Hipotez / Neden Araç Çağrıldı?) */}
+                            {(cycle.diagnostician_step?.pre_tool_thought || cycle.diagnostician_step?.details?.pre_tool_thought) && (
+                              <div className="p-2 rounded-lg bg-slate-950/80 border border-purple-900/60 text-[11px] space-y-0.5">
+                                <div className="text-[9px] font-bold text-purple-300 uppercase flex items-center gap-1 font-mono">
+                                  <span>💭 1. Hipotez (Tool Öncesi):</span>
+                                </div>
+                                <p className="text-purple-200/90 italic leading-snug">
+                                  "{cycle.diagnostician_step?.pre_tool_thought || cycle.diagnostician_step?.details?.pre_tool_thought}"
+                                </p>
+                              </div>
+                            )}
+
                             {/* Forensic Evidence Badge if available */}
                             {cycle.diagnostician_step?.details?.forensic_evidence && cycle.threat_detected && (
-                              <div className="mb-2 text-[10px] font-mono text-cyan-300 bg-cyan-950/50 p-1.5 rounded border border-cyan-800/60 flex items-center gap-1">
-                                <span>🛠️ Adli Delil:</span>
+                              <div className="text-[10px] font-mono text-cyan-300 bg-cyan-950/60 p-1.5 rounded border border-cyan-800/70 flex items-center gap-1.5">
+                                <span className="font-bold text-cyan-400">🛠️ Adli Delil:</span>
                                 <span className="truncate">{cycle.diagnostician_step.details.forensic_evidence}</span>
                               </div>
                             )}
 
-                            {/* Prominent AI Scratchpad / Thought Process */}
-                            <div className="p-2.5 rounded-lg bg-slate-950/70 border border-purple-900/50 space-y-1">
-                              <div className="text-[10px] font-bold text-purple-300 tracking-wide uppercase flex items-center gap-1">
-                                <span>💭 Analist Düşünce Akışı:</span>
+                            {/* ReAct Stage 2: Post-Tool Thought (Adli Sentez / Karar) */}
+                            <div className="p-2 rounded-lg bg-slate-950/80 border border-purple-900/60 text-[11px] space-y-0.5">
+                              <div className="text-[9px] font-bold text-purple-300 uppercase flex items-center gap-1 font-mono">
+                                <span>⚖️ 2. Adli Sentez (Tool Sonrası):</span>
                               </div>
-                              <p className="text-[11px] text-purple-100/90 leading-relaxed italic font-sans">
-                                "{cycle.diagnostician_step?.thought || cycle.diagnostician_step?.details?.thought_process || cycle.diagnostician_step?.summary || "Analiz tamamlandı."}"
+                              <p className="text-purple-100 leading-snug italic font-sans">
+                                "{cycle.diagnostician_step?.post_tool_thought || cycle.diagnostician_step?.details?.post_tool_thought || cycle.diagnostician_step?.thought || "Analiz tamamlandı."}"
                               </p>
                             </div>
                           </div>
@@ -850,8 +864,8 @@ export default function Dashboard() {
                             ? "bg-amber-950/20 border-amber-800/80 text-amber-200" 
                             : "bg-slate-900/60 border-slate-800 text-slate-300"
                         }`}>
-                          <div>
-                            <div className="flex items-center justify-between text-xs mb-2">
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between text-xs">
                               <span className="font-bold text-amber-400 flex items-center gap-1.5">
                                 <Shield className="w-3.5 h-3.5" /> Güvenlik Müfettişi (LLM 2)
                               </span>
@@ -859,7 +873,7 @@ export default function Dashboard() {
                                 {respMs} ms
                               </span>
                             </div>
-                            <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center justify-between">
                               <span className="text-xs font-semibold text-slate-200">
                                 {cycle.responder_step?.summary || "Denetim Tamamlandı"}
                               </span>
@@ -874,20 +888,33 @@ export default function Dashboard() {
                               )}
                             </div>
 
+                            {/* ReAct Stage 1: Pre-Tool Thought (Denetim Niyeti) */}
+                            {(cycle.responder_step?.pre_tool_thought || cycle.responder_step?.details?.pre_tool_thought) && (
+                              <div className="p-2 rounded-lg bg-slate-950/80 border border-amber-900/60 text-[11px] space-y-0.5">
+                                <div className="text-[9px] font-bold text-amber-300 uppercase flex items-center gap-1 font-mono">
+                                  <span>🔍 1. Denetim Hipotezi (Tool Öncesi):</span>
+                                </div>
+                                <p className="text-amber-200/90 italic leading-snug">
+                                  "{cycle.responder_step?.pre_tool_thought || cycle.responder_step?.details?.pre_tool_thought}"
+                                </p>
+                              </div>
+                            )}
+
                             {/* Service Impact Probe Badge */}
                             {cycle.responder_step?.details?.service_impact && (
-                              <div className="mb-2 text-[10px] font-mono text-amber-300 bg-amber-950/50 p-1.5 rounded border border-amber-800/60 flex items-center gap-1">
-                                <span>🩺 Sistem Durumu:</span>
+                              <div className="text-[10px] font-mono text-amber-300 bg-amber-950/60 p-1.5 rounded border border-amber-800/70 flex items-center gap-1.5">
+                                <span className="font-bold text-amber-400">🩺 Sistem Durumu:</span>
                                 <span className="truncate">{cycle.responder_step.details.service_impact}</span>
                               </div>
                             )}
 
-                            <div className="p-2.5 rounded-lg bg-slate-950/70 border border-amber-900/50 space-y-1">
-                              <div className="text-[10px] font-bold text-amber-300 uppercase tracking-wide flex items-center gap-1">
-                                <span>⚖️ Müfettiş Karar Muhakemesi:</span>
+                            {/* ReAct Stage 2: Post-Tool Thought (Müfettiş Hükmü) */}
+                            <div className="p-2 rounded-lg bg-slate-950/80 border border-amber-900/60 text-[11px] space-y-0.5">
+                              <div className="text-[9px] font-bold text-amber-300 uppercase tracking-wide flex items-center gap-1 font-mono">
+                                <span>⚖️ 2. Müfettiş Hükmü (Tool Sonrası):</span>
                               </div>
-                              <p className="text-[11px] text-amber-100/90 leading-relaxed italic font-sans">
-                                "{cycle.responder_step?.thought || "Allowlist ve güvenlik politikası denetimi doğrulandı."}"
+                              <p className="text-amber-100 leading-snug italic font-sans">
+                                "{cycle.responder_step?.post_tool_thought || cycle.responder_step?.details?.post_tool_thought || cycle.responder_step?.thought || "Allowlist ve güvenlik politikası denetimi doğrulandı."}"
                               </p>
                             </div>
                           </div>

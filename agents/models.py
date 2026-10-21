@@ -38,6 +38,8 @@ class IndictmentReport(BaseModel):
     target_ip: str = ""
     candidate_action: str = "observe"  # block_at_gateway, observe, rate_limit
     forensic_evidence: str = ""
+    pre_tool_thought: str = ""   # ReAct Step 1: Hipotez & Neden Araç Çağrıldı?
+    post_tool_thought: str = ""  # ReAct Step 2: Adli Sentez & Karar Gerekçesi
     thought_process: str = "Trafik normal ve güvenli görünüyor."
     tool_calls: List[ToolCallRecord] = Field(default_factory=list)
 
@@ -51,6 +53,8 @@ class VerificationReport(BaseModel):
     target: str = ""
     ttl_seconds: int = 30
     allowlist_passed: bool = True
+    pre_tool_thought: str = ""   # ReAct Step 1: Denetim Hipotezi & Niyeti
+    post_tool_thought: str = ""  # ReAct Step 2: Hüküm Muhakemesi & Karar
     verifier_thought: str = "Güvenlik incelemesi tamamlandı."
     service_impact: str = "Servisler sağlıklı"
     tool_calls: List[ToolCallRecord] = Field(default_factory=list)
@@ -87,6 +91,8 @@ class AgentStepDetail(BaseModel):
     duration_ms: float = 0.0
     summary: str
     thought: str = ""
+    pre_tool_thought: str = ""   # ReAct Step 1: Hipotez / Denetim Niyeti
+    post_tool_thought: str = ""  # ReAct Step 2: Sentez / Karar Hükmü
     tool_calls: List[ToolCallRecord] = Field(default_factory=list)
     details: Dict[str, Any] = Field(default_factory=dict)
 

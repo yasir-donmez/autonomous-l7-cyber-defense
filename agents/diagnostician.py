@@ -6,8 +6,10 @@ from agents.models import WindowStats, IndictmentReport
 from agents.tools import SecurityInvestigationTools
 from agents.state import system_state
 
-ANALYST_SYSTEM_PROMPT = """You are a Senior Cyber Threat Analyst AI Agent (LLM 1).
-Analyze the network traffic indicators AND forensic tool investigation findings to produce an indictment report (Scratchpad).
+ANALYST_SYSTEM_PROMPT = """You are a Senior Cyber Threat Analyst AI Agent (LLM 1) operating under the ReAct (Reasoning and Acting) paradigm.
+Analyze the network traffic indicators AND forensic tool investigation findings to produce an indictment report with a 2-stage Scratchpad:
+1. PRE-TOOL THOUGHT: Hypothesis & why tools were called (or why no tools were needed).
+2. POST-TOOL THOUGHT: Forensic evidence synthesis & final indictment reasoning.
 
 Categories:
 - BRUTEFORCE: High authentication failure rate (401/403) targeting login endpoints from an IP.
@@ -19,13 +21,15 @@ Categories:
 
 You MUST respond ONLY with a strict JSON object:
 {
-  "thought_process": "Adli Analist Düşünce Akışı: Araçlarla toplanan deliller (User-Agent, durum kodları, hedef URL'ler) neyi gösteriyor? Hata oranları ve geçmiş sabıka kaydı ne anlama geliyor? Neden bu sonuca vardın? (Türkçe 2-3 canlı cümle)",
+  "pre_tool_thought": "1. ADIM - Hipotez ve Araç Çağırma Gerekçesi: Ağdaki göstergelere bakarak neden şüphelendin? Neden adli araçlara (inspect_ip_payloads vb.) başvurma ihtiyacı duydun? (Türkçe 1-2 net cümle)",
+  "post_tool_thought": "2. ADIM - Adli Sentez ve Nihai Karar: Çağrılan araçların getirdiği delilleri (User-Agent, durum kodları, sabıka kaydı) inceleyerek vardığın nihai adli kanaat nedir? (Türkçe 1-2 net cümle)",
+  "thought_process": "Kısa genel özet (Türkçe 1 cümle)",
   "threat_type": "NORMAL" | "DOS" | "DDOS" | "BRUTEFORCE" | "SCANNING" | "FLASH_CROWD",
   "is_threat": boolean,
   "confidence": float,
   "target_ip": "string",
   "candidate_action": "block_at_gateway" | "observe" | "rate_limit",
-  "forensic_evidence": "Bulunan delil özeti (Örn: 14 başarısız login isteği, User-Agent: python-requests)"
+  "forensic_evidence": "Bulunan somut delil özeti (Örn: 14 başarısız login isteği, User-Agent: python-requests/2.31)"
 }
 """
 
@@ -43,6 +47,8 @@ class DiagnosticianAgent:
                 target_ip="",
                 candidate_action="observe",
                 forensic_evidence="Trafik tespit edilmedi",
+                pre_tool_thought="Pencerede herhangi bir ağ trafiği tespit edilmedi; araç çalıştırmaya gerek duyulmadı.",
+                post_tool_thought="Sistem olağan bekleme modunda kararlı şekilde çalışıyor.",
                 thought_process="Pencerede herhangi bir ağ trafiği tespit edilmedi, sistem beklemede.",
                 tool_calls=[]
             )
@@ -95,15 +101,24 @@ class DiagnosticianAgent:
 
         report_dict = self._call_ollama(user_content)
         if report_dict:
-            thought = report_dict.get("thought_process", "")
             threat_type = report_dict.get("threat_type", "NORMAL")
             is_threat = report_dict.get("is_threat", False)
             evidence = report_dict.get("forensic_evidence", f"{threat_type} incelemesi tamamlandı.")
             target = report_dict.get("target_ip", candidate_ip)
 
+            pre_thought = report_dict.get("pre_tool_thought")
+            if not pre_thought:
+                if tool_calls:
+                    pre_thought = f"Trafikte anomali sezildi; hedefin ({candidate_ip}) bot mu masum mu olduğunu ayırt etmek için inspect_ip_payloads adli aracı tetiklendi."
+                else:
+                    pre_thought = "Trafik parametreleri olağan eşikler dahilinde seyrediyor; adli araç çalıştırmaya gerek duyulmadı."
+
+            post_thought = report_dict.get("post_tool_thought") or report_dict.get("thought_process", "Adli analiz sonuçlandırıldı.")
+            thought = report_dict.get("thought_process") or post_thought
+
             system_state.log_thought(
                 "ANALİST",
-                f"🔍 {thought} ➔ İddia: {threat_type} (Hedef: {target})",
+                f"🔍 [ReAct Sentez]: {post_thought} ➔ İddia: {threat_type} (Hedef: {target})",
                 level="ALERT" if is_threat else "INFO"
             )
 
@@ -114,6 +129,8 @@ class DiagnosticianAgent:
                 target_ip=target,
                 candidate_action=report_dict.get("candidate_action", "block_at_gateway" if is_threat else "observe"),
                 forensic_evidence=evidence,
+                pre_tool_thought=pre_thought,
+                post_tool_thought=post_thought,
                 thought_process=thought,
                 tool_calls=tool_calls
             )
@@ -147,7 +164,8 @@ class DiagnosticianAgent:
 
     def _heuristic_fallback(self, w: WindowStats, target_ip: str, tool_calls: list) -> IndictmentReport:
         if w.auth_fail_rate > 0.25 and w.total_requests >= 5:
-            thought = f"inspect_ip_payloads aracıyla yapılan incelemede {target_ip} adresinden sürekli 401 yetki hatası alındığı saptandı. Parola deneme saldırısı tespit edildi."
+            pre = f"Pencerede %{int(w.auth_fail_rate*100)} yetki hatası tespit edildi. Bot olup olmadığını doğrulamak için inspect_ip_payloads koşturuldu."
+            post = f"inspect_ip_payloads aracıyla yapılan incelemede {target_ip} adresinden sürekli 401 yetki hatası alındığı saptandı. Parola deneme saldırısı doğrulandı."
             return IndictmentReport(
                 is_threat=True,
                 threat_type="BRUTEFORCE",
@@ -155,12 +173,15 @@ class DiagnosticianAgent:
                 target_ip=target_ip,
                 candidate_action="block_at_gateway",
                 forensic_evidence=f"{target_ip} üzerinden %{int(w.auth_fail_rate*100)} yetki hatası",
-                thought_process=thought,
+                pre_tool_thought=pre,
+                post_tool_thought=post,
+                thought_process=post,
                 tool_calls=tool_calls
             )
 
         if w.req_per_sec >= 15:
-            thought = f"{target_ip} adresinden saniyede {w.req_per_sec:.1f} istek gönderiliyor. DoS saldırısı olarak değerlendirildi."
+            pre = f"Saniyede {w.req_per_sec:.1f} istek ile aşırı yük tespit edildi. Kaynak IP ve geçmiş davranış tarandı."
+            post = f"{target_ip} adresinden saniyede {w.req_per_sec:.1f} istek gönderiliyor. DoS saldırısı olarak değerlendirildi."
             return IndictmentReport(
                 is_threat=True,
                 threat_type="DOS",
@@ -168,11 +189,14 @@ class DiagnosticianAgent:
                 target_ip=target_ip,
                 candidate_action="block_at_gateway",
                 forensic_evidence=f"Aşırı istek hızı: {w.req_per_sec:.1f} req/s",
-                thought_process=thought,
+                pre_tool_thought=pre,
+                post_tool_thought=post,
+                thought_process=post,
                 tool_calls=tool_calls
             )
 
-        thought = "Trafik parametreleri ve adli göstergeler olağan sınırlar içerisinde. Sistem kararlı."
+        pre = "Trafik parametreleri olağan eşikler dahilinde; araç çağırmaya gerek duyulmadı."
+        post = "Trafik parametreleri ve adli göstergeler olağan sınırlar içerisinde. Sistem kararlı."
         return IndictmentReport(
             is_threat=False,
             threat_type="NORMAL",
@@ -180,6 +204,8 @@ class DiagnosticianAgent:
             target_ip="",
             candidate_action="observe",
             forensic_evidence="Temiz trafik akışı",
-            thought_process=thought,
+            pre_tool_thought=pre,
+            post_tool_thought=post,
+            thought_process=post,
             tool_calls=tool_calls
         )
