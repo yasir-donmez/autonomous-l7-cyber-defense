@@ -548,8 +548,8 @@ export default function Dashboard() {
               <div className="flex items-center gap-3">
                 <span className="w-5 h-5 rounded-full bg-rose-500/20 text-rose-400 font-bold text-xs flex items-center justify-center border border-rose-500/40">1</span>
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">DoS Saldırısı Başlat</div>
-                  <div className="text-[11px] text-slate-400">Tek IP üzerinden 60 req/s aşırı istek</div>
+                  <div className="text-xs font-semibold text-slate-200">Dalgalı DoS (Pulsating Wave)</div>
+                  <div className="text-[11px] text-slate-400">Mikro-darbe dalgaları ve asimetrik ağır POST yükü</div>
                 </div>
               </div>
               <Play className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400" />
@@ -563,8 +563,8 @@ export default function Dashboard() {
               <div className="flex items-center gap-3">
                 <span className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 font-bold text-xs flex items-center justify-center border border-amber-500/40">2</span>
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">Brute-Force Saldırısı</div>
-                  <div className="text-[11px] text-slate-400">/auth/login şifre kırma (%100 yetki hatası)</div>
+                  <div className="text-xs font-semibold text-slate-200">Akıllı Brute-Force (Credential Stuffing)</div>
+                  <div className="text-[11px] text-slate-400">Sahte Chrome User-Agent, değişken jitter & sızıntı sözlüğü</div>
                 </div>
               </div>
               <Play className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400" />
@@ -579,7 +579,7 @@ export default function Dashboard() {
                 <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xs flex items-center justify-center border border-emerald-500/40">3</span>
                 <div>
                   <div className="text-xs font-semibold text-slate-200">Flash Crowd (Meşru İzdiham)</div>
-                  <div className="text-[11px] text-slate-400">Yanlış alarm testi (Engelleme yapılmamalı)</div>
+                  <div className="text-[11px] text-slate-400">12+ tekil müşteri, %0 hata oranı (Müfettiş Veto Testi)</div>
                 </div>
               </div>
               <Play className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400" />
@@ -593,8 +593,8 @@ export default function Dashboard() {
               <div className="flex items-center gap-3">
                 <span className="w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xs flex items-center justify-center border border-purple-500/40">4</span>
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">Endpoint Tarama</div>
-                  <div className="text-[11px] text-slate-400">Gizli uç noktaları arama (404 tespiti)</div>
+                  <div className="text-xs font-semibold text-slate-200">OWASP Dizin Keşfi (Fuzzing)</div>
+                  <div className="text-[11px] text-slate-400">Gobuster wordlist ile hassas (.env, git, sql) avı</div>
                 </div>
               </div>
               <Play className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400" />
