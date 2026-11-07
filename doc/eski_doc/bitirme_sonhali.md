@@ -15,8 +15,8 @@
 | **Ortam** | Tek dizüstü bilgisayar, Docker Desktop |
 | **Tür** | Kavram kanıtı (PoC): Konteynerli laboratuvar ağında kapalı döngü otonom savunma |
 | **Çerçeve** | Üç Ajan (Gözlem, Teşhis, Müdahale) + MAPE-K Referans Modeli |
-| **Yaklaşım** | **Tamamen Ajan Tabanlı (LLM Destekli):** Gözlem ajanı trafik özetlerini çıkarır; Teşhis ajanı LLM akıl yürütmesi ve araçlarla tehdit analizini gerçekleştirir; Müdahale ajanı otonom savunma ve iyileştirme adımlarını planlar; Uygulayıcı bileşen güvenlik filtreleriyle eylemleri icra eder |
-| **Temel Katkı** | Klasik kural/model eğitimine ihtiyaç duymadan, çok adımlı LLM akıl yürütmesi ve araç kullanımı (function calling) ile mikroservis tehdit tespiti, otonom müdahale ve kendi kendini iyileştirme süreçlerini tek kapalı döngüde birleştirmek; performans, süre ve doğruluk metriklerini deneysel olarak ölçmek |
+| **Yaklaşım** | **Tamamen Ajan Tabanlı (JSON ReAct & Sınırlandırılmış Özerklik):** Bağımsız gözlem döngüsü (3s) trafik özetlerini çıkarır; Saldırı Analisti (LLM 1) ReAct adımlarıyla adli delil toplar ve eylem teklifi sunar; Güvenlik Müfettişi (LLM 2) bağımsız araçlarla denetler ve gerektiğinde 2 turlu müzakereyi işletir; Kod seviyesinde kritik kırmızı çizgiler (allowlist, blok taşkını önleme) uygulanarak sınırlandırılmış özerklik korunur |
+| **Temel Katkı** | Klasik kural/model eğitimine ihtiyaç duymadan, GBNF JSON Schema ile yapılandırılmış çok adımlı ReAct akıl yürütmesi, çift LLM müzakeresi ve sınırlandırılmış özerklik ile mikroservis tehdit tespiti, otonom müdahale ve kendi kendini iyileştirme süreçlerini tek kapalı döngüde birleştirmek; performans, süre ve doğruluk metriklerini deneysel olarak ölçmek |
 
 ---
 
@@ -27,7 +27,7 @@
 | Alan | Kapsam |
 | :--- | :--- |
 | **Ortam** | Docker Compose ağı: nginx gateway, 3 mikroservis (Auth, Sipariş, Ödeme), yedek servis (Warm Standby), meşru trafik kaynakları, saldırgan konteynerler |
-| **Saldırılar ve Senaryolar** | DoS, çok kaynaklı DDoS, brute-force (yetkisiz erişim denemesi), endpoint tarama ve **flash crowd** (meşru yoğunluk, yanlış alarm testi) |
+| **Saldırılar ve Senaryolar** | DoS, çok kaynaklı DDoS, brute-force (yetkisiz erişim denemesi), endpoint tarama (fuzzing), **flash crowd** (meşru yoğunluk, yanlış alarm testi) ve **zararlı yazılım (malware) / enfekte host ağ davranışı** (C2 beaconing, veri sızdırma, yanal hareket) |
 | **Gözlem Ajanı** | Gateway log'larından HTTP düzeyinde pencere toplamı ve IP başına özet metrik çıkarımı (istek hızı, hata oranları, tekil endpoint'ler vb.) |
 | **Teşhis Ajanı** | Tamamen LLM tabanlı akıl yürütme; periyodik özetleri ve olay geçmişini araçlar (function calling) yardımıyla sorgulama, tehdit türünü teşhis etme ve gerekçeli JSON raporu üretme |
 | **Müdahale Ajanı** | LLM destekli eylem seçimi (izle, hız sınırı, gateway'de IP engelleme, konteyner izolasyonu, servis yeniden başlatma, yedeğe geçiş) ve kod düzeyinde guardrail denetimi |
@@ -118,18 +118,18 @@ graph TB
 
 | Ajan | Tür | Girdi | Karar / Çıktı | MAPE-K Karşılığı |
 | :--- | :--- | :--- | :--- | :--- |
-| **Gözlem Ajanı** | Deterministik (Kod) | Gateway erişim log'ları | Zaman pencereli trafik özetleri (toplam ve IP bazlı) | **Monitor** |
-| **Teşhis Ajanı** | LLM + Araçlar | Trafik özetleri, olay geçmişi | Tehdit türü, saldırgan IP'ler, meşru/saldırı ayrımı, gerekçe | **Analyze** |
-| **Müdahale Ajanı** | LLM Destekli | Teşhis raporu, servis sağlık durumu | Savunma ve iyileştirme eylem planı (hız sınırı, IP engelleme, izolasyon, yedeğe geçiş) | **Plan** |
-| **Uygulayıcı** | Deterministik (Kod) | Ajan eylem önerisi | Guardrail kontrolleri sonrası sistem düzeyinde icra | **Execute** |
-| **Ortak Hafıza** | Veritabanı / Log | Tüm tespit, karar ve eylemler | Olay yaşam döngüsü ve scratchpad geçmişi | **Knowledge** |
+| **Gözlem Ajanı** | Deterministik (Bağımsız 3s Asenkron) | Gateway erişim log'ları | 100 pencerelik tampon, zaman pencereli trafik özetleri | **Monitor** |
+| **Saldırı Analisti** | LLM ReAct (Qwen3 4B) + Araçlar | Trafik özetleri, olay ipucu | GBNF ReAct adımları (`thought ➔ action ➔ final_decision`), iddianame ve eylem teklifi | **Analyze** |
+| **Güvenlik Müfettişi** | LLM ReAct (Qwen3 4B) + Araçlar | İddianame, servis sağlık durumu, allowlist | Denetim ReAct adımları, 2 turlu müzakere, ONAY/VETO kararı | **Plan** |
+| **Uygulayıcı & Kırmızı Çizgi Kalkanı** | Deterministik (Kod) | Onaylanan eylem | Kırmızı çizgi filtreleri (Allowlist, maks 5 blok/dk) ve Nginx icrası | **Execute** |
+| **Ortak Hafıza** | Ring Buffer / Günlük | Tüm tespit, karar ve eylemler | 100 pencere geçmişi, son kararlar ve kırmızı çizgi retleri | **Knowledge** |
 
 **Uçtan Uca Savunma Akışı:**
-1. **İzleme:** Gözlem Ajanı gateway log'larını sürekli okur; her zaman penceresinde (örn. 3 saniye) genel metrikleri ve IP bazlı istatistikleri özetler.
-2. **Teşhis:** Teşhis Ajanı (LLM), bu özet verileri değerlendirir. Gerektiğinde sağlanan araçları (`top_sources`, `endpoint_distribution`, `get_recent_events`) çağırarak veriyi derinlemesine inceler: "Trafik sıradan bir yoğunluk mu (flash crowd), yoksa DoS/brute-force saldırısı mı?". Sonuçta gerekçeli bir Teşhis Raporu (JSON) üretir.
-3. **Planlama:** Müdahale Ajanı (LLM), teşhis raporunu alarak duruma en uygun eylemi seçer (şüpheli durumlarda `rate_limit`, kesin saldırıda `block_at_gateway` veya `isolate`, servis çökmesinde `restart_service` veya `switch_to_backup`).
-4. **Denetim ve İcra:** Uygulayıcı bileşen, LLM çıktısını katı kurallardan (allowlist, şema denetimi) geçirir; onaylanan eylemi Docker SDK ve Nginx üzerinden uygular.
-5. **İyileşme ve Doğrulama:** Gözlem Ajanı trafiğin normale dönüp dönmediğini izler; karantina süresi sonunda veya saldırı bittiğinde kaynaklar serbest bırakılır. Tüm adımlar web panelinde anlık olarak görselleştirilir.
+1. **İzleme:** Gözlem Ajanı gateway log'larını bağımsız olarak 3 saniyede bir okur; 100 pencerelik halka kuyruğa yazar ve anomali ipuçları üretir. Ayrıca 30s rutin zamanlayıcı çalışır.
+2. **Teşhis (ReAct Adımları):** Saldırı Analisti (LLM 1), `thought` ile başlayan ReAct adımlarıyla adli araçları (`inspect_ip_payloads`, `query_ip_history`) çalıştırır. Delilleri sentezleyerek bir İddianame ve eylem teklifi sunar.
+3. **Müzakere ve Denetim (2 Tur):** Güvenlik Müfettişi (LLM 2), bağımsız araçlarla (`check_allowlist`, `check_service_latency`) teklifi denetler. Veto edilirse Analist gerekçeyi alarak Tur 2 revizyonunu yapar; uzlaşma sağlanamazsa ihtiyat amaçlı `observe` seçilir.
+4. **Kırmızı Çizgi Denetimi ve İcra:** Kod düzeyindeki güvenlik kalkanı onaylanan eylemi kırmızı çizgilerden (Allowlist, blok taşkını koruması) geçirir ve Nginx Gateway üzerinde dinamik olarak icra eder (~45 ms).
+5. **İyileşme ve Doğrulama:** Karantina süresi dolduğunda kurallar otonom kaldırılır; tüm ReAct adımları, revizyon rozetleri ve kırmızı çizgi müdahaleleri web panelinde anlık olarak görselleştirilir.
 
 ---
 
@@ -152,13 +152,14 @@ Teşhis Ajanı, özet metrikleri sistem istemi (prompt) ve araçlar aracılığ�
 - **Flash Crowd Ayrımı:** Çok sayıda farklı meşru IP'den gelen başarılı (200 OK) ve dengeli istek artışlarını "flash crowd" olarak tanımlayarak yanlış alarmları ve haksız IP engellemelerini engeller.
 - **Çıktı Biçimi:** Katı JSON formatında; tespit edilen tehdit türü, saldırgan IP listesi, güven skoru ve Türkçe gerekçe.
 
-### 4.3 Müdahale Ajanı ve Güvenlik Sınırları (Guardrails)
+### 4.3 Müdahale Ajanı ve Sınırlandırılmış Özerklik (Kırmızı Çizgi Korumaları)
 - **Eylem Kümesi:** `observe`, `rate_limit`, `block_at_gateway`, `isolate`, `release`, `restart_service`, `switch_to_backup`, `switch_back`.
-- **Zorunlu Guardrail Kuralları (Kod Düzeyinde Sabit):**
+- **Zorunlu Kırmızı Çizgi Kuralları (Kod Düzeyinde Sabit):**
   1. *Allowlist Koruması:* Nginx gateway, kritik mikroservisler, panel ve ajan konteynerleri asla engellenemez veya izole edilemez.
-  2. *Şema ve Tip Doğrulaması:* LLM yanıtı katı Pydantic şemasıyla doğrulanır; geçersiz formatlar doğrudan reddedilir.
-  3. *Karantina ve Otomatik Geri Alma:* Müdahaleler belirli bir zaman aşımına (TTL) bağlıdır; süre dolduğunda kısıtlama otonom olarak kaldırılır.
-  4. *Prompt Injection Koruması:* LLM'e ham HTTP başlıkları (User-Agent, ham gövde) iletilmez; yalnızca temizlenmiş sayısal özetler ve filtrelenmiş endpoint bilgileri verilir.
+  2. *Blok Taşkını Koruması (Anti-Flood):* Son 60 saniyede en fazla 5 IP engellenebilir; aşırı engelleme talepleri reddedilerek hizmet aksaması (self-DoS) önlenir.
+  3. *Şema ve Tip Doğrulaması:* LLM yanıtı GBNF JSON Schema ve katı Pydantic şemasıyla doğrulanır; geçersiz formatlar doğrudan reddedilir.
+  4. *Karantina ve Otomatik Geri Alma:* Müdahaleler belirli bir zaman aşımına (TTL) bağlıdır; süre dolduğunda kısıtlama otonom olarak kaldırılır.
+  5. *Prompt Sanitization Koruması:* Girdi verilerindeki kontrol karakterleri ve injection kalıpları filtrelenerek adli araçlara ve LLM'e iletilir.
 
 ### 4.4 Kendi Kendini İyileştirme (Self-Healing)
 - **Sağlık Denetimi:** Servislerin çalışma durumu periyodik HTTP sağlık kontrolleri (`/health`) ile izlenir.

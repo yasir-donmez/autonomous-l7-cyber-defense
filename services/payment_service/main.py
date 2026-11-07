@@ -35,7 +35,7 @@ def health_check():
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Service is unhealthy (chaos test injected)"
         )
-    
+
     # If latency is injected, sleep to simulate high response delay
     if chaos_state["latency_seconds"] > 0:
         time.sleep(chaos_state["latency_seconds"])

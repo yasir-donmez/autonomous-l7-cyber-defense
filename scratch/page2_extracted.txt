@@ -1,0 +1,9 @@
+Otonom Siber Savunma Mimarisi (Bitirme Projesi)
+2
+OTONOM SİBER SAVUNMA VE SİSTEM
+İYİLEŞTİRME PROJESİ
+Detaylı Sistem Mimarisi, Servisler ve Normal Trafik Kılavuzu (V2)
+Not: Bu belge, hiçbir harici dokümantasyona ( .md , 
+doc/ vb.) itibar edilmeden, doğrudan projenin
+çalışan kaynak kodları ( docker-compose.yml , nginx.conf , Python servisleri ve locustfile.py ) satır
+satır analiz edilerek sıfırdan hazırlanmıştır.

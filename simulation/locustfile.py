@@ -1,6 +1,5 @@
 import random
-import time
-from locust import HttpUser, task, between, tag
+from locust import HttpUser, task, between
 
 # Authentic Modern Browser User-Agents
 REALISTIC_USER_AGENTS = [
@@ -16,8 +15,11 @@ REALISTIC_USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0"
 ]
 
-def get_browser_headers() -> dict:
-    return {
+# Realistic Simulated IP Pool for Legitimate Customers
+LEGITIMATE_CLIENT_IPS = [f"198.51.100.{i}" for i in range(101, 131)]
+
+def get_browser_headers(client_ip: str = None) -> dict:
+    headers = {
         "User-Agent": random.choice(REALISTIC_USER_AGENTS),
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
         "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
@@ -25,6 +27,9 @@ def get_browser_headers() -> dict:
         "Connection": "keep-alive",
         "Referer": "https://e-ticaret.local/vitrin"
     }
+    if client_ip:
+        headers["X-Forwarded-For"] = client_ip
+    return headers
 
 # --- Persona 1: Window Shopper (70% of realistic traffic) ---
 # Browses the catalog and order feeds, reads item details, realistic think time, leaves without buying.
@@ -33,7 +38,9 @@ class WindowShopperUser(HttpUser):
     wait_time = between(1.5, 4.0)  # Realistic human dwell / reading time
 
     def on_start(self):
-        self.headers = get_browser_headers()
+        self.client_ip = random.choice(LEGITIMATE_CLIENT_IPS)
+        self.headers = get_browser_headers(client_ip=self.client_ip)
+        self.client.headers.update(self.headers)
 
     @task(5)
     def browse_catalog(self):
@@ -51,7 +58,9 @@ class ActiveCustomerUser(HttpUser):
     token = None
 
     def on_start(self):
-        self.headers = get_browser_headers()
+        self.client_ip = random.choice(LEGITIMATE_CLIENT_IPS)
+        self.headers = get_browser_headers(client_ip=self.client_ip)
+        self.client.headers.update(self.headers)
         # Log in with legitimate user credentials
         credentials = random.choice([
             {"username": "user1", "password": "pass456"},
@@ -61,6 +70,7 @@ class ActiveCustomerUser(HttpUser):
         if resp.status_code == 200:
             self.token = resp.json().get("token")
             self.headers["Authorization"] = f"Bearer {self.token}"
+            self.client.headers["Authorization"] = f"Bearer {self.token}"
 
     @task(3)
     def review_orders(self):
@@ -90,28 +100,20 @@ class ActiveCustomerUser(HttpUser):
         )
 
 # --- Persona 3: Clumsy / Imperfect User (5% natural noise) ---
-# Simulates natural human mistakes: occasionally enters an incorrect password or visits an outdated link.
-# This produces the realistic 1-2% baseline noise in production web applications.
+# Simulates natural human mistakes: visits an outdated link (natural 404 noise).
+# Baseline traffic does not send false 401s so that legitimate users are not misidentified.
 class ImperfectCustomerUser(HttpUser):
     weight = 1
     wait_time = between(2.0, 5.0)
 
     def on_start(self):
-        self.headers = get_browser_headers()
+        self.client_ip = random.choice(LEGITIMATE_CLIENT_IPS)
+        self.headers = get_browser_headers(client_ip=self.client_ip)
+        self.client.headers.update(self.headers)
 
-    @task(3)
+    @task(4)
     def browse_normally(self):
         self.client.get("/orders", headers=self.headers, name="/orders [Gezinti]")
-
-    @task(1)
-    def accidental_typo_login(self):
-        # 1-time accidental password typo before typing the right one
-        self.client.post(
-            "/auth/login",
-            json={"username": "user1", "password": "wrong_pass_typo"},
-            headers=self.headers,
-            name="/auth/login [Hatalı Şifre Denemesi - Doğal Gürültü]"
-        )
 
     @task(1)
     def visit_stale_link(self):

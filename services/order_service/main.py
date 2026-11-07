@@ -60,6 +60,29 @@ def health_check():
 def get_orders():
     return orders_db[-50:]  # Return last 50 orders
 
+@app.get("/orders/export")
+def export_orders():
+    """
+    Büyük Yanıt Simülasyon Uç Noktası (Veri Sızdırma / Exfiltration Testi):
+    Zararsız sentetik sipariş dökümü döner (~35KB - 45KB boyut).
+    """
+    records = [
+        {
+            "order_id": f"export-record-{i}",
+            "customer_id": f"cust-hash-{i * 13}",
+            "item_id": f"item-sku-{i % 20}",
+            "amount": round(149.90 + (i * 2.5), 2),
+            "signature": "SHA256:d8e8fca2dc0f896fd7cb4cb0031ba249" + ("A" * 120)
+        }
+        for i in range(150)
+    ]
+    return {
+        "status": "success",
+        "export_timestamp": time.time(),
+        "total_records": len(records),
+        "data": records
+    }
+
 @app.post("/orders", response_model=OrderResponse)
 def create_order(req: CreateOrderRequest):
     order_id = f"ord-{int(time.time()*1000)}"
@@ -111,7 +134,7 @@ def set_payment_target(target: str = "primary"):
     else:
         config_state["active_payment_url"] = PRIMARY_PAYMENT_URL
         config_state["mode"] = "primary"
-        
+
     # Write to config file if path is writable
     try:
         os.makedirs(os.path.dirname(CONFIG_FILE_PATH), exist_ok=True)

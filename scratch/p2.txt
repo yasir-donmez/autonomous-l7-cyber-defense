@@ -1,0 +1,14 @@
+Otonom Siber Savunma Mimarisi (Bitirme Projesi)
+2
+1. BÖLÜM
+BÜYÜK RESİM (Kuşbakışı Bakış)
+Projenin Temel Amacı
+Bu proje; dışarıdan gelen meşru müşteri trafiği ile siber saldırıları birbirinden ayırt edebilen, siber saldırı anında
+kötü niyetli kaynakları dinamik olarak engelleyen ve servis arızalarında (örneğin kasanın çökmesi durumunda)
+insan müdahalesine gerek kalmadan kendi kendini iyileştiren (self-healing) otonom bir mikroservis mimarisidir.
+Sistemin Katmanları
+Sistem 4 temel blok üzerine inşa edilmiştir: 1. Giriş ve Yönlendirme (Nginx Gateway): Sistemin dış dünyaya açık
+tek kapısı. 2. Uygulama Mikroservisleri: * Kimlik Servisi ( auth-service ) * Sipariş Servisi ( order-service ) *
+Ana Ödeme Servisi ( payment-service ) ve Yedek Kasa ( payment-backup ) 3. Normal Trafik Simülatörü
+( locust-traffic ): Sistemi gerçek bir e-ticaret mağazası gibi canlı tutan sanal müşteri motoru. 4. Otonom
+Savunma Sistemi ( defense-agent ): Arka planda logları ve sistem sağlığını izleyen yapay zekalı koruma kalkanı.

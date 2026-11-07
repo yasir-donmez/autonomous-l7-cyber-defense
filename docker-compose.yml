@@ -18,6 +18,7 @@ services:
       - "80:80"
     volumes:
       - nginx_logs:/var/log/nginx
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./gateway/conf.d:/etc/nginx/conf.d
     networks:
       - app-net
@@ -27,6 +28,8 @@ services:
     build:
       context: ./services/auth_service
     container_name: auth-service
+    volumes:
+      - ./services/auth_service:/app
     networks:
       - app-net
     restart: unless-stopped
@@ -36,6 +39,7 @@ services:
       context: ./services/order_service
     container_name: order-service
     volumes:
+      - ./services/order_service:/app
       - shared_config:/config
     environment:
       - PRIMARY_PAYMENT_URL=http://payment-service:8000
@@ -49,6 +53,8 @@ services:
     build:
       context: ./services/payment_service
     container_name: payment-service
+    volumes:
+      - ./services/payment_service:/app
     environment:
       - SERVICE_NAME=payment-service
       - IS_BACKUP=false
@@ -60,6 +66,8 @@ services:
     build:
       context: ./services/payment_service
     container_name: payment-backup
+    volumes:
+      - ./services/payment_service:/app
     environment:
       - SERVICE_NAME=payment-backup
       - IS_BACKUP=true
@@ -85,6 +93,11 @@ services:
       - NGINX_CONTAINER_NAME=nginx-gateway
       - OLLAMA_BASE_URL=http://host.docker.internal:11434
       - OLLAMA_MODEL=llama3.2:3b
+      - LLM_KEEP_ALIVE=30m
+      - LLM_NUM_CTX=4096
+      - LLM_NUM_PREDICT=512
+      - LLM_TIMEOUT=35.0
+      - LLM_NUM_THREAD=4
       - WINDOW_SIZE_SECONDS=3
       - DEFAULT_QUARANTINE_TTL=30
       - AUTH_SERVICE_URL=http://auth-service:8000/health
@@ -106,6 +119,8 @@ services:
     build:
       context: ./simulation
     container_name: attacker-container
+    volumes:
+      - ./simulation:/app
     networks:
       - app-net
     restart: unless-stopped
@@ -114,6 +129,8 @@ services:
     build:
       context: ./simulation
     container_name: locust-traffic
+    volumes:
+      - ./simulation:/app
     command: locust -f locustfile.py --host=http://gateway --headless -u 5 -r 1
     networks:
       - app-net

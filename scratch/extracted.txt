@@ -1,0 +1,5 @@
+Türkçe Karakter Testi: ÇĞİÖŞÜ çğıöşü
+Bu bir test paragrafıdır: şemsiye, ılık, çiğdem, öğle, üzüm, çağlayan.
+5.11.2026 15:37
+file:///C:/Users/Yasir/Projelerim/bitirme_projesi/scratch/utf8_test.html
+1/1
