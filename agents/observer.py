@@ -94,6 +94,11 @@ class ObserverAgent:
                 ip = r.get("remote_addr", "unknown")
             status_code = int(r.get("status", 200))
             uri = r.get("request_uri", "/")
+            method = r.get("request_method", "GET")
+            try:
+                lat = float(r.get("request_time", 0.01))
+            except (ValueError, TypeError):
+                lat = 0.01
             # strip query params for grouping
             base_endpoint = uri.split("?")[0]
             endpoints[base_endpoint] = endpoints.get(base_endpoint, 0) + 1
@@ -132,7 +137,7 @@ class ObserverAgent:
                     "user_agents": set()
                 }
 
-            self.tracker.add(ip, t_val, status_code, base_endpoint, bytes_sent)
+            self.tracker.add(ip, t_val, status_code, base_endpoint, bytes_sent, full_uri=uri, method=method, latency=lat)
 
             ip_counts[ip]["count"] += 1
             ip_counts[ip]["endpoints"].add(base_endpoint)
@@ -150,6 +155,9 @@ class ObserverAgent:
                 ip_counts[ip]["errors"] += 1
 
         unique_ips = len(ip_counts)
+        # 24-Boyutlu Zamansal Pencere Adımını Kaydet
+        self.tracker.commit_window_step(duration=duration, global_total=total_reqs, global_unique_ips=unique_ips)
+
         max_req_per_ip = max([data["count"] for data in ip_counts.values()], default=0)
         error_rate = (total_errors / total_reqs) if total_reqs > 0 else 0.0
         auth_fail_rate = (total_auth_fails / total_reqs) if total_reqs > 0 else 0.0
@@ -161,7 +169,8 @@ class ObserverAgent:
         verdict = classify(snap, self.tracker.global_peak_5s())
         system_state.behavior = {"timestamp": now, "findings": verdict["findings"],
                                  "flash_crowd": verdict["flash_crowd"], "global": verdict["global"],
-                                 "snapshot": snap, "telemetry_table": format_telemetry_table(snap)}
+                                 "snapshot": snap, "telemetry_table": format_telemetry_table(snap),
+                                 "tracker": self.tracker}
 
         # Top IP listesi: bu adımda görünen IP'ler + kayan penceredeki IP'ler, kayan istek sayısına göre sıralı
         top_ips_list: List[IPStats] = []

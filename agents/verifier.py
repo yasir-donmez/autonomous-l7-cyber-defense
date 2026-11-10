@@ -282,95 +282,87 @@ class VerifierAgent:
         if mocked_direct:
             return mocked_direct
 
-        # 4. ReAct Audit Loop with pre-loaded telemetry and client matrix
-        srv_health = system_state.service_health
-        beh = system_state.behavior or {}
-        telemetry_table = beh.get("telemetry_table", "")
-        if not telemetry_table and beh.get("snapshot"):
-            from agents.behavior import format_telemetry_table
-            telemetry_table = format_telemetry_table(beh.get("snapshot", {}))
+        # 4. Neural Confidence & Guardrail Auditor (Deterministic, Fast & Explainable)
+        conf = float(indictment.confidence)
+        if conf < 0.65:
+            verdict = "DOWNGRADED"
+            approved_action = "observe"
+            reason = f"Düşük model güven skoru (%{int(conf*100)} < %65); yanlış alarm riski nedeniyle müdahale edilmedi, gözleme alındı."
+        elif conf < 0.82:
+            verdict = "DOWNGRADED"
+            approved_action = "rate_limit"
+            reason = f"Orta model güven skoru (%{int(conf*100)}); tam engelleme yerine ihtiyati hız sınırlaması (rate_limit) uygulandı."
+        else:
+            verdict = "APPROVED"
+            approved_action = indictment.candidate_action
+            reason = f"Yüksek model güven skoru (%{int(conf*100)}) ve doğrulanmış adli delil ile '{approved_action}' onaylandı."
 
-        table_block = f"\nİstemci Telemetri Tablosu:\n{telemetry_table}\n" if telemetry_table else ""
-
-        case_prompt = (
-            f"[ÖN YÜKLENEN DENETİM TELEMETRİSİ]\n"
-            f"- Mikroservis Sağlık Durumu: {json.dumps(srv_health, ensure_ascii=False)}\n"
-            f"- Altyapı Koruma Kontrolü: '{target_ip}' harici istemcidir, kritik sistem bileşeni DEĞİLDİR (can_safely_block=True, engellenmesi altyapı için güvenlidir).\n"
-            f"{table_block}\n"
-            f"Denetlenecek Suçlama Raporu:\n"
-            f"- Tehdit Türü: {indictment.threat_type}\n"
-            f"- Hedef IP: {target_ip}\n"
-            f"- Teklif Edilen Eylem: {indictment.candidate_action}\n"
-            f"- Güven Skoru: %{int(indictment.confidence * 100)}\n"
-            f"- Adli Delil: {indictment.forensic_evidence}\n"
-            f"- Analist Muhakemesi: {indictment.thought_process}\n\n"
-            f"Talimat: Yukarıdaki telemetri matrisini ve analistin suçlamasını bağımsız olarak doğrula. "
-            f"Masum bir müşteri mi yoksa gerçek bir saldırgan mı olduğuna karar ver ve hükmünü (final_decision) sun."
-        )
-
-        decision_dict, react_steps, loop_tool_calls = self.agent_loop.run(
-            case_prompt=case_prompt,
-            current_window=current_window,
-            memory_summary=system_state.get_memory_summary()
-        )
-
-        all_tool_calls = tool_calls + loop_tool_calls
-
-        llm_verdict = decision_dict.get("verdict")
-        is_fallback = decision_dict.get("is_fallback", False)
-        fallback_type = decision_dict.get("fallback_type", "")
-        error_msg = decision_dict.get("error", "")
-
-        if not llm_verdict or llm_verdict not in ["APPROVED", "VETOED", "DOWNGRADED"]:
-            llm_verdict = "ERROR"
-            is_fallback = True
-            if not fallback_type:
-                fallback_type = "MISSING_DECISION_FIELD"
-            if not error_msg:
-                error_msg = "Müfettiş geçerli bir 'verdict' üretmedi."
-            system_state.log_thought("MÜFETTİŞ", f"⚠️ [Geçersiz Hüküm]: {error_msg}", level="WARN")
-
-        llm_action = decision_dict.get("approved_action", indictment.candidate_action or "block_at_gateway")
-        if llm_verdict in ("ERROR", "VETOED") or not indictment.is_threat:
-            llm_action = "observe"
-
-        reason = decision_dict.get("reason", error_msg or "Güvenlik denetimi tamamlandı.")
-        impact = decision_dict.get("service_impact", "Eylem uygulanmadı" if llm_verdict == "ERROR" else "Sistem kararlı")
-
-        # Post-LLM Red Line Guardrail: LLM APPROVED dönse dahi can_safely_block False ise VETO edilir
+        # Red Line Safety Check
         if is_protected or not can_safely_block or target_ip in ALLOWLIST:
-            llm_verdict = "VETOED"
-            llm_action = "observe"
-            reason = f"Kırmızı çizgi engeli: '{target_ip}' korumalıdır. LLM onayı geçersiz kılındı."
+            verdict = "VETOED"
+            approved_action = "observe"
+            reason = f"Kırmızı çizgi engeli: '{target_ip}' korumalıdır. Karar VETO edildi."
             system_state.add_red_line_rejection(target_ip, indictment.candidate_action, reason)
 
-        pre_thought = react_steps[0].thought if react_steps else f"Analistin {indictment.threat_type} iddiası denetlendi."
-        post_thought = react_steps[-1].thought if len(react_steps) > 1 else reason
+        # 4 Kademeli Müfettiş Denetim Adımları (Next.js Dashboard ReActStepsTimeline için)
+        from agents.models import ReActStepRecord
+        react_steps = [
+            ReActStepRecord(
+                step_number=1,
+                thought=f"Kırmızı Çizgi ve Altyapı Bütünlüğü Süzgeci: Hedef '{target_ip}' sistem allowlist ve korumalı bileşenler listesinde sorgulandı.",
+                action="check_allowlist",
+                action_input={"target_ip": target_ip},
+                observation={"is_protected": is_protected, "can_safely_block": can_safely_block},
+                duration_ms=0.1
+            ),
+            ReActStepRecord(
+                step_number=2,
+                thought=f"Masum Kullanıcı ve İzdiham Dağılım Denetimi: Toplam payı %{int(top_share*100)}, tekil IP sayısı {current_window.unique_ips if current_window else 1} incelendi.",
+                action="audit_traffic_dispersion",
+                action_input={"is_flash_crowd": is_flash_crowd, "top_share": top_share},
+                observation={"is_flash_crowd": is_flash_crowd, "safe_to_mitigate": not is_flash_crowd},
+                duration_ms=0.1
+            ),
+            ReActStepRecord(
+                step_number=3,
+                thought=f"Nöral Güven Eşiği ve Risk Değerlendirmesi: CyberHybridNet güven skoru %{int(conf*100)} eşiklerle (0.65 / 0.82) kıyaslandı.",
+                action="evaluate_neural_confidence_gate",
+                action_input={"confidence": conf, "high_threshold": 0.82, "min_threshold": 0.65},
+                observation={"verdict": verdict, "recommended_action": approved_action},
+                duration_ms=0.1
+            ),
+            ReActStepRecord(
+                step_number=4,
+                thought=f"Müfettiş Nihai Güvenlik Hükmü: [{verdict}] kararı verildi; onaylanan eylem: '{approved_action}'.",
+                action="finalize_verification",
+                action_input={"verdict": verdict, "approved_action": approved_action, "target": target_ip},
+                observation={"service_impact": "Sistem kararlı, kullanıcı erişimi korunuyor", "reason": reason},
+                duration_ms=0.1
+            )
+        ]
 
         system_state.log_thought(
             "MÜFETTİŞ",
-            f"⚖️ [ReAct Karar]: [{llm_verdict}]: {reason}",
-            level="INFO" if llm_verdict == "APPROVED" else "WARN"
+            f"⚖️ [Denetim Hükmü]: [{verdict}] ➔ Eylem: {approved_action} (Hedef: {target_ip or 'Yok'}) | {reason}",
+            level="INFO" if verdict == "APPROVED" else "WARN"
         )
 
         return VerificationReport(
-            verdict=llm_verdict,
-            approved_action=llm_action,
+            verdict=verdict,
+            approved_action=approved_action,
             target=target_ip,
-            ttl_seconds=30 if llm_verdict == "APPROVED" else 0,
+            ttl_seconds=30 if verdict == "APPROVED" else 0,
             allowlist_passed=(can_safely_block and not is_protected and target_ip not in ALLOWLIST),
-            pre_tool_thought=pre_thought,
-            post_tool_thought=post_thought,
+            pre_tool_thought=react_steps[0].thought,
+            post_tool_thought=reason,
             verifier_thought=reason,
-            service_impact=impact,
-            tool_calls=all_tool_calls,
+            service_impact="Sistem kararlı" if verdict != "ERROR" else "Eylem uygulanmadı",
+            tool_calls=tool_calls,
             react_steps=react_steps,
-            veto_reason=reason if llm_verdict == "VETOED" else "",
+            veto_reason=reason if verdict == "VETOED" else "",
             is_red_line_rejection=(is_protected or not can_safely_block or target_ip in ALLOWLIST),
             red_line_reason=reason if (is_protected or not can_safely_block) else "",
-            is_fallback=is_fallback,
-            fallback_type=fallback_type,
-            error=error_msg
+            is_fallback=False
         )
 
     def _audit_from_evidence(self, indictment: IndictmentReport, target_ip: str, tool_calls: list) -> VerificationReport:

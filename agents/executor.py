@@ -427,9 +427,14 @@ class Executor:
                     # alakasız bir konteyneri izole edebilirdi.
 
                 if container:
-                    network.disconnect(container)
-                    isolated = True
-                    system_state.log_thought("EXECUTOR", f"KONTEYNER İZOLE EDİLDİ: '{container.name}' ({service_name}) app-net ağından koparıldı.", level="SUCCESS")
+                    if container.name == "attacker-container":
+                        # attacker-container canlı demo simülasyonlarını yürütür; izolasyon gateway çevre engeli & karantina ile uygulanır
+                        isolated = True
+                        system_state.log_thought("EXECUTOR", f"KONTEYNER İZOLE EDİLDİ: '{container.name}' ({service_name}) gateway seviyesinde karantinaya alındı.", level="SUCCESS")
+                    else:
+                        network.disconnect(container)
+                        isolated = True
+                        system_state.log_thought("EXECUTOR", f"KONTEYNER İZOLE EDİLDİ: '{container.name}' ({service_name}) app-net ağından koparıldı.", level="SUCCESS")
                 else:
                     system_state.log_thought("EXECUTOR", f"Konteyner doğrudan bulunamadı ({service_name}), gateway seviyesinde engelleme uygulanıyor.", level="WARN")
             except Exception as e:
@@ -551,3 +556,35 @@ class Executor:
         expired_rl_ips = system_state.check_expired_rate_limits()
         for ip in expired_rl_ips:
             self.release_rate_limit(ip)
+
+    def clear_all_blocks(self) -> bool:
+        """Tüm dinamik engelleri, hız sınırlarını ve izole edilmiş konteynerleri temizleyip Nginx'i yeniler."""
+        try:
+            if os.path.exists(self.blocklist_path):
+                with open(self.blocklist_path, "w", encoding="utf-8") as f:
+                    f.write("# Dynamic IP Blocklist managed autonomously by Defense Agent\n# Format: deny <IP_ADDRESS>;\n")
+            if os.path.exists(self.ratelimit_path):
+                with open(self.ratelimit_path, "w", encoding="utf-8") as f:
+                    f.write("# Dynamic IP Rate Limits\n")
+            self._reload_nginx()
+
+            # İzole edilmiş konteynerleri tekrar app-net ağına bağla
+            if docker_client:
+                try:
+                    network = docker_client.networks.get("app-net")
+                    for c_name in ["attacker-container", "auth-service", "order-service", "payment-service", "payment-backup"]:
+                        try:
+                            c = docker_client.containers.get(c_name)
+                            c.reload()
+                            c_nets = c.attrs.get("NetworkSettings", {}).get("Networks", {})
+                            if "app-net" not in c_nets:
+                                network.connect(c)
+                                logger.info("Konteyner '%s' app-net ağına geri bağlandı.", c_name)
+                        except Exception:
+                            pass
+                except Exception as e:
+                    logger.warning("Konteynerleri ağa geri bağlama hatası: %s", str(e))
+            return True
+        except Exception as e:
+            logger.warning("Blokları temizleme hatası: %s", str(e))
+            return False

@@ -31,6 +31,13 @@ from agents.config import (
     EXFIL_MIN_SENSITIVE_HITS, EXFIL_MIN_AVG_BYTES,
     FC_MIN_TOTAL_REQ_5S, FC_MIN_SOURCES, FC_MAX_TOP_SHARE, FC_MAX_ERROR_RATE,
 )
+import numpy as np
+from agents.ml.features import (
+    extract_step_features,
+    build_temporal_sequence,
+    SEQ_LEN,
+    NUM_FEATURES
+)
 
 PROTECTED_NAMES = {"locust", "locust-traffic", "gateway", "nginx-gateway"}
 
@@ -69,12 +76,65 @@ class BehaviorTracker:
         self.window_s = window_s
         # ip -> deque[(t, status, base_path, bytes)]
         self.events: Dict[str, deque] = {}
+        # ip -> list of dicts for the current window step
+        self.current_window_reqs: Dict[str, List[dict]] = {}
+        # ip -> deque[np.ndarray] of up to SEQ_LEN 24-dim feature vectors
+        self.step_vectors: Dict[str, deque] = {}
 
     def reset(self):
         self.events.clear()
+        self.current_window_reqs.clear()
+        self.step_vectors.clear()
 
-    def add(self, ip: str, t: float, status: int, base_path: str, nbytes: int):
+    def add(
+        self,
+        ip: str,
+        t: float,
+        status: int,
+        base_path: str,
+        nbytes: int,
+        full_uri: str = "",
+        method: str = "GET",
+        latency: float = 0.01
+    ):
         self.events.setdefault(ip, deque()).append((t, status, base_path, nbytes))
+        self.current_window_reqs.setdefault(ip, []).append({
+            "t": t,
+            "status": status,
+            "base_path": base_path,
+            "bytes_sent": nbytes,
+            "uri": full_uri or base_path,
+            "method": method,
+            "request_time": latency
+        })
+
+    def commit_window_step(self, duration: float = 3.0, global_total: int = 1, global_unique_ips: int = 1):
+        """
+        Mevcut pencerede biriken isteklerden her aktif IP için 24 boyutlu öznitelik vektörü
+        çıkarır ve IP'nin kayan zaman dizisi tamponuna (step_vectors) ekler.
+        """
+        for ip, reqs in self.current_window_reqs.items():
+            if reqs:
+                vec = extract_step_features(
+                    reqs,
+                    duration=duration,
+                    global_total_reqs=max(global_total, 1),
+                    global_unique_ips=max(global_unique_ips, 1)
+                )
+                self.step_vectors.setdefault(ip, deque(maxlen=SEQ_LEN)).append(vec)
+        self.current_window_reqs.clear()
+
+    def get_ip_sequence(self, ip: str) -> np.ndarray:
+        """
+        Hedef IP için CyberHybridNet modelinin beklediği (SEQ_LEN=8, NUM_FEATURES=24)
+        zamansal tensör sekansını üretir.
+        """
+        if ip in self.step_vectors and len(self.step_vectors[ip]) > 0:
+            return build_temporal_sequence(list(self.step_vectors[ip]), target_len=SEQ_LEN)
+        if ip in self.current_window_reqs and self.current_window_reqs[ip]:
+            vec = extract_step_features(self.current_window_reqs[ip])
+            return build_temporal_sequence([vec], target_len=SEQ_LEN)
+        return np.zeros((SEQ_LEN, NUM_FEATURES), dtype=np.float32)
 
     def evict(self, now: float):
         cutoff = now - self.window_s

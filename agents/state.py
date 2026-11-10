@@ -200,7 +200,7 @@ class SystemState:
             for ep, count in w.endpoints.items():
                 endpoint_aggregates[ep] = endpoint_aggregates.get(ep, 0) + count
 
-        sorted_top_ips = sorted(ip_aggregates.values(), key=lambda x: x["req_count"], reverse=True)[:5]
+        sorted_top_ips = sorted(ip_aggregates.values(), key=lambda x: (x.get("win_req_count") or 0, x["req_count"]), reverse=True)[:5]
         for item in sorted_top_ips:
             cnt = item["req_count"]
             item["share_pct"] = round((cnt / total_reqs) * 100, 1) if total_reqs > 0 else 0.0

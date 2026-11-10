@@ -58,7 +58,7 @@ def health_check():
 
 @app.get("/orders", response_model=List[OrderResponse])
 def get_orders():
-    return orders_db[-50:]  # Return last 50 orders
+    return orders_db[-5:]  # Return last 5 orders (~1KB payload)
 
 @app.get("/orders/export")
 def export_orders():

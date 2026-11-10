@@ -11,6 +11,7 @@ build/
 dist/
 *.egg-info/
 .pytest_cache/
+.ruff_cache/
 
 # Node & Next.js
 node_modules/
@@ -25,6 +26,7 @@ yarn-error.log*
 # Logs & Runtime
 *.log
 logs/
+scratch/
 *.tmp
 *.temp
 

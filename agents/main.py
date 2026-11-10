@@ -233,7 +233,7 @@ async def run_agent_cycle(hint: AgentEventHint):
     )
 
     diag_detail = AgentStepDetail(
-        agent="ANALİST (LLM 1)",
+        agent="DL ANALİST (CNN-BiLSTM-Attn)",
         status=diag_status,
         duration_ms=diag_dur,
         summary=diag_summary,
@@ -255,7 +255,7 @@ async def run_agent_cycle(hint: AgentEventHint):
         }
     )
 
-    # 3. MÜFETTİŞ ADIMI (LLM 2 - Denetim & Veto-Revizyon Müzakeresi)
+    # 3. MÜFETTİŞ ADIMI (Denetim & Veto-Revizyon Müzakeresi)
     t2 = time.time()
     proposals, verification = await asyncio.to_thread(
         responder.plan,
@@ -280,7 +280,7 @@ async def run_agent_cycle(hint: AgentEventHint):
         plan_summary = "Sistem Normal (Onaylandı)"
 
     plan_detail = AgentStepDetail(
-        agent="MÜFETTİŞ (LLM 2)",
+        agent="DENETÇİ (Guardrail & Güven)",
         status=critic_status,
         duration_ms=plan_dur,
         summary=plan_summary,
@@ -487,6 +487,14 @@ def trigger_attack(
     if docker_client:
         try:
             container = docker_client.containers.get("attacker-container")
+            # Konteynerin app-net ağına bağlı olduğundan emin ol
+            try:
+                container.reload()
+                if "app-net" not in container.attrs.get("NetworkSettings", {}).get("Networks", {}):
+                    network = docker_client.networks.get("app-net")
+                    network.connect(container)
+            except Exception:
+                pass
             cmd = f"python attacks.py --type {attack_type} --url http://gateway --duration {duration} --rps {rps}"
             container.exec_run(cmd, detach=True)
             return {"status": "started", "attack_type": attack_type, "duration": duration}
@@ -500,6 +508,14 @@ def trigger_chaos(mode: str = Query("fail", pattern="^(fail|latency|recover)$"))
     if docker_client:
         try:
             container = docker_client.containers.get("attacker-container")
+            # Konteynerin app-net ağına bağlı olduğundan emin ol
+            try:
+                container.reload()
+                if "app-net" not in container.attrs.get("NetworkSettings", {}).get("Networks", {}):
+                    network = docker_client.networks.get("app-net")
+                    network.connect(container)
+            except Exception:
+                pass
             cmd = f"python attacks.py --type chaos_{mode} --payment-url http://payment-service:8000"
             container.exec_run(cmd, detach=True)
             return {"status": "chaos_triggered", "mode": mode}
@@ -516,6 +532,7 @@ async def reset_simulation_state():
     system_state.reset_for_test()
     observer.reset()
     active_investigating_ips.clear()
+    await asyncio.to_thread(executor.clear_all_blocks)
     drained = 0
     while not agent_event_queue.empty():
         try:

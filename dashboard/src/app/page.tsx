@@ -478,10 +478,10 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div className="px-3.5 py-2 rounded-lg bg-slate-900/50 border border-slate-800 flex items-center justify-between text-xs">
           <span className="text-slate-400 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-cyan-400" /> LLM Teşhis Gecikmesi:
+            <Clock className="w-3.5 h-3.5 text-cyan-400" /> DL Teşhis Gecikmesi:
           </span>
           <span className="font-mono font-bold text-slate-200">
-            {backendError ? "API Bekleniyor" : avgLlmLatency > 0 ? `${(avgLlmLatency / 1000).toFixed(2)} sn` : "Hesaplanıyor..."}
+            {backendError ? "API Bekleniyor" : avgLlmLatency > 0 ? (avgLlmLatency < 1000 ? `${avgLlmLatency.toFixed(1)} ms` : `${(avgLlmLatency / 1000).toFixed(2)} sn`) : "< 1 ms"}
           </span>
         </div>
 
@@ -769,7 +769,7 @@ export default function Dashboard() {
                         <div className="flex items-center gap-2 font-mono text-[11px] text-slate-400 hidden lg:flex">
                           <span className="text-cyan-400">Gözlem: {obsMs}ms</span>
                           <span>•</span>
-                          <span className="text-purple-400">LLM: {(diagMs / 1000).toFixed(2)}s</span>
+                          <span className="text-purple-400">DL: {diagMs < 1000 ? `${diagMs}ms` : `${(diagMs / 1000).toFixed(2)}s`}</span>
                           <span>•</span>
                           <span className="text-emerald-400">İcra: {execMs}ms</span>
                         </div>
@@ -873,7 +873,7 @@ export default function Dashboard() {
                           <div className="space-y-1.5">
                             <div className="flex items-center justify-between text-xs">
                               <span className="font-bold text-purple-400 flex items-center gap-1.5">
-                                <BrainIcon className="w-3.5 h-3.5" /> Saldırı Analisti (LLM 1)
+                                <BrainIcon className="w-3.5 h-3.5" /> DL Analist (CNN-BiLSTM-Attn)
                               </span>
                               <span className="text-[10px] font-mono text-slate-500">
                                 {diagMs} ms
@@ -928,7 +928,7 @@ export default function Dashboard() {
                           <div className="space-y-1.5">
                             <div className="flex items-center justify-between text-xs">
                               <span className="font-bold text-amber-400 flex items-center gap-1.5">
-                                <Shield className="w-3.5 h-3.5" /> Güvenlik Müfettişi (LLM 2)
+                                <Shield className="w-3.5 h-3.5" /> Denetçi (Guardrail & Güven)
                               </span>
                               <span className="text-[10px] font-mono text-slate-500">
                                 {respMs} ms
@@ -1021,13 +1021,13 @@ export default function Dashboard() {
                         <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1">
                           <span>Süre Dağılımı:</span>
                           <span>
-                            Gözlem: {obsMs}ms | LLM: {diagMs}ms | Denetim: {respMs}ms | İcra: {execMs}ms
+                            Gözlem: {obsMs}ms | DL Teşhis: {diagMs}ms | Denetim: {respMs}ms | İcra: {execMs}ms
                           </span>
                         </div>
                         <div className="w-full h-1.5 rounded-full overflow-hidden flex bg-slate-900 border border-slate-800">
                           <div style={{ width: `${obsPct}%` }} className="bg-cyan-500" title={`Gözlem: ${obsMs}ms`}></div>
-                          <div style={{ width: `${diagPct}%` }} className="bg-purple-500" title={`LLM Teşhis: ${diagMs}ms`}></div>
-                          <div style={{ width: `${respPct}%` }} className="bg-amber-500" title={`Müfettiş: ${respMs}ms`}></div>
+                          <div style={{ width: `${diagPct}%` }} className="bg-purple-500" title={`DL Teşhis: ${diagMs}ms`}></div>
+                          <div style={{ width: `${respPct}%` }} className="bg-amber-500" title={`Denetçi: ${respMs}ms`}></div>
                           <div style={{ width: `${execPct}%` }} className="bg-emerald-500" title={`İcra: ${execMs}ms`}></div>
                         </div>
                       </div>
