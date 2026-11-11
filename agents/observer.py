@@ -182,7 +182,7 @@ class ObserverAgent:
             beacon = s["beacon"] if s else None
             is_periodic = bool(beacon and beacon["cv"] < BEACON_MAX_CV
                                and BEACON_MIN_MEAN_INTERVAL <= beacon["mean_interval"] <= BEACON_MAX_MEAN_INTERVAL)
-            is_protected = (ip in ALLOWLIST or ip in ["locust", "locust-traffic", "gateway", "nginx-gateway"])
+            is_protected = (ip in ALLOWLIST or ip in ["cyber-simulation-v2", "simulation", "gateway", "nginx-gateway"])
             if is_protected:
                 is_periodic = False
             beaconing_score = round(max(0.0, min(1.0, 1.0 - beacon["cv"])), 2) if is_periodic else 0.0

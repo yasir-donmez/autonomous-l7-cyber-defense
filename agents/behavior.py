@@ -38,7 +38,7 @@ from agents.ml.features import (
     build_temporal_sequence,
 )
 
-PROTECTED_NAMES = {"locust", "locust-traffic", "gateway", "nginx-gateway"}
+PROTECTED_NAMES = {"cyber-simulation-v2", "simulation", "gateway", "nginx-gateway"}
 
 
 def is_protected(ip: str) -> bool:

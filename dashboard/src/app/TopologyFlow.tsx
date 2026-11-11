@@ -87,7 +87,7 @@ export default function TopologyFlow({ topology, simRunning, isBackendDown }: To
         <div className="space-y-2.5">
           {/* External Traffic Sources Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {/* Legit Traffic (Locust) */}
+            {/* Legit Traffic (Simulation) */}
             <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className={`p-2 rounded-lg border ${
@@ -99,11 +99,11 @@ export default function TopologyFlow({ topology, simRunning, isBackendDown }: To
                 </div>
                 <div>
                   <div className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                    Meşru Trafik (Locust)
+                    Meşru Trafik (Simülatör)
                     <span className={`w-2 h-2 rounded-full ${isConnected ? "bg-emerald-500" : "bg-slate-600"}`}></span>
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    {isConnected ? "5 Kullanıcı • 30 IP Havuzu • Normal Alışveriş" : "Locust konteyneri bekleniyor"}
+                    {isConnected ? "5 Kullanıcı • 30 IP Havuzu • Normal Alışveriş" : "Simülasyon konteyneri bekleniyor"}
                   </div>
                 </div>
               </div>
@@ -475,13 +475,13 @@ export default function TopologyFlow({ topology, simRunning, isBackendDown }: To
         /* TAB 2: Clean SVG Architecture & Route Diagram */
         <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col items-center justify-center min-h-[260px] text-xs">
           <div className="w-full max-w-2xl space-y-4">
-            {/* Top Flow: Locust and Attacker -> Gateway */}
+            {/* Top Flow: Normal Traffic and Attacker -> Gateway */}
             <div className="flex items-center justify-between gap-4">
               <div className="flex flex-col gap-2 w-1/3">
                 <div className={`p-2.5 rounded-lg border text-center font-mono text-[11px] ${
                   isConnected ? "bg-slate-900 border-emerald-800/80 text-slate-200" : "bg-slate-900/40 border-slate-800 text-slate-500"
                 }`}>
-                  <div className={`font-bold ${isConnected ? "text-emerald-400" : "text-slate-500"}`}>Meşru Trafik (Locust)</div>
+                  <div className={`font-bold ${isConnected ? "text-emerald-400" : "text-slate-500"}`}>Meşru Trafik (Simülatör)</div>
                   <div className="text-[10px] text-slate-400">{isConnected ? "5 Kullanıcı • 30 IP" : "Çevrimdışı"}</div>
                 </div>
                 <div className={`p-2.5 rounded-lg border text-slate-200 text-center font-mono text-[11px] ${

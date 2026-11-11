@@ -15,7 +15,7 @@ Nginx ağ geçidini, tüm mikroservisleri, savunma ajanını ve simülasyon orta
 ```bash
 docker compose up --build -d
 ```
-*Bu komutla 7 adet izole konteyner (`nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `payment-backup`, `defense-agent`, `cyber-simulation-v2`) `app-net` ağında çalışmaya başlar (ayrıca arka planda meşru müşteri trafiği simülasyonu yapan `locust-traffic` servisi kesintisiz devreye girer).*
+*Bu komutla 7 adet izole konteyner (`nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `payment-backup`, `defense-agent`, `cyber-simulation-v2`) `app-net` ağında çalışmaya başlar (`cyber-simulation-v2` arka planda 5-persona meşru müşteri trafiğini akıtırken aynı zamanda web panelinden tetiklenen saldırı araçlarını da koşturur).*
 
 ### C. Web Kontrol Panelini (Dashboard) Başlatma
 Yeni bir terminal açın ve Next.js tabanlı arayüzü başlatın:
@@ -95,7 +95,7 @@ Jüri veya danışman sunumunda projeyi etkili ve net bir şekilde sergilemek i�
 ### Adım 1: Açılış ve Canlı Sistemin Tanıtımı
 * Tarayıcıda `http://localhost:3000` adresini açın.
 * **Ne Anlatılır?** 
-  * "Ekranın solunda mikroservislerin anlık sağlık durumunu gösteren ağ topolojisini görüyoruz. Sistemin zemininde `locust-traffic` konteyneri 5 farklı kullanıcı personasıyla (hızlı alıcı, kararsız gezgin, API istemcisi vb.) gerçekçi meşru trafik akıtmaktadır. Sağ taraftaki **Canlı Telemetri Paneli** (`LiveTelemetryStream`) üzerinde modelin anlık Softmax olasılık dağılımı, 8 zaman adımlı dikkat ağırlıkları, çıkarılan 10 boyutlu öznitelikler ve güvenlik denetçisi (Guardrails) kuralları saniye saniye izlenmektedir. Teşhisin NORMAL ve eylemin 'observe' (izlemede kal) olduğu görülmektedir."
+  * "Ekranın solunda mikroservislerin anlık sağlık durumunu gösteren ağ topolojisini görüyoruz. Sistemin zemininde `cyber-simulation-v2` simülasyon konteyneri 5 farklı kullanıcı personasıyla (hızlı alıcı, kararsız gezgin, API istemcisi vb.) gerçekçi meşru müşteri trafiği akıtmaktadır. Sağ taraftaki **Canlı Telemetri Paneli** (`LiveTelemetryStream`) üzerinde modelin anlık Softmax olasılık dağılımı, 8 zaman adımlı dikkat ağırlıkları, çıkarılan 10 boyutlu öznitelikler ve güvenlik denetçisi (Guardrails) kuralları saniye saniye izlenmektedir. Teşhisin NORMAL ve eylemin 'observe' (izlemede kal) olduğu görülmektedir."
 
 ### Adım 2: Kaba Kuvvet (Brute-Force) Saldırısı ve IP Bloklama
 * Web panelinden **"Brute-Force Başlat"** butonuna tıklayın.

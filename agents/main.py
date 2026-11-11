@@ -387,6 +387,7 @@ def trigger_chaos(mode: str = Query("fail", pattern="^(fail|latency|recover)$"))
         return {"status": "error", "message": f"Kaos tetikleme hatası: {str(e)}"}
 
 @app.post("/api/simulation/reset")
+@app.post("/api/dashboard/reset")
 async def reset_simulation_state():
     """
     Test koşuları arasında tam sıfırlama: gözlemci, pencereler, olaylar,

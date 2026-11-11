@@ -15,7 +15,7 @@ Bu proje; Docker üzerinde izole bir ağda koşan mikroservislere yönelik DoS/D
 > 1. **C2 Beaconing:** Düşük gecikme varyansı (düşük jitter, CV < %25) ve sabit zaman aralıklı komuta kontrol sinyalleşmesi.
 > 2. **Veri Sızdırma (Data Exfiltration):** Taban çizgisinin katbekat üzerinde anormal büyük yanıt/veri transferleri (örn. `/orders/export`).
 > 3. **Yanal Hareket (Lateral Movement):** İç ağ mikroservis alanları ve gizli uç noktalar arasında yanal keşif taramaları.
-> Meşru yük testleri (Locust) ve periyodik sağlık kontrolleri (Prometheus/Healthcheck) korumalıdır; korumalı altyapı bileşenleri ise kırmızı çizgi kuralıyla güvence altındadır.
+> Meşru müşteri trafiği simülasyonu ve periyodik sağlık kontrolleri (Healthcheck) korumalıdır; korumalı altyapı bileşenleri ise kırmızı çizgi kuralıyla güvence altındadır.
 
 ---
 
@@ -109,7 +109,7 @@ Docker Compose ile tüm mikroservisleri ayağa kaldırın:
 ```bash
 docker compose up --build -d
 ```
-Tüm konteynerler (`nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `payment-backup`, `defense-agent`, `locust-traffic`, `attacker-container`) izole ağda ayağa kalkar.
+Tüm 7 izole konteyner (`nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `payment-backup`, `defense-agent`, `cyber-simulation-v2`) `app-net` ağında ayağa kalkar.
 
 ### 6. Web Kontrol Panelini Başlatma
 Yeni bir terminalde:

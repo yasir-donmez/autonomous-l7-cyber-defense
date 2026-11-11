@@ -4,7 +4,7 @@ from typing import Any, Dict
 from agents.config import ALLOWLIST
 
 PROTECTED_SYSTEM_NAMES = {
-    "gateway", "nginx-gateway", "localhost", "127.0.0.1", "::1", "locust", "locust-traffic"
+    "gateway", "nginx-gateway", "localhost", "127.0.0.1", "::1", "cyber-simulation-v2", "simulation"
 }
 
 

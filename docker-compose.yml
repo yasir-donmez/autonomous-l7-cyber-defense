@@ -91,13 +91,6 @@ services:
       - LOG_FILE_PATH=/var/log/nginx/access.json.log
       - BLOCKLIST_FILE_PATH=/etc/nginx/conf.d/blocklist.conf
       - NGINX_CONTAINER_NAME=nginx-gateway
-      - OLLAMA_BASE_URL=http://host.docker.internal:11434
-      - OLLAMA_MODEL=llama3.2:3b
-      - LLM_KEEP_ALIVE=30m
-      - LLM_NUM_CTX=4096
-      - LLM_NUM_PREDICT=512
-      - LLM_TIMEOUT=35.0
-      - LLM_NUM_THREAD=4
       - WINDOW_SIZE_SECONDS=3
       - DEFAULT_QUARANTINE_TTL=30
       - AUTH_SERVICE_URL=http://auth-service:8000/health
@@ -115,22 +108,7 @@ services:
       - payment-backup
     restart: unless-stopped
 
-  locust-traffic:
-    image: cyber-simulation-v2
-    container_name: locust-traffic
-    working_dir: /workspace
-    volumes:
-      - .:/workspace
-    environment:
-      - PYTHONPATH=/workspace
-    command: python /workspace/simulation/v2/normal_traffic.py --duration 999999 --mode normal --target http://nginx-gateway:80 --concurrency 6
-    networks:
-      - app-net
-    depends_on:
-      - gateway
-    restart: unless-stopped
-
-  simulation-v2:
+  simulation:
     build:
       context: ./simulation/v2
     image: cyber-simulation-v2
@@ -141,6 +119,8 @@ services:
       - nginx_logs:/var/log/nginx
     environment:
       - PYTHONPATH=/workspace
+      - PYTHONUNBUFFERED=1
+    command: sh -c "python /workspace/simulation/v2/normal_traffic.py --duration 999999 --mode normal --target http://nginx-gateway:80 --concurrency 6 & exec tail -f /dev/null"
     networks:
       - app-net
     depends_on:

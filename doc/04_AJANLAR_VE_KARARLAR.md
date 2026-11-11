@@ -54,7 +54,7 @@ Yapay zekanın hatalı bir kararla sistemi kilitlemesini (kendi kendine zarar ve
 
 ### Kural 1: Kritik Altyapı Koruma Listesi (Allowlist)
 * **Kaynak:** [`agents/config.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/config.py), [`agents/security.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/security.py) (`check_allowlist`), [`agents/verifier.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/verifier.py), [`agents/executor.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/executor.py)
-* `ALLOWLIST` kümesinde yer alan bileşenler (`127.0.0.1`, `::1`, `localhost`, `gateway`, `nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `payment-backup`, `defense-agent`, `host.docker.internal`, `locust`, `locust-traffic`, `traffic-generator`) **asla engellenemez ve asla izole edilemez**.
+* `ALLOWLIST` kümesinde yer alan bileşenler (`127.0.0.1`, `::1`, `localhost`, `gateway`, `nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `payment-backup`, `defense-agent`, `host.docker.internal`, `cyber-simulation-v2`, `simulation`) **asla engellenemez ve asla izole edilemez**.
 * Model bu IP'lerden birini suçlasa dahi, `check_allowlist` fonksiyonu durumu yakalar; Denetçi kararı anında **`VETOED`** eder ve `is_red_line_rejection = True` olarak günlüğe işler.
 
 ### Kural 2: Blok Taşkını Koruması (Anti-Flood Guardrail)

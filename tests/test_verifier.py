@@ -106,9 +106,9 @@ def test_verifier_protects_localhost_and_internal(verifier):
     assert result.allowlist_passed is False
 
 
-def test_verifier_protects_locust_traffic(verifier):
-    """Locust test istemcileri suçlansa dahi allowlist korumalı olmalı."""
-    for target in ["locust", "locust-traffic"]:
+def test_verifier_protects_simulation_traffic(verifier):
+    """Simülasyon test istemcileri suçlansa dahi allowlist korumalı olmalı."""
+    for target in ["cyber-simulation-v2", "simulation"]:
         indictment = IndictmentReport(
             is_threat=True,
             threat_type="BRUTEFORCE",

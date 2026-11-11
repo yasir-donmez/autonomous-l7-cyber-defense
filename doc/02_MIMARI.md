@@ -5,7 +5,7 @@
 Sistem, gelen isteklerin işlenmesinden saldırıların engellenmesine kadar kapalı bir döngü halinde çalışır:
 
 1. **Trafik Girişi:**
-   * Dış istemcilerden, `locust-traffic` meşru müşteri motorundan veya `cyber-simulation-v2` saldırı konteynerinden gelen tüm HTTP istekleri sistemin tek dış kapısı olan **Nginx Ağ Geçidine** (Port 80) ulaşır.
+   * Dış istemcilerden veya `cyber-simulation-v2` simülasyon konteynerinden (arka planda kesintisiz çalışan 5-persona meşru müşteri trafiği ve ön planda tetiklenen saldırı araçları) gelen tüm HTTP istekleri sistemin tek dış kapısı olan **Nginx Ağ Geçidine** (Port 80) ulaşır.
 2. **Yönlendirme ve JSON Loglama:**
    * Nginx, istekleri hedef mikroservise yönlendirir. Eş zamanlı olarak her isteğin istemci IP adresini (`X-Forwarded-For`), URL yolunu, durum kodunu, gecikme süresini ve bayt miktarını `/var/log/nginx/access.json.log` dosyasına anında yazar.
 3. **Uygulama Mikroservisleri:**
@@ -40,8 +40,7 @@ Sistem, Docker üzerinde izole bir köprü ağında (`app-net`) bağımsız kont
            ├───► [order-service]         (Port: 8000 - Dışa KAPALI)
            ├───► [payment-service]       (Port: 8000 - Dışa KAPALI)
            ├───► [payment-backup]        (Port: 8000 - Dışa KAPALI)
-           ├───► [locust-traffic]        (5-Persona Meşru Müşteri Simülatörü)
-           └───► [cyber-simulation-v2]   (k6, ffuf, hydra, slowhttp, sqlmap Araç Konteyneri)
+           └───► [cyber-simulation-v2]   (Tekil Simülasyon Konteyneri: 5-Persona Meşru Trafik & k6, ffuf, hydra, slowhttp, sqlmap)
 
   ┌────────────────────────────────────────────────────────┐
   │  defense-agent (Otonom Savunma Ajanı - Port 8000:8000)  │

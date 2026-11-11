@@ -82,9 +82,8 @@ ALLOWLIST = {
     "payment-backup",
     "defense-agent",
     "host.docker.internal",
-    "locust",
-    "locust-traffic",
-    "traffic-generator"
+    "cyber-simulation-v2",
+    "simulation"
 }
 
 # Optional dynamic allowlist IPs from environment
