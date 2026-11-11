@@ -119,9 +119,20 @@ Modelin veri akışı sırasıyla 4 ana bloktan oluşur:
 
 ---
 
-## 5. Model, Veri ve Çıkarım Dosyaları
+## 5. Model, Veri ve Eğitim Süreci Özeti
 
+### A. Temel Dosyalar ve İşlevleri:
 * **[`simulation/v2/pipeline/dataset_builder.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/simulation/v2/pipeline/dataset_builder.py):** Gerçek Nginx loglarından `agents.ml.features` kodunu kullanarak 24 öznitelikli sekans tensörleri (`train.npz`, `val.npz`, `test.npz`) üreten veri kümesi derleyicisidir.
 * **[`agents/ml/train.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/ml/train.py):** Modeli gerçek `train.npz`, `val.npz` ve `test.npz` (görülmemiş araçlar) ile eğiten, sıfır veri sızıntısıyla `norm_stats.npz` çıkaran ve en iyi ağırlıkları `agents/ml/weights/cyber_hybrid_net.pt` dosyasına kaydeden eğitim betiğidir.
 * **[`agents/ml/inference.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/ml/inference.py):** Eğitilmiş model ağırlıklarını ve normalizasyon istatistiklerini (`norm_stats.npz`) yükleyerek tekil bir istemci IP'si için anlık sınıf tahmini yapan motor (`DLInferenceEngine`).
 * **[`agents/ml/test_live_pipeline.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/ml/test_live_pipeline.py):** 7 farklı siber güvenlik senaryosunu (Normal, İzdiham, Brute-force, DoS, Tarama, Malware, Kırmızı Çizgi Allowlist) uçtan uca simüle ederek model ve denetçiyi doğrulayan test betiğidir.
+
+### B. Model Eğitim Hiperparametreleri ve Optimizasyon Özeti (`agents/ml/train.py`):
+1. **Sıfır Sızıntılı Z-Score Normalizasyonu:** $\mu_{train}$ ve $\sigma_{train}$ istatistikleri SADECE `train.npz` üzerinden hesaplanır (`norm_stats.npz`). Sabit özelliklerde sıfıra bölmeyi önlemek için $\sigma < 10^{-3}$ olan standart sapmalar $1.0$ kabul edilir.
+2. **Kayıp Fonksiyonu (Weighted CrossEntropyLoss):** Sınıf dengesizliğini gidermek için ters frekans formülü $w_c = \min(N / (K \cdot N_c), 8.0)$ uygulanmıştır. Meşru kullanıcıları (NORMAL ve FLASH_CROWD) yanlış alarmlara karşı korumak için bu iki sınıfa **%20 ilave ceza ağırlığı ($\times 1.2$)** tanımlanmıştır.
+3. **Optimizasyon (AdamW):** Öğrenme oranı $lr = 10^{-3}$, aşırı ezberlemeyi önleyen ağırlık sönümleme $weight\_decay = 10^{-4}$ (L2 regülerleştirme).
+4. **Öğrenme Oranı Zamanlayıcısı (CosineAnnealingLR):** 30 epoch boyunca $10^{-3}$ seviyesinden $10^{-5}$ tabanına kosinüs eğrisiyle sönümlenir.
+5. **Gradyan Kırpma (Gradient Clipping):** BiLSTM katmanlarında patlayan gradyanları önlemek için azami norm $1.5$ ile sınırlandırılmıştır (`clip_grad_norm_ = 1.5`).
+6. **En İyi Model Kaydetme Kriteri:** Checkpoint seçiminde $\text{Score} = (Val\_Macro\_F1 \times 10.0) - Val\_Loss$ bileşik metriği kullanılır (`batch_size = 32`, `30 epoch`).
+
+*(Detaylı araç dökümü, sekans sayıları ve eğitim matematiği için bkz: [`doc/06_EGITIM_VE_ARACLAR_RAPORU.md`](06_EGITIM_VE_ARACLAR_RAPORU.md)).*
