@@ -3,7 +3,7 @@
 
 **Tarih:** 11 Kasım 2026  
 **Uygulama Ortamı:** Docker (Konteyner Köprü Ağı: `app-net`), Windows Host + WSL2 Linux Motoru  
-**Hedef Sistem:** Nginx API Gateway (`http://nginx-gateway:80`), `auth-service`, `order-service`, `payment-service`, `payment-backup`  
+**Hedef Sistem:** Nginx API Gateway (`http://nginx-gateway:80`), `auth-service`, `order-service`, `payment-service`  
 **Referans Tasarım Belgesi:** [`doc/TRAFIK_TASARIMI.md`](TRAFIK_TASARIMI.md)  
 **Çalıştırıcı Konteyner:** `cyber-simulation-v2`  
 

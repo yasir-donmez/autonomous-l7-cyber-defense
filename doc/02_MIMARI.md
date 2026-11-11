@@ -17,7 +17,7 @@ Sistem, gelen isteklerin işlenmesinden saldırıların engellenmesine kadar kap
 6. **Güvenlik Denetçisi (Verifier / Guardrail):**
    * Modelin aday teşhisini bağımsız kurallarla denetler. Hedefin korumalı sistem bileşeni olup olmadığını ([`check_allowlist`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/security.py)), meşru bir müşteri izdihamı bulunup bulunmadığını ve modelin güven skorunu kontrol eder; kararı onaylar (`APPROVED`), cezayı hafifletir (`DOWNGRADED`) veya veto eder (`VETOED`).
 7. **İcra ve Uygulama (Executor):**
-   * Onaylanan engelleme kararlarını Nginx'in `blocklist.conf` dosyasına yazar ve Nginx'e yenileme sinyali (`nginx -s reload`) gönderir. Nginx o IP'den gelen sonraki tüm istekleri milisaniyeler içinde `HTTP 403 Forbidden` (Erişim Yasaklandı) koduyla içeri almadan düşürür. Servis arızalarında ise yedek servise geçişi tetikler.
+   * Onaylanan engelleme kararlarını Nginx'in `blocklist.conf` dosyasına yazar ve Nginx'e yenileme sinyali (`nginx -s reload`) gönderir. Nginx o IP'den gelen sonraki tüm istekleri milisaniyeler içinde `HTTP 403 Forbidden` (Erişim Yasaklandı) koduyla içeri almadan düşürür. Servis arızalarında ise konteyneri otomatik yeniden başlatır.
 
 ---
 
@@ -39,7 +39,6 @@ Sistem, Docker üzerinde izole bir köprü ağında (`app-net`) bağımsız kont
            ├───► [auth-service]          (Port: 8000 - Dışa KAPALI)
            ├───► [order-service]         (Port: 8000 - Dışa KAPALI)
            ├───► [payment-service]       (Port: 8000 - Dışa KAPALI)
-           ├───► [payment-backup]        (Port: 8000 - Dışa KAPALI)
            └───► [cyber-simulation-v2]   (Tekil Simülasyon Konteyneri: 5-Persona Meşru Trafik & k6, ffuf, hydra, slowhttp, sqlmap)
 
   ┌────────────────────────────────────────────────────────┐
@@ -68,8 +67,8 @@ Proje dizinindeki temel klasörlerin ve önemli kaynak dosyaların işlevleri a�
 * **[`agents/behavior.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/behavior.py):** 30 saniyelik kayan pencerede istemcilerin davranışlarını izler (`BehaviorTracker`), 24 özniteliği hesaplar ve 8 adımlık sekans tensörlerini hazır tutar.
 * **[`agents/diagnostician.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/diagnostician.py):** CyberHybridNet çıkarım motorunu çağırarak tehdit teşhis raporunu (`IndictmentReport`) üreten analist birimidir.
 * **[`agents/verifier.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/verifier.py):** Analistin suçlamasını allowlist, müşteri izdihamı ve model güven eşikleri süzgecinden geçirerek onaylayan veya veto eden denetçi birimdir (`VerifierAgent`).
-* **[`agents/responder.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/responder.py):** Denetçi kararına göre somut eylem tekliflerini (`ActionProposal`) ve servis yedekleme (failover) planlarını oluşturur.
-* **[`agents/executor.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/executor.py):** Nginx `blocklist.conf` dosyasına kural yazar, reload yaptırır, hız sınırlaması uygular ve ödeme servisi çöktüğünde yedek kasaya geçişi icra eder.
+* **[`agents/responder.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/responder.py):** Denetçi kararına göre somut eylem tekliflerini (`ActionProposal`) ve arızalanan servisleri yeniden başlatma planlarını oluşturur.
+* **[`agents/executor.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/executor.py):** Nginx `blocklist.conf` dosyasına kural yazar, reload yaptırır, hız sınırlaması uygular ve arızalanan konteynerleri yeniden başlatır.
 * **[`agents/config.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/config.py):** Korumalı altyapı listesi (`ALLOWLIST`), pencere süresi (`WINDOW_SIZE_SECONDS = 3`), sekans uzunluğu (`SEQ_LEN = 8`) ve öznitelik boyutu (`NUM_FEATURES = 24`) gibi merkezi sistem ayarlarını tutar.
 * **[`agents/security.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/security.py):** Altyapı koruma denetimini yapan `check_allowlist()` fonksiyonunu ve girdi temizleme (sanitization) güvenlik fonksiyonlarını barındırır.
 * **[`agents/state.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/state.py):** Aktif pencereleri, güvenlik olaylarını, karantinadaki IP'leri ve döngü kayıtlarını bellekte tutan ortak durum yöneticisidir (`system_state`).
@@ -88,8 +87,8 @@ Proje dizinindeki temel klasörlerin ve önemli kaynak dosyaların işlevleri a�
 
 ### D. Mikroservisler (`services/`)
 * **[`services/auth_service/main.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/services/auth_service/main.py):** Tuzlanmış SHA-256 şifreleme ve JWT (JSON Web Token) ile kullanıcı girişini doğrulayan servistir.
-* **[`services/order_service/main.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/services/order_service/main.py):** Sipariş listeleme, sipariş oluşturma, ödeme yönlendirmesi (`/admin/payment-target`) ve veri sızdırma simülasyonu (`/orders/export`) uç noktalarını sunar.
-* **[`services/payment_service/main.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/services/payment_service/main.py):** Tahsilat ve arıza simülasyon uç noktalarını barındırır; sistemde biri ana (`payment-service`), diğeri yedek (`payment-backup`) olmak üzere iki kopya çalışır.
+* **[`services/order_service/main.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/services/order_service/main.py):** Sipariş listeleme, sipariş oluşturma ve veri sızdırma simülasyonu (`/orders/export`) uç noktalarını sunar.
+* **[`services/payment_service/main.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/services/payment_service/main.py):** Ödeme tahsilat işlemini gerçekleştiren servistir.
 
 ### E. Yeni Trafik ve Simülasyon Altyapısı (`simulation/v2/`)
 * **[`simulation/v2/scenarios/`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/simulation/v2/scenarios/):** 14 adet YAML senaryo tanımı (Normal, Flash Crowd, DoS x3, Brute x3, Scan x3, Malware x2, API Scraping).
@@ -100,7 +99,7 @@ Proje dizinindeki temel klasörlerin ve önemli kaynak dosyaların işlevleri a�
 
 ### F. Web Kontrol Paneli (`dashboard/`)
 * **[`dashboard/src/app/page.tsx`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/dashboard/src/app/page.tsx):** Canlı CyberHybridNet model rozeti, 3s kesintisiz döngü göstergesi, `LiveTelemetryStream` canlı akış tablosu (Softmax olasılıkları, 8-adım attention sparkline, öznitelikler, guardrail kontrolleri) ve simülasyon butonlarını sunan Next.js arayüzüdür.
-* **[`dashboard/src/app/TopologyFlow.tsx`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/dashboard/src/app/TopologyFlow.tsx):** Mikroservislerin sağlık durumunu ve yedek kasaya geçişi canlı görselleştiren React Flow ağ topolojisi şemasıdır.
+* **[`dashboard/src/app/TopologyFlow.tsx`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/dashboard/src/app/TopologyFlow.tsx):** Mikroservislerin sağlık durumunu ve ağ bağlantılarını canlı görselleştiren topoloji bileşenidir.
 
 ---
 
@@ -112,7 +111,6 @@ Proje dizinindeki temel klasörlerin ve önemli kaynak dosyaların işlevleri a�
 * `GET /api/dashboard/cycles`: Son 30 savunma döngüsünün canlı telemetri kayıtları (Softmax olasılıkları, attention ağırlıkları, guardrail denetimleri).
 * `GET /api/dashboard/topology`: Mikroservis sağlıkları, aktif engeller ve guardrail ret kayıtları.
 * `POST /api/simulation/attack`: `cyber-simulation-v2` konteyneri üzerinden saldırı senaryosu başlatır (`dos`, `bruteforce`, `scan`, `flash_crowd`, `malware`).
-* `POST /api/simulation/chaos`: Ödeme servisine kontrollü arıza enjekte eder (`fail`, `recover`, `latency`).
 * `POST /api/dashboard/reset`: Sistem karantinalarını, log imleçlerini ve bellek tamponunu sıfırlar.
 
 ### B. Ağ Geçidi ve Servis Uç Noktaları (`http://localhost:80`)
@@ -122,4 +120,3 @@ Proje dizinindeki temel klasörlerin ve önemli kaynak dosyaların işlevleri a�
 * `POST /orders`: Yeni sipariş oluşturma (Arka planda ödeme servisini tetikler).
 * `GET /orders/export`: Veri sızdırma testi için sentetik veri dökümü (~35-45 KB).
 * `POST /pay`: Ödeme tahsilat işlemi.
-* `POST /chaos/fail`: Ödeme servisine 500 hatası verdirme uç noktası.

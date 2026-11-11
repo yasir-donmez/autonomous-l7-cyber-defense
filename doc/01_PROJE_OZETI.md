@@ -42,5 +42,5 @@ Sistem, kampanya izdihamı (Flash Crowd) ile DoS saldırısını birbirinden ay�
 ### D. Sınırlandırılmış Özerklik (Guardrails ve Kırmızı Çizgiler)
 Yapay zekanın kendi başına kontrolsüzce kritik altyapıyı kilitlemesini engellemek için kod seviyesinde aşılmaz kurallar (kırmızı çizgiler) tanımlanmıştır. Sistem bileşenleri (veritabanları, ağ geçidi, ödeme servisleri) asla engellenemez ve 60 saniyede yapılabilecek engelleme sayısı sınırlandırılarak sistemin kararlılığı güvenceye alınır.
 
-### E. Kendi Kendini İyileştirme (Self-Healing Failover)
-Birincil ödeme servisinde arıza meydana geldiğinde, savunma sistemi durumu fark eder ve sipariş servisine talimat vererek trafiği hazır bekleyen sıcak yedek (warm standby) ödeme servisine yönlendirir. Arıza giderildiğinde trafik otomatik olarak tekrar ana servise döndürülür (failback).
+### E. Karantina ve Otomatik Affetme (TTL)
+Engellenen saldırgan IP adreslerine 30 saniyelik dinamik karantina süresi (TTL) tanımlanır. Süresi dolan IP'ler sistem tarafından otomatik olarak affedilir ve Nginx üzerinden engelleri kaldırılır; böylece dinamik IP kullanan masum kullanıcıların kalıcı olarak sistem dışında kalması önlenir.

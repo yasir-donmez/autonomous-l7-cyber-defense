@@ -91,7 +91,7 @@ class VerificationReport(BaseModel):
 
 class ActionProposal(BaseModel):
     """Uygulayıcıya (Executor) iletilecek eylem teklifi nesnesi."""
-    action_type: str  # block_at_gateway, rate_limit, isolate, release, restart_service, switch_to_backup, switch_back, observe
+    action_type: str  # block_at_gateway, rate_limit, isolate, release, restart_service, observe
     target: str
     ttl_seconds: int = 30
     reason: str = ""

@@ -79,7 +79,6 @@ ALLOWLIST = {
     "auth-service",
     "order-service",
     "payment-service",
-    "payment-backup",
     "defense-agent",
     "host.docker.internal",
     "cyber-simulation-v2",
@@ -95,11 +94,8 @@ if _EXTRA_IPS:
 SERVICE_HEALTH_TARGETS = {
     "auth-service": os.getenv("AUTH_SERVICE_URL", "http://auth-service:8000/health"),
     "order-service": os.getenv("ORDER_SERVICE_URL", "http://order-service:8000/health"),
-    "payment-service": os.getenv("PAYMENT_SERVICE_URL", "http://payment-service:8000/health"),
-    "payment-backup": os.getenv("PAYMENT_BACKUP_URL", "http://payment-backup:8000/health")
+    "payment-service": os.getenv("PAYMENT_SERVICE_URL", "http://payment-service:8000/health")
 }
-
-ORDER_ADMIN_URL = os.getenv("ORDER_ADMIN_URL", "http://order-service:8000/admin/payment-target")
 
 # Configurable sensitive / high-risk endpoints for exfiltration policy
 SENSITIVE_ENDPOINTS = set(

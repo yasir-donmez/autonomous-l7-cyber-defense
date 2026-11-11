@@ -10,7 +10,6 @@ from agents.config import (
     RATELIMIT_FILE_PATH,
     NGINX_CONTAINER_NAME,
     SERVICE_HEALTH_TARGETS,
-    ORDER_ADMIN_URL,
     DEFAULT_QUARANTINE_TTL,
     ALLOWLIST
 )
@@ -39,7 +38,6 @@ class Executor:
         * rate_limit: Nginx limit_req zone yapılandırması ile hız sınırlama (ratelimit.conf).
         * isolate: Docker API üzerinden enfekte konteyneri karantina ağına taşıma.
         * restart_service: Çöken veya arızalanan mikroservisi yeniden başlatma.
-        * switch_to_backup: Birincil ödeme servisi arızalandığında warm standby servise yönlendirme.
         * release: Karantina süresi (TTL) dolan IP'lerin engelini güvenle kaldırma.
 
     Güvenlik Duvarı & Allowlist Kontrolü:
@@ -53,7 +51,6 @@ class Executor:
     ):
         self.blocklist_path = blocklist_path
         self.ratelimit_path = ratelimit_path
-        self.payment_recovery_counter = 0
         self.last_isolation: Dict[str, Any] = {}
         self.recent_block_timestamps: List[float] = []
         self.sync_quarantines_from_blocklist()
@@ -175,20 +172,6 @@ class Executor:
                 ok = self.restart_container(p.target)
                 if not ok:
                     result["errors"].append(f"restart_service ({p.target}) başarısız oldu.")
-                    result["success"] = False
-                else:
-                    result["executed_count"] += 1
-            elif p.action_type == "switch_to_backup":
-                ok = self.switch_payment_backup(to_backup=True)
-                if not ok:
-                    result["errors"].append("switch_to_backup başarısız oldu.")
-                    result["success"] = False
-                else:
-                    result["executed_count"] += 1
-            elif p.action_type == "switch_back":
-                ok = self.switch_payment_backup(to_backup=False)
-                if not ok:
-                    result["errors"].append("switch_back başarısız oldu.")
                     result["success"] = False
                 else:
                     result["executed_count"] += 1
@@ -504,30 +487,6 @@ class Executor:
             system_state.log_thought("EXECUTOR", f"[MOCK] {service_name} yeniden başlatıldı simüle edildi.", level="INFO")
             return True
 
-    def switch_payment_backup(self, to_backup: bool) -> bool:
-        target = "backup" if to_backup else "primary"
-        try:
-            with httpx.Client(timeout=2.0) as client:
-                resp = client.post(f"{ORDER_ADMIN_URL}?target={target}")
-                if resp.status_code == 200:
-                    system_state.payment_backup_active = to_backup
-                    system_state.log_thought(
-                        "EXECUTOR",
-                        f"YEDEK SERVİS YÖNLENDİRMESİ: Trafik başarıyla {'YEDEK' if to_backup else 'ANA'} servise aktarıldı.",
-                        level="SUCCESS"
-                    )
-                    return True
-                else:
-                    err_msg = f"Yedek yönlendirme yanıt kodu: {resp.status_code}"
-                    logger.warning(err_msg)
-                    system_state.log_thought("EXECUTOR", err_msg, level="WARN")
-                    return False
-        except Exception as e:
-            err_msg = f"Yedek yönlendirme hatası: {str(e)}"
-            logger.warning(err_msg)
-            system_state.log_thought("EXECUTOR", err_msg, level="WARN")
-            return False
-
     def check_health(self):
         for svc_name, url in SERVICE_HEALTH_TARGETS.items():
             try:
@@ -536,20 +495,6 @@ class Executor:
                     system_state.service_health[svc_name] = (resp.status_code == 200)
             except Exception:
                 system_state.service_health[svc_name] = False
-
-        # Self-healing recovery logic: If payment-service was down but is now healthy, recover to primary!
-        if system_state.payment_backup_active and system_state.service_health.get("payment-service", False):
-            self.payment_recovery_counter += 1
-            if self.payment_recovery_counter >= 3:
-                system_state.log_thought(
-                    "EXECUTOR",
-                    "Ana Ödeme Servisi 3 ardışık kontrolde sağlıklı döndü; trafik ana servise geri yönlendiriliyor.",
-                    level="INFO"
-                )
-                self.switch_payment_backup(to_backup=False)
-                self.payment_recovery_counter = 0
-        else:
-            self.payment_recovery_counter = 0
 
     def process_quarantines(self):
         # 1. Blocklist karantinaları
@@ -577,7 +522,7 @@ class Executor:
             if docker_client:
                 try:
                     network = docker_client.networks.get("app-net")
-                    for c_name in ["attacker-container", "auth-service", "order-service", "payment-service", "payment-backup"]:
+                    for c_name in ["auth-service", "order-service", "payment-service"]:
                         try:
                             c = docker_client.containers.get(c_name)
                             c.reload()

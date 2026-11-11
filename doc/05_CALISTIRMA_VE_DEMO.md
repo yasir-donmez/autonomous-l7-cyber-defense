@@ -15,7 +15,7 @@ Nginx ağ geçidini, tüm mikroservisleri, savunma ajanını ve simülasyon orta
 ```bash
 docker compose up --build -d
 ```
-*Bu komutla 7 adet izole konteyner (`nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `payment-backup`, `defense-agent`, `cyber-simulation-v2`) `app-net` ağında çalışmaya başlar (`cyber-simulation-v2` arka planda 5-persona meşru müşteri trafiğini akıtırken aynı zamanda web panelinden tetiklenen saldırı araçlarını da koşturur).*
+*Bu komutla 6 adet izole konteyner (`nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `defense-agent`, `cyber-simulation-v2`) `app-net` ağında çalışmaya başlar (`cyber-simulation-v2` arka planda 5-persona meşru müşteri trafiğini akıtırken aynı zamanda web panelinden tetiklenen saldırı araçlarını da koşturur).*
 
 ### C. Web Kontrol Panelini (Dashboard) Başlatma
 Yeni bir terminal açın ve Next.js tabanlı arayüzü başlatın:
@@ -73,16 +73,11 @@ Saldırı ve arıza testleri, `defense-agent` konteyneri üzerindeki REST API u�
   * `rps`: Saniye başına istek sayısı (varsayılan: 60)
 * **İşlevi:** `cyber-simulation-v2` konteyneri içinde ilgili YAML senaryosunu (`simulation/v2/scenarios/`) gerçek araç ikilileriyle (`k6`, `ffuf`, `hydra`, `slowhttptest`, `sqlmap`) tetikler.
 
-### B. Kaos ve Arıza Enjeksiyon Uç Noktası
-* **URL:** `POST http://localhost:8000/api/simulation/chaos`
-* **Parametreler:**
-  * `mode`: `fail` (Ödeme servisine 500 hatası verdirir) | `recover` (Normale döndürür) | `latency` (Yapay gecikme ekler)
-
-### C. Sistem Durumunu Sıfırlama Uç Noktası
+### B. Sistem Durumunu Sıfırlama Uç Noktası
 * **URL:** `POST http://localhost:8000/api/dashboard/reset`
 * **İşlevi:** Nginx üzerindeki tüm dinamik blokları kaldırır, karantina listesini temizler ve log okuma imlecini güncel zamana çeker.
 
-### D. Canlı Telemetri Akışı Uç Noktası
+### C. Canlı Telemetri Akışı Uç Noktası
 * **URL:** `GET http://localhost:8000/api/stream/telemetry`
 * **İşlevi:** Server-Sent Events (SSE) protokolüyle her 3 saniyede bir frontend'e anlık Softmax sınıf olasılıklarını, 8 zaman adımı dikkat (attention) ağırlıklarını, çıkarılan 10 boyutlu öznitelikleri ve güvenlik denetçisi (Guardrails) kontrollerini canlı olarak aktarır.
 
@@ -124,13 +119,3 @@ Jüri veya danışman sunumunda projeyi etkili ve net bir şekilde sergilemek i�
   * Peş peşe 404 Not Found hataları ve tekil yol oranında artış görülür.
 * **Ne Anlatılır?**
   * "Saldırgan `/.env`, `/.git` gibi gizli konfigürasyon dosyalarını aradı. Yüksek 404 oranı ve tekil yollar üzerinden durum SCANNING olarak sınıflandırıldı ve saldırgan ağ geçidinde izole edildi."
-
-### Adım 6: Kendi Kendini İyileştirme (Self-Healing Failover ve Failback)
-* Panelden **"Ödemeyi Çökert"** butonuna basın (`chaos/fail`).
-* **Ne Görülür?**
-  * Birincil ödeme servisi kırmızıya döner (500 hatası). Sürekli çalışan savunma işçisi (`continuous_defense_worker`) 3 saniyelik periyodunda arızayı anında yakalar. Sipariş servisine rota değiştirme talimatı verir ve ağ topolojisinde `payment-backup` (Sıcak Yedek) kasası devreye girer.
-* **Ne Anlatılır?**
-  * "Ana ödeme kasası arızalandığında sistem insan müdahalesi beklemedi. Sipariş servisine anında rota değiştirme talimatı vererek trafiği hazır bekleyen sıcak yedek kasaya aktardı; böylece müşteriler sipariş vermeye kesintisiz devam edebildi."
-* Panelden **"Ödemeyi Kurtar"** butonuna basın (`chaos/recover`).
-* **Ne Görülür?**
-  * Ana servis düzelir; sistem 3 başarılı sağlık kontrolü saydıktan sonra trafiği sessizce tekrar ana kasaya geri döndürür (failback).

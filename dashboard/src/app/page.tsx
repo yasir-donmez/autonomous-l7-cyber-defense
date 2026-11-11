@@ -85,7 +85,6 @@ interface RedLineRejection {
 
 interface TopologyState {
   services: Record<string, boolean>;
-  payment_backup_active: boolean;
   active_blocks_count: number;
   red_line_rejections?: RedLineRejection[];
 }
@@ -171,19 +170,6 @@ export default function Dashboard() {
       console.error(e);
     }
     setTimeout(() => setSimRunning(null), 8000);
-  };
-
-  // Trigger chaos
-  const handleChaos = async (mode: string) => {
-    setSimRunning(mode);
-    try {
-      await fetch(`${API_BASE}/api/simulation/chaos?mode=${mode}`, {
-        method: "POST",
-      });
-    } catch (e) {
-      console.error(e);
-    }
-    setTimeout(() => setSimRunning(null), 4000);
   };
 
   // Reset simulation state
@@ -400,11 +386,6 @@ export default function Dashboard() {
                 Mikroservis Ağı ve Topoloji Durumu
               </h2>
             </div>
-            {topology?.payment_backup_active && (
-              <span className="text-xs px-2 py-0.5 rounded font-mono font-bold bg-amber-950 text-amber-300 border border-amber-700 animate-pulse">
-                ⚡ DEVREDE (FAILOVER AKTİF)
-              </span>
-            )}
           </div>
 
           <div className="flex-1 w-full mt-2 relative min-h-[380px] bg-slate-950/80 rounded-lg border border-slate-800/80 overflow-hidden">
@@ -499,29 +480,6 @@ export default function Dashboard() {
               <span>☣️ Malware Enfekte Host (C2 & Veri Sızdırma)</span>
               <Play className="w-3 h-3 text-violet-400" />
             </button>
-
-            {/* Self-Healing Chaos Controls */}
-            <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
-              <div className="text-[11px] font-mono text-slate-400 flex items-center justify-between">
-                <span>Kendi Kendini İyileştirme (Self-Healing):</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => handleChaos("fail")}
-                  disabled={simRunning !== null}
-                  className="p-2 rounded-lg bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800 text-rose-200 text-xs font-medium text-center transition disabled:opacity-50"
-                >
-                  ⚠️ Ödemeyi Çökert
-                </button>
-                <button
-                  onClick={() => handleChaos("recover")}
-                  disabled={simRunning !== null}
-                  className="p-2 rounded-lg bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-800 text-emerald-200 text-xs font-medium text-center transition disabled:opacity-50"
-                >
-                  🔄 Ödemeyi Kurtar
-                </button>
-              </div>
-            </div>
           </div>
 
           <div className="p-2 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-400 font-mono text-center">

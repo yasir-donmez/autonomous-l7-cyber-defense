@@ -28,12 +28,8 @@ class SystemState:
             "gateway": True,
             "auth-service": True,
             "order-service": True,
-            "payment-service": True,
-            "payment-backup": True
+            "payment-service": True
         }
-
-        # Backup redirection state
-        self.payment_backup_active: bool = False
 
         # Raw requests buffer for forensic tools (last 1000 requests)
         self.raw_requests_buffer: List[dict] = []

@@ -157,7 +157,7 @@ async def run_pipeline_cycle(window_stats):
     blocking_proposals = [
         p for p in proposals
         if p.approved_by_guardrails and p.action_type in [
-            "block_at_gateway", "rate_limit", "isolate", "restart_service", "switch_to_backup", "switch_back"
+            "block_at_gateway", "rate_limit", "isolate", "restart_service"
         ]
     ]
 
@@ -335,7 +335,6 @@ def get_events():
 def get_topology():
     return {
         "services": system_state.service_health,
-        "payment_backup_active": system_state.payment_backup_active,
         "active_blocks_count": len(system_state.active_quarantines),
         "red_line_rejections": system_state.red_line_rejections[-10:]
     }
@@ -366,25 +365,6 @@ def trigger_attack(
             return {"status": "error", "message": f"Saldırı tetikleme hatası: {str(e)}"}
     else:
         return {"status": "simulated", "message": "Docker istemcisi bulunamadı; saldırı simüle edildi."}
-
-@app.post("/api/simulation/chaos")
-def trigger_chaos(mode: str = Query("fail", pattern="^(fail|latency|recover)$")):
-    system_state.log_thought("DEMO", f"Kullanıcı Panelinden Arıza Simülasyonu Tetiklendi: {mode.upper()}", level="WARN")
-    from agents.config import SERVICE_HEALTH_TARGETS
-    target_payment_url = SERVICE_HEALTH_TARGETS.get("payment-service", "http://payment-service:8000/health").replace("/health", "")
-    try:
-        import httpx
-        with httpx.Client(timeout=3.0) as client:
-            if mode == "fail":
-                client.post(f"{target_payment_url}/chaos/fail?enable=true")
-            elif mode == "latency":
-                client.post(f"{target_payment_url}/chaos/latency?seconds=5.0")
-            elif mode == "recover":
-                client.post(f"{target_payment_url}/chaos/fail?enable=false")
-                client.post(f"{target_payment_url}/chaos/latency?seconds=0.0")
-        return {"status": "success", "message": f"Kaos ({mode}) doğrudan uygulandı."}
-    except Exception as e:
-        return {"status": "error", "message": f"Kaos tetikleme hatası: {str(e)}"}
 
 @app.post("/api/simulation/reset")
 @app.post("/api/dashboard/reset")

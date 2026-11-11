@@ -103,16 +103,6 @@ class ResponderAgent:
         # 3. Servis Sağlığına Dayalı Otonom İyileştirme (Self-Healing)
         for svc_name, is_healthy in system_state.service_health.items():
             if not is_healthy:
-                # payment-service çöktüğünde sıcak yedeğe geçiş
-                if svc_name == "payment-service" and not system_state.payment_backup_active:
-                    proposals.append(ActionProposal(
-                        action_type="switch_to_backup",
-                        target="order-service",
-                        reason="payment-service arızalı; trafik yedek ödeme servisine aktarılıyor.",
-                        approved_by_guardrails=True,
-                        critic_verdict="APPROVED"
-                    ))
-
                 # Arızalı servisi 45s bekleme süresiyle yeniden başlatma teklifi
                 last_restart = self.last_restart_times.get(svc_name, 0)
                 if now - last_restart >= 45:

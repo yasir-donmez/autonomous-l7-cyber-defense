@@ -60,11 +60,10 @@ Sistem `http://localhost:3000` adresinde modern, koyu temalı ve canlı reaktif 
         │  auth-service (:8000)│             │ order-service (:8000)│
         └──────────────────────┘             └──────────┬───────────┘
                                                         │
-                                           ┌────────────┴────────────┐
-                                           ▼ (Aktif)                 ▼ (Standby)
-                                ┌──────────────────────┐  ┌──────────────────────┐
-                                │ payment-service      │  │ payment-backup       │
-                                └──────────────────────┘  └──────────────────────┘
+                                                        ▼ (:8000)
+                                            ┌──────────────────────┐
+                                            │ payment-service      │
+                                            └──────────────────────┘
 ```
 
 ---
@@ -109,7 +108,7 @@ Docker Compose ile tüm mikroservisleri ayağa kaldırın:
 ```bash
 docker compose up --build -d
 ```
-Tüm 7 izole konteyner (`nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `payment-backup`, `defense-agent`, `cyber-simulation-v2`) `app-net` ağında ayağa kalkar.
+Tüm 6 izole konteyner (`nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `defense-agent`, `cyber-simulation-v2`) `app-net` ağında ayağa kalkar.
 
 ### 6. Web Kontrol Panelini Başlatma
 Yeni bir terminalde:

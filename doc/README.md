@@ -14,7 +14,7 @@ Bu dizin, **CyberHybridNet** tabanlı otonom siber savunma, kendi kendini iyile�
 3. **[03_YAPAY_ZEKA_MODELI.md](03_YAPAY_ZEKA_MODELI.md):**
    * CyberHybridNet derin öğrenme sinir ağının katman yapısı (1D-CNN + BiLSTM + Tek Başlı Zamansal Dikkat), loglardan çıkarılan 24 özniteliğin anlamları, 6 tehdit sınıfı ve model dosyaları.
 4. **[04_AJANLAR_VE_KARARLAR.md](04_AJANLAR_VE_KARARLAR.md):**
-   * Savunma bileşenleri (Gözlemci, Teşhis Analisti, Denetçi, Müdahale Planlayıcısı, İcra Motoru), kesintisiz 3 saniyelik savunma işçisi (`continuous_defense_worker`), karar ve nöral güven eşikleri, aşılmaz güvenlik kuralları (`check_allowlist` ve Guardrails), Dashboard canlı telemetri akışı (`LiveTelemetryStream`) ve yedek ödeme devretme (Failover/Failback) mekanizması.
+   * Savunma bileşenleri (Gözlemci, Teşhis Analisti, Denetçi, Müdahale Planlayıcısı, İcra Motoru), kesintisiz 3 saniyelik savunma işçisi (`continuous_defense_worker`), karar ve nöral güven eşikleri, aşılmaz güvenlik kuralları (`check_allowlist` ve Guardrails), Dashboard canlı telemetri akışı (`LiveTelemetryStream`) ve karantina (TTL) mekanizması.
 5. **[05_CALISTIRMA_VE_DEMO.md](05_CALISTIRMA_VE_DEMO.md):**
    * Projeyi çalıştırma komutları, test adımları, simülasyon tetikleyici uç noktaları ve jüri sunumu için adım adım senaryo demo akışı.
 6. **[TRAFIK_TASARIMI.md](TRAFIK_TASARIMI.md):**
