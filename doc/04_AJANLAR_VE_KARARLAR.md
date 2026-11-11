@@ -2,7 +2,7 @@
 
 ## 1. Otonom Savunma Ajanları ve Rolleri
 
-Sistemde savunma görevleri uzmanlaşmış 5 ajan bileşeni arasında paylaştırılmıştır:
+Sistemde savunma görevleri uzmanlaşmış bileşenler arasında paylaştırılmıştır ve [`agents/main.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/main.py) içindeki **`continuous_defense_worker()`** adlı tekil ve kesintisiz işçi tarafından her 3 saniyede bir (`WINDOW_SIZE_SECONDS = 3`) koşturulur:
 
 ### A. Gözlemci Ajan (Observer)
 * **Kaynak:** [`agents/observer.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/observer.py) ve [`agents/behavior.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/behavior.py)
@@ -10,7 +10,7 @@ Sistemde savunma görevleri uzmanlaşmış 5 ajan bileşeni arasında paylaştı
 
 ### B. Teşhis Analisti (Diagnostician)
 * **Kaynak:** [`agents/diagnostician.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/diagnostician.py)
-* **Görevi:** En aktif veya şüpheli istemcinin 8 adımlık öznitelik tensörünü CyberHybridNet derin öğrenme motoruna sunar. Modelden gelen sınıf olasılıklarını ve dikkat ağırlıklarını derleyerek gerekçeli bir suçlama raporu (`IndictmentReport`) üretir.
+* **Görevi:** En aktif veya şüpheli istemcinin 8 adımlık öznitelik tensörünü CyberHybridNet derin öğrenme motoruna sunar. Modelden gelen Softmax sınıf olasılıklarını ve zamansal dikkat ağırlıklarını derleyerek gerekçeli bir suçlama raporu (`IndictmentReport`) üretir.
 
 ### C. Güvenlik Denetçisi / Müfettiş (Verifier)
 * **Kaynak:** [`agents/verifier.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/verifier.py)
@@ -28,7 +28,7 @@ Sistemde savunma görevleri uzmanlaşmış 5 ajan bileşeni arasında paylaştı
 
 ## 2. Karar Mantığı ve Nöral Güven Eşikleri
 
-Model bir tehdit tespit ettiğinde, Güvenlik Denetçisi modelin güven skorunu (`confidence`) üç kademeli bir eşik kontrolünden geçirir ([`agents/verifier.py:286-299`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/verifier.py#L286-L299)):
+Model bir tehdit tespit ettiğinde, Güvenlik Denetçisi modelin güven skorunu (`confidence`) üç kademeli bir eşik kontrolünden geçirir ([`agents/verifier.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/verifier.py)):
 
 1. **Düşük Güven ($conf < 0.65$):**
    * **Hüküm:** `DOWNGRADED` (Hafifletildi)
@@ -53,34 +53,46 @@ Model bir tehdit tespit ettiğinde, Güvenlik Denetçisi modelin güven skorunu 
 Yapay zekanın hatalı bir kararla sistemi kilitlemesini (kendi kendine zarar verme / self-harm) önlemek için kod düzeyinde çalışan aşılmaz 5 kırmızı çizgi kuralı tanımlanmıştır:
 
 ### Kural 1: Kritik Altyapı Koruma Listesi (Allowlist)
-* **Kaynak:** [`agents/config.py:96-111`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/config.py#L96-L111), [`agents/verifier.py:197`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/verifier.py#L197), [`agents/executor.py:213`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/executor.py#L213)
+* **Kaynak:** [`agents/config.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/config.py), [`agents/security.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/security.py) (`check_allowlist`), [`agents/verifier.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/verifier.py), [`agents/executor.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/executor.py)
 * `ALLOWLIST` kümesinde yer alan bileşenler (`127.0.0.1`, `::1`, `localhost`, `gateway`, `nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `payment-backup`, `defense-agent`, `host.docker.internal`, `locust`, `locust-traffic`, `traffic-generator`) **asla engellenemez ve asla izole edilemez**.
-* Model bu IP'lerden birini suçlasa dahi, Denetçi kararı anında **`VETOED`** eder ve durumu `is_red_line_rejection = True` olarak denetim kütüğüne işler.
+* Model bu IP'lerden birini suçlasa dahi, `check_allowlist` fonksiyonu durumu yakalar; Denetçi kararı anında **`VETOED`** eder ve `is_red_line_rejection = True` olarak günlüğe işler.
 
 ### Kural 2: Blok Taşkını Koruması (Anti-Flood Guardrail)
-* **Kaynak:** [`agents/executor.py:220-226`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/executor.py#L220-L226)
+* **Kaynak:** [`agents/executor.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/executor.py)
 * Sistem, son 60 saniye içinde en fazla 5 IP adresini engelleyebilir (`len(recent_block_timestamps) >= 5`).
 * 60 saniyede 5 engelleme sınırına ulaşıldığında, ağın kararlılığını korumak ve olası bir kural taşkınını önlemek için sonraki engelleme talepleri kod seviyesinde reddedilir.
 
 ### Kural 3: Geçersiz IP Formatı Doğrulaması
-* **Kaynak:** [`agents/executor.py:203-209`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/executor.py#L203-L209)
+* **Kaynak:** [`agents/executor.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/executor.py)
 * Standart IPv4 veya IPv6 adres formatına uymayan geçersiz metinler engelleme listesine yazılamaz.
 
 ### Kural 4: Meşru İzdiham (Flash Crowd) Koruması
-* **Kaynak:** [`agents/verifier.py:220-255`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/verifier.py#L220-L255)
+* **Kaynak:** [`agents/verifier.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/verifier.py)
 * Eğer tekil istemci sayısı 5 veya daha fazlaysa, hata oranı %5'in altındaysa, trafik yoğunsa (>= 20 req/s veya >= 60 istek) ve en aktif IP'nin trafik payı %35'in altındaysa (`top_share < 0.35`), trafik DoS değil meşru izdiham kabul edilir ve engelleme teklifi kesinlikle VETO edilir.
 
 ### Kural 5: Düşük Hacimli Trafikte DoS Engeli
-* **Kaynak:** [`agents/verifier.py:258-278`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/verifier.py#L258-L278)
+* **Kaynak:** [`agents/verifier.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/verifier.py)
 * İstek hızı saniyede 10 isteğin altındaysa ve penceredeki toplam istek 25'ten az ise DoS suçlaması kabul edilmez ve engelleme veto edilir.
 
 ---
 
-## 4. Kendi Kendini İyileştirme (Failover ve Failback Mekanizması)
+## 4. Canlı Web Paneli Telemetri Akışı (`LiveTelemetryStream`)
+
+Web kontrol panelinde ([`dashboard/src/app/page.tsx`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/dashboard/src/app/page.tsx)), eski yapay ReAct düşünce kartları yerine doğrudan modelin iç hesaplamalarını yansıtan **`LiveTelemetryStream`** canlı telemetri akışı yer alır:
+
+* **Sınıf Olasılıkları Dağılımı:** 6 sınıfın Softmax yüzdelerini gösteren renkli dinamik çubuklar (kazanan sınıf öne çıkar).
+* **8 Zaman Adımı Attention Sparkline:** 8 zaman adımının hangisinin saldırının tepe noktası olduğunu görselleştiren 8 sütunlu histogram.
+* **Adli Öznitelikler:** İstek hızı (RPS), 5s Zirve, Shannon Entropisi, Varyasyon Katsayısı ($CV$), 401/404 hata oranları.
+* **Denetçi Kontrol Listesi:** Allowlist (Geçti/Kırmızı Çizgi), İzdiham Filtresi, Hacim Filtresi ve Nöral Güven Kapısı kararı.
+* **Okunabilirlik İlkesi:** Sakin trafikte ekranı gürültüye boğmamak için `NORMAL` satırlar sönük (%65 opaklık), saldırı anındaki tehdit satırları ise canlı parlayan renklerle listelenir.
+
+---
+
+## 5. Kendi Kendini İyileştirme (Failover ve Failback Mekanizması)
 
 Ödeme altyapısında yüksek erişilebilirlik (kesintisiz hizmet) sağlamak amacıyla aktif-pasif sıcak yedek (**Warm Standby**) modeli kurulmuştur:
 
-* **Kaynak Kodlar:** [`agents/executor.py:503-548`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/executor.py#L503-L548), [`services/order_service/main.py:29-55`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/services/order_service/main.py#L29-L55)
+* **Kaynak Kodlar:** [`agents/executor.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/executor.py), [`services/order_service/main.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/services/order_service/main.py)
 
 ```
 [ Normal Akış ]

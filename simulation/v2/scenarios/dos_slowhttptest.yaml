@@ -1,0 +1,17 @@
+name: "dos_slowhttptest_slowloris"
+description: "slowhttptest aracı ile sinsi Slowloris soket tüketme saldırısı"
+category: "DOS"
+duration_seconds: 15
+seed: 103
+target:
+  endpoint: "/orders"
+  method: "GET"
+driver:
+  type: "slowhttptest"
+  concurrency: 120
+client:
+  ip_pool:
+    - "203.0.113.90"
+  ip_mode: "single"
+metadata:
+  tool: "slowhttptest"

@@ -4,7 +4,14 @@ agents.ml
 Otonom Siber Savunma Derin Öğrenme Paketi (Deep Learning Intrusion Detection Package)
 """
 
-from agents.ml.model import CyberHybridNet, TemporalAttention, CLASS_NAMES, NUM_CLASSES
+try:
+    from agents.ml.model import CyberHybridNet, TemporalAttention, CLASS_NAMES, NUM_CLASSES
+except ImportError:
+    CLASS_NAMES = ["NORMAL", "FLASH_CROWD", "DOS", "BRUTEFORCE", "SCANNING", "MALWARE"]
+    NUM_CLASSES = len(CLASS_NAMES)
+    CyberHybridNet = None
+    TemporalAttention = None
+
 from agents.ml.features import (
     NUM_FEATURES,
     SEQ_LEN,
@@ -17,7 +24,12 @@ from agents.ml.features import (
     path_traversal_score,
     special_char_ratio
 )
-from agents.ml.inference import DLInferenceEngine, default_engine
+
+try:
+    from agents.ml.inference import DLInferenceEngine, default_engine
+except ImportError:
+    DLInferenceEngine = None
+    default_engine = None
 
 __all__ = [
     "CyberHybridNet",

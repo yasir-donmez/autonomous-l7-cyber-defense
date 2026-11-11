@@ -1,7 +1,7 @@
 # 🛡️ Otonom Siber Savunma ve Sistem İyileştirme Mimarisi (CyberHybridNet)
 ## Dokümantasyon Rehberi ve Dizin İndeksi
 
-Bu dizin, **CyberHybridNet** tabanlı otonom siber savunma ve kendi kendini iyileştiren mikroservis mimarisinin tüm teknik belgelerini içermektedir. Dokümantasyon, doğrudan projenin çalışan kaynak kodları, konfigürasyon dosyaları ve mimari bileşenleri temel alınarak hazırlanmıştır.
+Bu dizin, **CyberHybridNet** tabanlı otonom siber savunma, kendi kendini iyileştiren mikroservis mimarisi ve gerçek araç tabanlı simülasyon altyapısının tüm teknik belgelerini içermektedir. Dokümantasyon, doğrudan projenin çalışan kaynak kodları, konfigürasyon dosyaları ve mimari bileşenleri temel alınarak hazırlanmıştır.
 
 ---
 
@@ -12,11 +12,15 @@ Bu dizin, **CyberHybridNet** tabanlı otonom siber savunma ve kendi kendini iyil
 2. **[02_MIMARI.md](02_MIMARI.md):**
    * Uçtan uca sistem veri akışı, izole Docker konteyner ağı, detaylı kod ve klasör haritası (tüm dosyaların 1-2 cümlelik açıklaması ve kaynak yolları) ve temel API uç noktaları.
 3. **[03_YAPAY_ZEKA_MODELI.md](03_YAPAY_ZEKA_MODELI.md):**
-   * CyberHybridNet derin öğrenme sinir ağının katman yapısı (1D-CNN + BiLSTM + Tek Başlı Zamansal Dikkat), loglardan çıkarılan 24 özniteliğin anlamları, 6 tehdit sınıfı ve eğitim/çıkarım dosyaları.
+   * CyberHybridNet derin öğrenme sinir ağının katman yapısı (1D-CNN + BiLSTM + Tek Başlı Zamansal Dikkat), loglardan çıkarılan 24 özniteliğin anlamları, 6 tehdit sınıfı ve model dosyaları.
 4. **[04_AJANLAR_VE_KARARLAR.md](04_AJANLAR_VE_KARARLAR.md):**
-   * Savunma ajanları (Gözlemci, Teşhis Analisti, Denetçi, Müdahale Planlayıcısı, İcra Motoru), karar ve nöral güven eşikleri, aşılmaz güvenlik kuralları (Allowlist ve Guardrails) ve yedek ödeme devretme (Failover/Failback) mekanizması.
+   * Savunma bileşenleri (Gözlemci, Teşhis Analisti, Denetçi, Müdahale Planlayıcısı, İcra Motoru), kesintisiz 3 saniyelik savunma işçisi (`continuous_defense_worker`), karar ve nöral güven eşikleri, aşılmaz güvenlik kuralları (`check_allowlist` ve Guardrails), Dashboard canlı telemetri akışı (`LiveTelemetryStream`) ve yedek ödeme devretme (Failover/Failback) mekanizması.
 5. **[05_CALISTIRMA_VE_DEMO.md](05_CALISTIRMA_VE_DEMO.md):**
    * Projeyi çalıştırma komutları, test adımları, simülasyon tetikleyici uç noktaları ve jüri sunumu için adım adım senaryo demo akışı.
+6. **[TRAFIK_TASARIMI.md](TRAFIK_TASARIMI.md):**
+   * Çok vektörlü L7 siber saldırı simülasyonu, 5 personalı müşteri davranış modeli, endüstri standardı araç konteyneri (`k6`, `ffuf`, `hydra`, `slowhttptest`, `sqlmap`) ve veri boru hattı mimari tasarım belgesi.
+7. **[VERI_URETIMI_RAPORU.md](VERI_URETIMI_RAPORU.md):**
+   * Docker ortamında gerçek mikroservis istekleri ve araçlarla üretilmiş 11.146 Nginx erişim logu, 1.694 sekans tensörü, sınıf dağılımı, %70 Train / %15 Val / %15 Test (görülmemiş araçlar izole) ayrımı ve sıfır sızıntı doğrulama raporu.
 
 ---
 

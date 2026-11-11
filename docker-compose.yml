@@ -115,23 +115,32 @@ services:
       - payment-backup
     restart: unless-stopped
 
-  attacker:
-    build:
-      context: ./simulation
-    container_name: attacker-container
+  locust-traffic:
+    image: cyber-simulation-v2
+    container_name: locust-traffic
+    working_dir: /workspace
     volumes:
-      - ./simulation:/app
+      - .:/workspace
+    environment:
+      - PYTHONPATH=/workspace
+    command: python /workspace/simulation/v2/normal_traffic.py --duration 999999 --mode normal --target http://nginx-gateway:80 --concurrency 6
     networks:
       - app-net
+    depends_on:
+      - gateway
     restart: unless-stopped
 
-  locust-traffic:
+  simulation-v2:
     build:
-      context: ./simulation
-    container_name: locust-traffic
+      context: ./simulation/v2
+    image: cyber-simulation-v2
+    container_name: cyber-simulation-v2
+    working_dir: /workspace
     volumes:
-      - ./simulation:/app
-    command: locust -f locustfile.py --host=http://gateway --headless -u 5 -r 1
+      - .:/workspace
+      - nginx_logs:/var/log/nginx
+    environment:
+      - PYTHONPATH=/workspace
     networks:
       - app-net
     depends_on:

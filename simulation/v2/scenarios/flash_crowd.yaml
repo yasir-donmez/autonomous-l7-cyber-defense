@@ -1,0 +1,43 @@
+name: "flash_crowd_campaign"
+description: "İndirim kampanyasında 30+ meşru IP üzerinden yüksek hacimli hatasız izdiham"
+category: "FLASH_CROWD"
+duration_seconds: 15
+seed: 43
+target:
+  endpoint: "/orders"
+  method: "GET"
+driver:
+  type: "normal_persona"
+  concurrency: 30
+client:
+  ip_pool:
+    - "198.51.100.20"
+    - "198.51.100.21"
+    - "198.51.100.22"
+    - "198.51.100.23"
+    - "198.51.100.24"
+    - "198.51.100.25"
+    - "198.51.100.26"
+    - "198.51.100.27"
+    - "198.51.100.28"
+    - "198.51.100.29"
+    - "198.51.100.30"
+    - "198.51.100.31"
+    - "198.51.100.32"
+    - "198.51.100.33"
+    - "198.51.100.34"
+    - "198.51.100.35"
+    - "198.51.100.36"
+    - "198.51.100.37"
+    - "198.51.100.38"
+    - "198.51.100.39"
+    - "198.51.100.40"
+    - "198.51.100.41"
+    - "198.51.100.42"
+    - "198.51.100.43"
+    - "198.51.100.44"
+  ip_mode: "distributed"
+  jitter_min_sec: 0.1
+  jitter_max_sec: 0.4
+metadata:
+  expected_verdict: "VETOED (Observe)"

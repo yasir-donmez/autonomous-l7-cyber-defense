@@ -1,0 +1,29 @@
+name: "bruteforce_sqli_bypass"
+description: "SQLi Auth bypass denemeleri, şifre püskürtme, UA rotasyonu ve ağ jitter'ı"
+category: "BRUTEFORCE"
+duration_seconds: 15
+seed: 201
+target:
+  endpoint: "/auth/login"
+  method: "POST"
+driver:
+  type: "python_custom"
+  rps: 12.0
+  concurrency: 4
+client:
+  ip_pool:
+    - "198.51.100.70"
+    - "198.51.100.71"
+    - "198.51.100.72"
+    - "198.51.100.73"
+    - "198.51.100.74"
+    - "198.51.100.75"
+    - "198.51.100.76"
+    - "198.51.100.77"
+    - "198.51.100.78"
+    - "198.51.100.79"
+  ip_mode: "distributed"
+  jitter_min_sec: 0.05
+  jitter_max_sec: 0.20
+metadata:
+  attack_vector: "401 unauthorized flood + SQLi payload"

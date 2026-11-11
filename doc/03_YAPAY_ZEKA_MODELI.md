@@ -119,9 +119,9 @@ Modelin veri akışı sırasıyla 4 ana bloktan oluşur:
 
 ---
 
-## 5. Eğitim ve Çıkarım Dosyaları
+## 5. Model, Veri ve Çıkarım Dosyaları
 
-* **[`agents/ml/dataset.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/ml/dataset.py):** Sentetik ve sınır gürültülü sekans tensörlerini üreten veri kümesi sınıfı (`CyberTrafficDataset`).
-* **[`agents/ml/train.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/ml/train.py):** Modeli CrossEntropy kayıp fonksiyonu ve AdamW optimizasyonu ile eğiten, ağırlıkları `agents/ml/weights/cyber_hybrid_net.pt` dosyasına kaydeden eğitim betiğidir.
+* **[`simulation/v2/pipeline/dataset_builder.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/simulation/v2/pipeline/dataset_builder.py):** Gerçek Nginx loglarından `agents.ml.features` kodunu kullanarak 24 öznitelikli sekans tensörleri (`train.npz`, `val.npz`, `test.npz`) üreten veri kümesi derleyicisidir.
+* **[`agents/ml/train.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/ml/train.py):** Modeli gerçek `train.npz`, `val.npz` ve `test.npz` (görülmemiş araçlar) ile eğiten, sıfır veri sızıntısıyla `norm_stats.npz` çıkaran ve en iyi ağırlıkları `agents/ml/weights/cyber_hybrid_net.pt` dosyasına kaydeden eğitim betiğidir.
 * **[`agents/ml/inference.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/ml/inference.py):** Eğitilmiş model ağırlıklarını ve normalizasyon istatistiklerini (`norm_stats.npz`) yükleyerek tekil bir istemci IP'si için anlık sınıf tahmini yapan motor (`DLInferenceEngine`).
 * **[`agents/ml/test_live_pipeline.py`](file:///c:/Users/Yasir/Projelerim/bitirme_projesi/agents/ml/test_live_pipeline.py):** 7 farklı siber güvenlik senaryosunu (Normal, İzdiham, Brute-force, DoS, Tarama, Malware, Kırmızı Çizgi Allowlist) uçtan uca simüle ederek model ve denetçiyi doğrulayan test betiğidir.

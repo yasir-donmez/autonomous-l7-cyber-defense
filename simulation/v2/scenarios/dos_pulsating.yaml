@@ -1,0 +1,30 @@
+name: "dos_pulsating_wave"
+description: "Dalgalı L7 DoS saldırısı: 3s yoğun yük, 1s duraklama, cache buster ve asimetrik ağır POST"
+category: "DOS"
+duration_seconds: 15
+seed: 101
+target:
+  endpoint: "/orders"
+  method: "POST"
+driver:
+  type: "python_custom"
+  rps: 80.0
+  concurrency: 10
+  tool_args:
+    pulsating: true
+    heavy_post_ratio: 0.45
+client:
+  ip_pool:
+    - "203.0.113.80"
+    - "203.0.113.81"
+    - "203.0.113.82"
+    - "203.0.113.83"
+    - "203.0.113.84"
+    - "203.0.113.85"
+    - "203.0.113.86"
+    - "203.0.113.87"
+    - "203.0.113.88"
+    - "203.0.113.89"
+  ip_mode: "distributed"
+metadata:
+  attack_vector: "L7 HTTP Flood + Cache Buster"

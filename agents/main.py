@@ -347,12 +347,21 @@ def trigger_attack(
     rps: int = 50
 ):
     system_state.log_thought("DEMO", f"Kullanıcı Panelinden Saldırı Simülasyonu Tetiklendi: {attack_type.upper()}", level="WARN")
+    scenario_map = {
+        "dos": "simulation/v2/scenarios/dos_pulsating.yaml",
+        "bruteforce": "simulation/v2/scenarios/bruteforce_sqli.yaml",
+        "scan": "simulation/v2/scenarios/scanning_owasp.yaml",
+        "flash_crowd": "simulation/v2/scenarios/flash_crowd.yaml",
+        "malware": "simulation/v2/scenarios/malware_c2_exfil.yaml"
+    }
+    target_scenario = scenario_map.get(attack_type, "simulation/v2/scenarios/dos_pulsating.yaml")
+
     if docker_client:
         try:
-            container = docker_client.containers.get("attacker-container")
-            cmd = f"python attacks.py --type {attack_type} --duration {duration} --rps {rps} --target http://nginx-gateway:80"
+            container = docker_client.containers.get("cyber-simulation-v2")
+            cmd = f"python /workspace/simulation/v2/scenario_runner.py --scenario {target_scenario} --target http://nginx-gateway:80 --duration {duration} --concurrent-normal"
             container.exec_run(cmd, detach=True)
-            return {"status": "success", "message": f"{attack_type} saldırısı başlatıldı."}
+            return {"status": "success", "message": f"{attack_type} saldırısı simulation/v2 üzerinden başlatıldı."}
         except Exception as e:
             return {"status": "error", "message": f"Saldırı tetikleme hatası: {str(e)}"}
     else:
@@ -361,16 +370,21 @@ def trigger_attack(
 @app.post("/api/simulation/chaos")
 def trigger_chaos(mode: str = Query("fail", pattern="^(fail|latency|recover)$")):
     system_state.log_thought("DEMO", f"Kullanıcı Panelinden Arıza Simülasyonu Tetiklendi: {mode.upper()}", level="WARN")
-    if docker_client:
-        try:
-            container = docker_client.containers.get("attacker-container")
-            cmd = f"python attacks.py --type chaos --chaos-mode {mode} --target http://payment-service:8000"
-            container.exec_run(cmd, detach=True)
-            return {"status": "success", "message": f"Kaos ({mode}) tetiklendi."}
-        except Exception as e:
-            return {"status": "error", "message": f"Kaos tetikleme hatası: {str(e)}"}
-    else:
-        return {"status": "simulated", "message": "Docker istemcisi bulunamadı; kaos simüle edildi."}
+    from agents.config import SERVICE_HEALTH_TARGETS
+    target_payment_url = SERVICE_HEALTH_TARGETS.get("payment-service", "http://payment-service:8000/health").replace("/health", "")
+    try:
+        import httpx
+        with httpx.Client(timeout=3.0) as client:
+            if mode == "fail":
+                client.post(f"{target_payment_url}/chaos/fail?enable=true")
+            elif mode == "latency":
+                client.post(f"{target_payment_url}/chaos/latency?seconds=5.0")
+            elif mode == "recover":
+                client.post(f"{target_payment_url}/chaos/fail?enable=false")
+                client.post(f"{target_payment_url}/chaos/latency?seconds=0.0")
+        return {"status": "success", "message": f"Kaos ({mode}) doğrudan uygulandı."}
+    except Exception as e:
+        return {"status": "error", "message": f"Kaos tetikleme hatası: {str(e)}"}
 
 @app.post("/api/simulation/reset")
 async def reset_simulation_state():

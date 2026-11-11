@@ -1,0 +1,27 @@
+name: "dos_k6_flood"
+description: "k6 aracı ile tek kaynaktan yüksek eşzamanlı HTTP Flood"
+category: "DOS"
+duration_seconds: 15
+seed: 102
+target:
+  endpoint: "/orders"
+  method: "GET"
+driver:
+  type: "k6"
+  rps: 75.0
+  concurrency: 15
+client:
+  ip_pool:
+    - "203.0.113.90"
+    - "203.0.113.91"
+    - "203.0.113.92"
+    - "203.0.113.93"
+    - "203.0.113.94"
+    - "203.0.113.95"
+    - "203.0.113.96"
+    - "203.0.113.97"
+    - "203.0.113.98"
+    - "203.0.113.99"
+  ip_mode: "distributed"
+metadata:
+  tool: "k6"

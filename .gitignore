@@ -27,6 +27,7 @@ yarn-error.log*
 *.log
 logs/
 scratch/
+output_test/
 *.tmp
 *.temp
 

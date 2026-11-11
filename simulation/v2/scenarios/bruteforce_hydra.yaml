@@ -1,0 +1,21 @@
+name: "bruteforce_hydra"
+description: "THC-Hydra parola kırma aracı ile /auth/login formuna kaba kuvvet saldırısı"
+category: "BRUTEFORCE"
+duration_seconds: 15
+seed: 202
+target:
+  endpoint: "/auth/login"
+  method: "POST"
+driver:
+  type: "hydra"
+  concurrency: 4
+client:
+  ip_pool:
+    - "198.51.100.80"
+    - "198.51.100.81"
+    - "198.51.100.82"
+    - "198.51.100.83"
+    - "198.51.100.84"
+  ip_mode: "distributed"
+metadata:
+  tool: "hydra"

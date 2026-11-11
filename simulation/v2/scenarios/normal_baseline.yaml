@@ -1,0 +1,23 @@
+name: "normal_baseline"
+description: "5 farklı meşru kullanıcı personası ile olağan e-ticaret müşteri trafiği"
+category: "NORMAL"
+duration_seconds: 15
+seed: 42
+target:
+  endpoint: "/orders"
+  method: "GET"
+driver:
+  type: "normal_persona"
+  concurrency: 8
+client:
+  ip_pool:
+    - "198.51.100.10"
+    - "198.51.100.11"
+    - "198.51.100.12"
+    - "198.51.100.13"
+    - "198.51.100.14"
+  ip_mode: "distributed"
+  jitter_min_sec: 1.5
+  jitter_max_sec: 4.5
+metadata:
+  persona_split: "60% window shopper, 25% active buyer, 8% imperfect, 7% bot"
