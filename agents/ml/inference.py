@@ -16,14 +16,13 @@ import torch.nn.functional as F
 from typing import Dict, Any, List, Optional, Tuple
 
 from agents.ml.model import CyberHybridNet, CLASS_NAMES, NUM_CLASSES
+from agents.config import SEQ_LEN, NUM_FEATURES
 from agents.ml.features import (
-    NUM_FEATURES,
-    SEQ_LEN,
     FEATURE_NAMES,
     extract_step_features,
     build_temporal_sequence
 )
-from agents.models import IndictmentReport, ReActStepRecord, ToolCallRecord
+from agents.models import IndictmentReport
 
 DEFAULT_WEIGHTS_PATH = os.path.join(os.path.dirname(__file__), "weights", "cyber_hybrid_net.pt")
 DEFAULT_NORM_PATH = os.path.join(os.path.dirname(__file__), "weights", "norm_stats.npz")
@@ -40,7 +39,7 @@ class DLInferenceEngine:
         else:
             self.device = torch.device(device)
 
-        self.model = CyberHybridNet(num_features=24, seq_len=8, num_classes=NUM_CLASSES)
+        self.model = CyberHybridNet(num_features=NUM_FEATURES, seq_len=SEQ_LEN, num_classes=NUM_CLASSES)
         self.is_loaded = False
         self.norm_mean = np.zeros(NUM_FEATURES, dtype=np.float32)
         self.norm_std = np.ones(NUM_FEATURES, dtype=np.float32)
@@ -161,48 +160,21 @@ class DLInferenceEngine:
             f"Zamansal dikkat mekanizması {top_step_idx}. adım üzerinde yoğunlaştı (%{top_step_weight} dikkat ağırlığı)."
         )
 
-        # 4 Kademeli ReAct Adımları (Next.js Dashboard ReActStepsTimeline için)
-        react_steps = [
-            ReActStepRecord(
-                step_number=1,
-                thought=f"24 boyutlu ağ telemetrisi ve yük analiz matrisi çıkarıldı: Shannon Entropisi ({last_vec[19]:.2f}), SQLi/XSS/Traversal imza taraması ve akış dinamikleri hesaplandı.",
-                action="extract_multivariate_features",
-                action_input={"ip": ip, "window_steps": SEQ_LEN, "features_extracted": NUM_FEATURES},
-                observation={
-                    "entropy": round(float(last_vec[19]), 2),
-                    "sqli_score": round(float(last_vec[20]), 2),
-                    "xss_score": round(float(last_vec[21]), 2),
-                    "traversal_score": round(float(last_vec[22]), 2),
-                    "req_rate": round(float(last_vec[0]), 1),
-                    "cv": round(float(last_vec[4]), 3)
-                },
-                duration_ms=round(pred["inference_time_ms"] * 0.2, 2)
-            ),
-            ReActStepRecord(
-                step_number=2,
-                thought="1D Evrişimli Katman (Conv1D) ile yerel yük/başlık öznitelikleri yakalandı; Çift Yönlü LSTM (BiLSTM) ile 8 adımlık zamansal sekans ve ardışık saldırı dinamikleri modellendi.",
-                action="spatial_temporal_encoding",
-                action_input={"conv_channels": 64, "lstm_hidden": 128, "bidirectional": True},
-                observation={"latent_tensor_shape": [1, 8, 256], "sequence_status": "encoded"},
-                duration_ms=round(pred["inference_time_ms"] * 0.3, 2)
-            ),
-            ReActStepRecord(
-                step_number=3,
-                thought=f"Zamansal Öz-Dikkat (Temporal Self-Attention) mekanizması adımları ağırlıklandırdı. En kritik anomali {top_step_idx}. adımda yoğunlaştı (%{top_step_weight} dikkat payı).",
-                action="temporal_self_attention",
-                action_input={"attention_heads": 4, "sequence_steps": SEQ_LEN},
-                observation={"attention_weights": attn, "peak_anomaly_step": top_step_idx, "attention_peak_pct": top_step_weight},
-                duration_ms=round(pred["inference_time_ms"] * 0.25, 2)
-            ),
-            ReActStepRecord(
-                step_number=4,
-                thought=f"Nöral sınıflandırma katmanı Softmax olasılık dağılımını üretti: [{threat_type}] sınıfı %{int(confidence*100)} olasılıkla tespit edildi.",
-                action="neural_classification",
-                action_input={"class_probabilities": pred["probabilities"], "decision_threshold": 0.65},
-                observation={"predicted_threat": threat_type, "confidence": confidence, "candidate_action": candidate_action, "inference_latency_ms": pred["inference_time_ms"]},
-                duration_ms=round(pred["inference_time_ms"] * 0.25, 2)
-            )
-        ]
+        key_features = {
+            "req_rate": round(float(last_vec[0]), 2),
+            "peak_5s": int(last_vec[1]),
+            "cv": round(float(last_vec[4]), 3),
+            "beacon_score": round(float(last_vec[5]), 3),
+            "status_2xx_ratio": round(float(last_vec[7]), 3),
+            "status_401_ratio": round(float(last_vec[8]), 3),
+            "status_404_ratio": round(float(last_vec[10]), 3),
+            "avg_bytes_sent": round(float(last_vec[14]), 1),
+            "global_ip_share": round(float(last_vec[17]), 3),
+            "uri_entropy_avg": round(float(last_vec[19]), 2),
+            "sqli_score_max": round(float(last_vec[20]), 2),
+            "xss_score_max": round(float(last_vec[21]), 2),
+            "traversal_score_max": round(float(last_vec[22]), 2),
+        }
 
         return IndictmentReport(
             is_threat=is_threat,
@@ -211,13 +183,12 @@ class DLInferenceEngine:
             target_ip=target_ip,
             candidate_action=candidate_action,
             forensic_evidence=forensic_evidence,
-            pre_tool_thought=f"İstemci '{ip}' telemetrisi CyberHybridNet derin öğrenme modeline aktarıldı.",
-            post_tool_thought=thought,
             thought_process=thought,
-            tool_calls=[],
-            react_steps=react_steps,
-            revision_turn=1,
-            evidence_confirmed=True,
+            class_probabilities=pred["probabilities"],
+            attention_weights=pred["attention_weights"],
+            attention_peak_step=top_step_idx,
+            key_features=key_features,
+            inference_latency_ms=pred["inference_time_ms"],
             is_fallback=False
         )
 

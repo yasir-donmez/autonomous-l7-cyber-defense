@@ -16,7 +16,7 @@ from agents.config import (
 )
 from agents.models import ActionProposal
 from agents.state import system_state
-from agents.tools import SecurityInvestigationTools
+from agents.security import check_allowlist
 
 logger = logging.getLogger("executor")
 
@@ -79,7 +79,7 @@ class Executor:
                         try:
                             ipaddress.ip_address(ip_str)
                             # Korumalı altyapı veya allowlist IP'si ise karantinaya alma
-                            if ip_str in ALLOWLIST or not SecurityInvestigationTools.check_allowlist(ip_str).output.get("can_safely_block", True):
+                            if ip_str in ALLOWLIST or not check_allowlist(ip_str).output.get("can_safely_block", True):
                                 logger.info("Allowlist IP'si (%s) karantinaya alınmadı.", ip_str)
                                 continue
                             if ip_str not in system_state.active_quarantines:
@@ -210,7 +210,7 @@ class Executor:
 
         clean_ip = ip.strip()
         # Allowlist koruması: Korumalı altyapı veya allowlist IP'leri asla engellenemez
-        if clean_ip in ALLOWLIST or not SecurityInvestigationTools.check_allowlist(clean_ip).output.get("can_safely_block", True):
+        if clean_ip in ALLOWLIST or not check_allowlist(clean_ip).output.get("can_safely_block", True):
             err_msg = f"KIRMIZI ÇİZGİ ENGELİ: '{clean_ip}' korumalı altyapı bileşenidir, engelleme iptal edildi!"
             logger.warning(err_msg)
             system_state.add_red_line_rejection(clean_ip, "block_at_gateway", err_msg)
@@ -322,7 +322,7 @@ class Executor:
 
         clean_ip = ip.strip()
         # Allowlist koruması: Korumalı altyapı veya allowlist IP'leri asla sınırlandırılamaz
-        if clean_ip in ALLOWLIST or not SecurityInvestigationTools.check_allowlist(clean_ip).output.get("can_safely_block", True):
+        if clean_ip in ALLOWLIST or not check_allowlist(clean_ip).output.get("can_safely_block", True):
             err_msg = f"KIRMIZI ÇİZGİ ENGELİ: '{clean_ip}' korumalı bir altyapı bileşenidir, hız sınırlaması iptal edildi!"
             logger.warning(err_msg)
             system_state.add_red_line_rejection(clean_ip, "rate_limit", err_msg)

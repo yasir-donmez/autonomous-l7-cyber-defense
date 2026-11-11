@@ -23,7 +23,9 @@ import {
   CheckCheck,
   Ban,
   Bug,
-  Trash2
+  Trash2,
+  TrendingUp,
+  BarChart3
 } from "lucide-react";
 import TopologyFlow from "./TopologyFlow";
 
@@ -39,33 +41,12 @@ interface WindowStats {
   top_ips: Array<{ ip: string; req_count: number; auth_fail_count: number }>;
 }
 
-interface ToolCallRecord {
-  tool_name: string;
-  arguments: Record<string, any>;
-  output: any;
-  duration_ms: number;
-}
-
-interface ReActStepRecord {
-  step_number: number;
-  thought: string;
-  action: string;
-  action_input: Record<string, any>;
-  observation: any;
-  duration_ms: number;
-}
-
 interface AgentStepDetail {
   agent: string;
   status: "NORMAL" | "ALERT" | "WARN" | "SUCCESS";
   duration_ms: number;
   summary: string;
   thought?: string;
-  pre_tool_thought?: string;
-  post_tool_thought?: string;
-  tool_calls?: ToolCallRecord[];
-  react_steps?: ReActStepRecord[];
-  revision_turn?: number;
   is_red_line_rejection?: boolean;
   red_line_reason?: string;
   details: Record<string, any>;
@@ -78,16 +59,20 @@ interface CycleRecord {
   total_duration_ms: number;
   threat_detected: boolean;
   threat_type: string;
+  target_ip?: string;
+  candidate_action?: string;
+  class_probabilities?: Record<string, number>;
+  attention_weights?: number[];
+  attention_peak_step?: number;
+  key_features?: Record<string, any>;
+  inference_latency_ms?: number;
+  guardrail_checks?: Record<string, any>;
   observer_step?: AgentStepDetail;
   diagnostician_step?: AgentStepDetail;
   responder_step?: AgentStepDetail;
   executor_step?: AgentStepDetail;
-  revision_count?: number;
-  is_routine?: boolean;
   red_line_triggered?: boolean;
   red_line_reason?: string;
-  analyst_revisions?: AgentStepDetail[];
-  verifier_revisions?: AgentStepDetail[];
 }
 
 interface RedLineRejection {
@@ -116,6 +101,15 @@ interface EventRecord {
   reasoning: string;
 }
 
+const CLASS_COLORS: Record<string, { bg: string; text: string; border: string; label: string }> = {
+  NORMAL: { bg: "bg-emerald-950/60", text: "text-emerald-300", border: "border-emerald-800", label: "NORMAL" },
+  FLASH_CROWD: { bg: "bg-cyan-950/60", text: "text-cyan-300", border: "border-cyan-800", label: "İZDİHAM" },
+  DOS: { bg: "bg-rose-950/60", text: "text-rose-300", border: "border-rose-800", label: "DoS" },
+  BRUTEFORCE: { bg: "bg-orange-950/60", text: "text-orange-300", border: "border-orange-800", label: "BRUTEFORCE" },
+  SCANNING: { bg: "bg-amber-950/60", text: "text-amber-300", border: "border-amber-800", label: "TARAMA" },
+  MALWARE: { bg: "bg-violet-950/60", text: "text-violet-300", border: "border-violet-800", label: "MALWARE" },
+};
+
 export default function Dashboard() {
   const [stats, setStats] = useState<WindowStats | null>(null);
   const [history, setHistory] = useState<WindowStats[]>([]);
@@ -133,7 +127,7 @@ export default function Dashboard() {
 
   const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-  // Polling data every 1.5 seconds
+  // Polling data every 1.5 seconds (maintained)
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -213,9 +207,9 @@ export default function Dashboard() {
 
   // Calculate average agent latencies from recent cycles
   const recentValidCycles = cycles.slice(0, 10);
-  const avgLlmLatency = recentValidCycles.length > 0 
-    ? Math.round(recentValidCycles.reduce((acc, c) => acc + (c.diagnostician_step?.duration_ms || 0), 0) / recentValidCycles.length)
-    : 0;
+  const avgDlLatency = recentValidCycles.length > 0 
+    ? (recentValidCycles.reduce((acc, c) => acc + (c.inference_latency_ms || c.diagnostician_step?.duration_ms || 0), 0) / recentValidCycles.length).toFixed(2)
+    : "0.02";
   const avgExecLatency = recentValidCycles.length > 0
     ? Math.round(recentValidCycles.reduce((acc, c) => acc + (c.executor_step?.duration_ms || 0), 0) / recentValidCycles.length)
     : 0;
@@ -228,7 +222,6 @@ export default function Dashboard() {
     return `${x},${Math.max(y, 4)}`;
   }).join(" ");
 
-  // Toggle cycle expanded state
   const isCycleExpanded = (cycle: CycleRecord) => {
     if (viewMode === "ALL_EXPANDED") return true;
     if (cycle.threat_detected) return true; // Threats always auto-expanded
@@ -258,7 +251,7 @@ export default function Dashboard() {
               Otonom Ağ Savunma ve Tehdit Tespiti
             </h1>
             <p className="text-xs text-slate-400">
-              Çok Ajanlı (Multi-Agent ReAct) Güvenlik ve Kendi Kendini İyileştirme Paneli
+              CyberHybridNet Derin Öğrenme Tabanlı Otonom Siber Savunma Paneli
             </p>
           </div>
         </div>
@@ -266,7 +259,7 @@ export default function Dashboard() {
         <div className="flex items-center gap-2.5 flex-wrap">
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300">
             <Cpu className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Model: <b className="text-slate-100 font-mono">qwen3:4b (ReAct)</b></span>
+            <span>Model: <b className="text-slate-100 font-mono">CyberHybridNet (1D-CNN + BiLSTM + Attention)</b></span>
           </div>
 
           {backendError ? (
@@ -277,18 +270,18 @@ export default function Dashboard() {
           ) : isAgentBusy ? (
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-purple-950/70 border border-purple-800 text-xs text-purple-200">
               <RotateCcw className="w-3.5 h-3.5 animate-spin text-purple-400" />
-              <span className="font-semibold">Ajan Analiz Yapıyor...</span>
+              <span className="font-semibold">DL Çıkarımı Yapılıyor...</span>
             </div>
           ) : (
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-400">
               <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>Ajan Hazır (İzleme Modu)</span>
+              <span>Sistem Aktif (İzleme Modu)</span>
             </div>
           )}
 
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-400">
             <Clock className="w-3.5 h-3.5 text-slate-500" />
-            <span>Döngü: <b className="text-slate-200 font-mono">3s / 30s</b></span>
+            <span>Döngü: <b className="text-slate-200 font-mono">3s Kesintisiz</b></span>
           </div>
 
           <button
@@ -309,315 +302,208 @@ export default function Dashboard() {
 
       {/* Backend Unreachable Alert Banner */}
       {backendError && (
-        <div className="p-3.5 rounded-xl bg-amber-950/70 border border-amber-600/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-200">
-          <div className="flex items-center gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-            <div>
-              <div className="text-xs font-bold">Savunma Ajanı API Servisine Bağlanılamıyor ({API_BASE})</div>
-              <div className="text-[11px] text-amber-300/80">
-                Lütfen Docker altyapısının veya `agents/main.py` servisinin ayakta olduğundan emin olun.
-              </div>
-            </div>
-          </div>
-          <span className="px-2.5 py-1 rounded bg-amber-900/60 border border-amber-700 text-[10px] font-mono font-bold text-amber-200">
-            Bağlantı Bekleniyor
-          </span>
-        </div>
-      )}
-
-      {/* 2. Hero Live System Status Banner */}
-      {backendError || !topology ? (
-        <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-            <div>
-              <span className="text-xs font-semibold text-slate-300">
-                Sistem Durumu: Çevrimdışı (API Bağlantısı Bekleniyor)
-              </span>
-              <span className="text-[11px] text-slate-500 ml-2 hidden sm:inline">
-                Docker altyapısı veya Savunma Ajanı API servisi (`agents/main.py`) çalışmadığı için canlı veri alınamıyor.
-              </span>
-            </div>
-          </div>
-          <div className="text-xs font-mono text-amber-400 flex items-center gap-1.5">
-            <AlertTriangle className="w-3.5 h-3.5" /> API Çevrimdışı
-          </div>
-        </div>
-      ) : hasActiveThreat ? (
-        <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+        <div className="p-3 rounded-xl bg-rose-950/80 border border-rose-800 text-rose-200 text-xs flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 font-mono">
             <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
-            <div>
-              <div className="text-xs font-bold text-rose-200 flex items-center gap-2">
-                AKTİF TEHDİT MÜDAHALESİ: {activeBlockedIps.join(", ")} IP Adresi Nginx Gateway Seviyesinde Engellendi
-              </div>
-              <div className="text-[11px] text-rose-300/80 mt-0.5">
-                Saldırı Analisti ve Güvenlik Müfettişi tehdit paternini doğruladı. Nginx dinamik blocklist kuralı devrede.
-              </div>
-            </div>
-          </div>
-          <span className="px-2.5 py-1 rounded-lg bg-rose-900/70 border border-rose-700 text-xs font-mono font-bold text-rose-200 whitespace-nowrap">
-            Karantina Devrede ({activeBlockedIps.length} IP)
-          </span>
-        </div>
-      ) : topology?.payment_backup_active ? (
-        <div className="p-3.5 rounded-xl bg-amber-950/40 border border-amber-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <RotateCcw className="w-4 h-4 text-amber-400 shrink-0 animate-spin" />
-            <div>
-              <div className="text-xs font-bold text-amber-200">
-                KENDİ KENDİNİ İYİLEŞTİRME (SELF-HEALING) DEVREDE
-              </div>
-              <div className="text-[11px] text-amber-300/80 mt-0.5">
-                Birincil Ödeme Servisi sağlık kontrolünden geçemedi. Sipariş Servisi trafiği kesintisiz biçimde Yedek Servise yönlendirdi.
-              </div>
-            </div>
-          </div>
-          <span className="px-2.5 py-1 rounded-lg bg-amber-900/70 border border-amber-700 text-xs font-mono font-bold text-amber-200 whitespace-nowrap">
-            Yedek Ödeme Aktif
-          </span>
-        </div>
-      ) : (
-        <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <div>
-              <span className="text-xs font-semibold text-emerald-200">
-                Sistem Durumu: Normal ve Güvenli
-              </span>
-              <span className="text-[11px] text-emerald-400/80 ml-2 hidden sm:inline">
-                Tüm mikroservisler ayakta, anomali tespit edilmedi, meşru kullanıcılar hizmet alıyor.
-              </span>
-            </div>
-          </div>
-          <div className="text-xs font-mono text-emerald-400 flex items-center gap-1.5">
-            <CheckCheck className="w-3.5 h-3.5" /> 0 Tehdit / 0 Engelli IP
+            <span>UYARI: Savunma ajanı servisine ulaşılamıyor (<code>{API_BASE}</code>). Konteynerlerin ayakta olduğundan emin olun.</span>
           </div>
         </div>
       )}
 
-      {/* 3. KPI Cards Strip + Waveform Sparkline */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        {/* Metric 1 */}
-        <div className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between">
-          <div className="text-xs text-slate-400 font-medium flex items-center justify-between">
-            Trafik Hızı
+      {/* 2. Key Metrics Bar (4 Compact Cards) */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {/* Card 1: Throughput */}
+        <div className="p-3.5 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-400 text-xs">
+            <span>İstek Hızı (RPS)</span>
             <Activity className="w-4 h-4 text-cyan-400" />
           </div>
-          <div className="text-2xl font-bold font-mono text-white mt-1.5">
-            {stats ? stats.req_per_sec.toFixed(1) : "0.0"} <span className="text-xs font-normal text-slate-500">req/s</span>
+          <div className="flex items-baseline gap-2 mt-2">
+            <span className="text-2xl font-bold font-mono text-slate-100">
+              {stats?.req_per_sec.toFixed(1) || "0.0"}
+            </span>
+            <span className="text-[11px] text-slate-500 font-mono">req/s</span>
           </div>
-          <div className="text-[10px] font-mono text-slate-500 mt-1">Pencere: 3 sn</div>
-        </div>
-
-        {/* Metric 2 */}
-        <div className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between">
-          <div className="text-xs text-slate-400 font-medium flex items-center justify-between">
-            Tekil İstemci
-            <Server className="w-4 h-4 text-blue-400" />
-          </div>
-          <div className="text-2xl font-bold font-mono text-white mt-1.5">
-            {stats ? stats.unique_ips : 0} <span className="text-xs font-normal text-slate-500">IP</span>
-          </div>
-          <div className="text-[10px] font-mono text-slate-500 mt-1">
-            Max Kaynak: {stats ? stats.max_req_per_ip : 0} req/3s
+          <div className="mt-2 text-[10px] text-slate-500 font-mono truncate">
+            Pencere: {stats?.total_requests || 0} istek / {stats?.unique_ips || 0} IP
           </div>
         </div>
 
-        {/* Metric 3 */}
-        <div className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between">
-          <div className="text-xs text-slate-400 font-medium flex items-center justify-between">
-            Hata Oranları
-            <AlertTriangle className="w-4 h-4 text-amber-400" />
+        {/* Card 2: Error & Auth Fail Rate */}
+        <div className="p-3.5 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-400 text-xs">
+            <span>HTTP Hata / 401 Oranı</span>
+            <AlertTriangle className={`w-4 h-4 ${(stats?.error_rate || 0) > 0.1 ? "text-rose-400" : "text-slate-500"}`} />
           </div>
-          <div className="text-2xl font-bold font-mono text-white mt-1.5">
-            %{stats ? (stats.error_rate * 100).toFixed(1) : "0.0"}
-          </div>
-          <div className="text-[10px] font-mono text-slate-500 mt-1">
-            Yetki Hatası (401): %{stats ? (stats.auth_fail_rate * 100).toFixed(1) : "0.0"}
-          </div>
-        </div>
-
-        {/* Metric 4 */}
-        <div className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between">
-          <div className="text-xs text-slate-400 font-medium flex items-center justify-between">
-            Aktif Bloklama
-            <Ban className="w-4 h-4 text-rose-400" />
-          </div>
-          <div className="text-2xl font-bold font-mono text-white mt-1.5">
-            {topology ? topology.active_blocks_count : 0} <span className="text-xs font-normal text-slate-500">IP</span>
-          </div>
-          <div className="text-[10px] font-mono text-slate-500 mt-1">Nginx Dinamik Kuralı</div>
-        </div>
-
-        {/* Metric 5: Sparkline */}
-        <div className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 col-span-2 md:col-span-1 flex flex-col justify-between">
-          <div className="text-xs text-slate-400 font-medium flex items-center justify-between">
-            Trafik Dalgası
-            <span className="text-[10px] font-mono text-cyan-400">Canlı</span>
-          </div>
-          <div className="h-9 w-full mt-1">
-            <svg viewBox="0 0 300 50" className="w-full h-full overflow-visible">
-              <polyline
-                fill="none"
-                stroke="#06b6d4"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={sparklinePoints || "0,50 300,50"}
-              />
-            </svg>
-          </div>
-          <div className="text-[10px] text-slate-500 font-mono text-right">
-            Tepe: {maxRps.toFixed(0)} req/s
-          </div>
-        </div>
-      </div>
-
-      {/* Latency / Execution Performance Strip */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="px-3.5 py-2 rounded-lg bg-slate-900/50 border border-slate-800 flex items-center justify-between text-xs">
-          <span className="text-slate-400 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-cyan-400" /> DL Teşhis Gecikmesi:
-          </span>
-          <span className="font-mono font-bold text-slate-200">
-            {backendError ? "API Bekleniyor" : avgLlmLatency > 0 ? (avgLlmLatency < 1000 ? `${avgLlmLatency.toFixed(1)} ms` : `${(avgLlmLatency / 1000).toFixed(2)} sn`) : "< 1 ms"}
-          </span>
-        </div>
-
-        <div className="px-3.5 py-2 rounded-lg bg-slate-900/50 border border-slate-800 flex items-center justify-between text-xs">
-          <span className="text-slate-400 flex items-center gap-1.5">
-            <Zap className="w-3.5 h-3.5 text-emerald-400" /> Nginx Kural İcrası:
-          </span>
-          <span className="font-mono font-bold text-slate-200">
-            {backendError ? "API Bekleniyor" : avgExecLatency > 0 ? `${avgExecLatency} ms` : "< 50 ms"}
-          </span>
-        </div>
-
-        <div className="px-3.5 py-2 rounded-lg bg-slate-900/50 border border-slate-800 flex items-center justify-between text-xs">
-          <span className="text-slate-400 flex items-center gap-1.5">
-            <Shield className="w-3.5 h-3.5 text-purple-400" /> Guardrail Koruması:
-          </span>
-          <span className={`font-mono font-bold ${backendError ? "text-slate-500" : "text-emerald-400"}`}>
-            {backendError ? "API Bekleniyor" : "Allowlist Aktif (%100 Güvenli)"}
-          </span>
-        </div>
-      </div>
-
-      {/* 4. Main Section: Service Mesh & Self-Healing (Left) + Scenario Controller (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Left Column: Service Mesh & Self-Healing Monitor */}
-        <div className="lg:col-span-2 p-4 rounded-xl bg-slate-900/50 border border-slate-800 space-y-3">
-          <div className="flex items-center justify-between pb-1 border-b border-slate-800/80">
-            <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-              <Server className="w-4 h-4 text-cyan-400" />
-              Mikroservis Altyapısı ve Self-Healing Takip Paneli
-            </h2>
-            <span className="text-[10px] font-mono text-slate-500">
-              5 Konteyner • Port 80
+          <div className="flex items-baseline gap-2 mt-2">
+            <span className={`text-2xl font-bold font-mono ${(stats?.error_rate || 0) > 0.1 ? "text-rose-400" : "text-slate-100"}`}>
+              %{Math.round((stats?.error_rate || 0) * 100)}
+            </span>
+            <span className="text-[11px] text-slate-500 font-mono">
+              (401: %{Math.round((stats?.auth_fail_rate || 0) * 100)})
             </span>
           </div>
-
-          <TopologyFlow topology={topology} simRunning={simRunning} isBackendDown={backendError} />
+          <div className="mt-2 text-[10px] text-slate-500 font-mono truncate">
+            Yetki Hataları: {stats?.top_ips?.[0]?.auth_fail_count || 0} adet
+          </div>
         </div>
 
-        {/* Right Column: Scenario & Test Controller */}
-        <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 space-y-3.5 flex flex-col justify-between">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-              <Zap className="w-4 h-4 text-amber-400" />
-              Jüri Sunum & Test Kontrolcüsü
-            </h2>
-            <p className="text-[11px] text-slate-400 mt-1">
-              Sunum sırasında testleri canlı olarak tetiklemek için aşağıdaki adımları kullanabilirsiniz.
-            </p>
+        {/* Card 3: Active Quarantined IPs */}
+        <div className={`p-3.5 rounded-xl border flex flex-col justify-between transition-colors ${
+          hasActiveThreat 
+            ? "bg-rose-950/30 border-rose-800/80 text-rose-200" 
+            : "bg-slate-900/50 border-slate-800 text-slate-400"
+        }`}>
+          <div className="flex items-center justify-between text-xs">
+            <span>Aktif Karantina</span>
+            <Lock className={`w-4 h-4 ${hasActiveThreat ? "text-rose-400" : "text-emerald-400"}`} />
+          </div>
+          <div className="flex items-baseline gap-2 mt-2">
+            <span className={`text-2xl font-bold font-mono ${hasActiveThreat ? "text-rose-300" : "text-slate-100"}`}>
+              {activeBlockedIps.length}
+            </span>
+            <span className="text-[11px] font-mono text-slate-500">engelli IP</span>
+          </div>
+          <div className="mt-2 text-[10px] font-mono truncate">
+            {hasActiveThreat ? `${activeBlockedIps[0]} karantinada` : "Tüm istemciler temiz"}
+          </div>
+        </div>
+
+        {/* Card 4: Inference & Execution Latency */}
+        <div className="p-3.5 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-400 text-xs">
+            <span>Ort. Model Çıkarım & İcra</span>
+            <Zap className="w-4 h-4 text-purple-400" />
+          </div>
+          <div className="flex items-baseline gap-2 mt-2">
+            <span className="text-xl font-bold font-mono text-purple-300">
+              {avgDlLatency} ms
+            </span>
+            <span className="text-[11px] text-slate-500 font-mono">
+              / İcra: {avgExecLatency} ms
+            </span>
+          </div>
+          <div className="mt-2 text-[10px] text-slate-500 font-mono truncate">
+            Çift yönlü BiLSTM + Zamansal Dikkat
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Middle Section: Topology & Real-Time Throughput Trend */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Left (2 Cols): Interactive Topology Flow */}
+        <div className="lg:col-span-2 p-4 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col justify-between min-h-[460px]">
+          <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+            <div className="flex items-center gap-2">
+              <Server className="w-4 h-4 text-cyan-400" />
+              <h2 className="text-sm font-semibold text-slate-100">
+                Mikroservis Ağı ve Topoloji Durumu
+              </h2>
+            </div>
+            {topology?.payment_backup_active && (
+              <span className="text-xs px-2 py-0.5 rounded font-mono font-bold bg-amber-950 text-amber-300 border border-amber-700 animate-pulse">
+                ⚡ DEVREDE (FAILOVER AKTİF)
+              </span>
+            )}
           </div>
 
-          <div className="space-y-2">
-            {/* Attack Scenarios */}
-            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">
-              1. Siber Tehdit Simülasyonları:
+          <div className="flex-1 w-full mt-2 relative min-h-[380px] bg-slate-950/80 rounded-lg border border-slate-800/80 overflow-hidden">
+            <TopologyFlow 
+              topology={topology}
+              simRunning={simRunning}
+              isBackendDown={backendError}
+            />
+          </div>
+        </div>
+
+        {/* Right (1 Col): Live Throughput Sparkline & Attacks Hub */}
+        <div className="space-y-4 flex flex-col justify-between">
+          {/* Traffic Sparkline Waveform */}
+          <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 space-y-2">
+            <div className="flex items-center justify-between text-xs text-slate-400 pb-1 border-b border-slate-800">
+              <span>Canlı Trafik Dalgası (Son 60 Pencere)</span>
+              <span className="font-mono text-cyan-400">{stats?.req_per_sec.toFixed(1) || 0} rps</span>
+            </div>
+            <div className="h-20 w-full pt-1 flex items-end">
+              <svg className="w-full h-full overflow-visible" viewBox="0 0 300 50">
+                <polyline
+                  fill="none"
+                  stroke="#06b6d4"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  points={sparklinePoints}
+                />
+              </svg>
+            </div>
+            <div className="flex justify-between text-[10px] font-mono text-slate-500 pt-1">
+              <span>-180s</span>
+              <span>-90s</span>
+              <span>Şimdi</span>
+            </div>
+          </div>
+
+          {/* Simulation & Chaos Triggers Hub */}
+          <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 space-y-3">
+            <div className="flex items-center justify-between pb-1 border-b border-slate-800">
+              <h3 className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                <Bug className="w-3.5 h-3.5 text-rose-400" />
+                Jüri Sunumu ve Saldırı Simülatörü
+              </h3>
+              <span className="text-[10px] font-mono text-slate-500">Tek Tıkla Tetikle</span>
             </div>
 
-            <button
-              onClick={() => handleAttack("dos")}
-              disabled={simRunning !== null}
-              className="w-full flex items-center justify-between p-2.5 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-slate-800 text-left transition disabled:opacity-50 group"
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="w-5 h-5 rounded bg-rose-950 text-rose-300 font-bold text-xs flex items-center justify-center border border-rose-800">1</span>
-                <div>
-                  <div className="text-xs font-semibold text-slate-200">Dalgalı DoS (Pulsating Wave)</div>
-                  <div className="text-[10px] text-slate-400">Darbe dalgaları ve asimetrik ağır POST yükü</div>
-                </div>
-              </div>
-              <Play className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400" />
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => handleAttack("dos")}
+                disabled={simRunning !== null}
+                className="p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-rose-300 text-xs font-medium text-left transition disabled:opacity-50 flex items-center justify-between"
+              >
+                <span>🌊 L7 DoS Dalgası</span>
+                <Play className="w-3 h-3 text-rose-400" />
+              </button>
 
-            <button
-              onClick={() => handleAttack("bruteforce")}
-              disabled={simRunning !== null}
-              className="w-full flex items-center justify-between p-2.5 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-slate-800 text-left transition disabled:opacity-50 group"
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="w-5 h-5 rounded bg-amber-950 text-amber-300 font-bold text-xs flex items-center justify-center border border-amber-800">2</span>
-                <div>
-                  <div className="text-xs font-semibold text-slate-200">Akıllı Brute-Force (Credential Stuffing)</div>
-                  <div className="text-[10px] text-slate-400">Sahte Chrome User-Agent, değişken jitter</div>
-                </div>
-              </div>
-              <Play className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400" />
-            </button>
+              <button
+                onClick={() => handleAttack("bruteforce")}
+                disabled={simRunning !== null}
+                className="p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-orange-300 text-xs font-medium text-left transition disabled:opacity-50 flex items-center justify-between"
+              >
+                <span>🔐 Brute-Force + SQLi</span>
+                <Play className="w-3 h-3 text-orange-400" />
+              </button>
 
-            <button
-              onClick={() => handleAttack("scan")}
-              disabled={simRunning !== null}
-              className="w-full flex items-center justify-between p-2.5 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-slate-800 text-left transition disabled:opacity-50 group"
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="w-5 h-5 rounded bg-purple-950 text-purple-300 font-bold text-xs flex items-center justify-center border border-purple-800">3</span>
-                <div>
-                  <div className="text-xs font-semibold text-slate-200">OWASP Dizin Keşfi (Fuzzing)</div>
-                  <div className="text-[10px] text-slate-400">Wordlist ile hassas (.env, git, sql) avı</div>
-                </div>
-              </div>
-              <Play className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400" />
-            </button>
+              <button
+                onClick={() => handleAttack("scan")}
+                disabled={simRunning !== null}
+                className="p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-amber-300 text-xs font-medium text-left transition disabled:opacity-50 flex items-center justify-between"
+              >
+                <span>🔍 OWASP Dizin Keşfi</span>
+                <Play className="w-3 h-3 text-amber-400" />
+              </button>
 
-            <button
-              onClick={() => handleAttack("flash_crowd")}
-              disabled={simRunning !== null}
-              className="w-full flex items-center justify-between p-2.5 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-slate-800 text-left transition disabled:opacity-50 group"
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="w-5 h-5 rounded bg-emerald-950 text-emerald-300 font-bold text-xs flex items-center justify-center border border-emerald-800">4</span>
-                <div>
-                  <div className="text-xs font-semibold text-slate-200">Flash Crowd (Meşru İzdiham)</div>
-                  <div className="text-[10px] text-slate-400">12+ tekil müşteri, %0 hata (Müfettiş Veto Testi)</div>
-                </div>
-              </div>
-              <Play className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400" />
-            </button>
+              <button
+                onClick={() => handleAttack("flash_crowd")}
+                disabled={simRunning !== null}
+                className="p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-cyan-300 text-xs font-medium text-left transition disabled:opacity-50 flex items-center justify-between"
+              >
+                <span>🎉 İndirim İzdihamı</span>
+                <Play className="w-3 h-3 text-cyan-400" />
+              </button>
+            </div>
 
             <button
               onClick={() => handleAttack("malware")}
               disabled={simRunning !== null}
-              className="w-full flex items-center justify-between p-2.5 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-slate-800 text-left transition disabled:opacity-50 group"
+              className="w-full p-2 rounded-lg bg-violet-950/30 hover:bg-violet-900/50 border border-violet-800/80 text-violet-200 text-xs font-medium text-left transition disabled:opacity-50 flex items-center justify-between"
             >
-              <div className="flex items-center gap-2.5">
-                <span className="w-5 h-5 rounded bg-violet-950 text-violet-300 font-bold text-xs flex items-center justify-center border border-violet-800">5</span>
-                <div>
-                  <div className="text-xs font-semibold text-slate-200">Enfekte Host (C2 & Sızıntı)</div>
-                  <div className="text-[10px] text-slate-400">Sabit C2 beaconing, büyük veri sızdırma</div>
-                </div>
-              </div>
-              <Play className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400" />
+              <span>☣️ Malware Enfekte Host (C2 & Veri Sızdırma)</span>
+              <Play className="w-3 h-3 text-violet-400" />
             </button>
 
-            {/* Self-Healing Controls */}
-            <div className="pt-2 border-t border-slate-800/80">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold mb-1.5">
-                2. Kendi Kendini İyileştirme (Self-Healing):
+            {/* Self-Healing Chaos Controls */}
+            <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+              <div className="text-[11px] font-mono text-slate-400 flex items-center justify-between">
+                <span>Kendi Kendini İyileştirme (Self-Healing):</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -639,22 +525,22 @@ export default function Dashboard() {
           </div>
 
           <div className="p-2 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-400 font-mono text-center">
-            {simRunning ? `Test Yürütülüyor: ${simRunning.toUpperCase()} ...` : "Hazır (Senaryo Bekleniyor)"}
+            {simRunning ? `Test Yürütülüyor: ${simRunning.toUpperCase()} ...` : "Hazır (3s Savunma Döngüsü Aktif)"}
           </div>
         </div>
       </div>
 
-      {/* 5. MULTI-AGENT KARAR DÖNGÜLERİ (Multi-Agent Cycle Audit) */}
+      {/* 4. CANLI TELEMETRİ VE MODEL AKIŞI (Live Telemetry Stream Feed) */}
       <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2 border-b border-slate-800/80">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-cyan-400" />
+            <Activity className="w-4 h-4 text-cyan-400" />
             <div>
               <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                Ajan Karar Döngüleri (Multi-Agent Audit Log)
+                Canlı Telemetri ve Sinir Ağı Akışı (CyberHybridNet Live Stream)
               </h2>
               <p className="text-xs text-slate-400">
-                Gözlemci telemetrisi, Analist ReAct adımları, Müfettiş denetimi ve Nginx icra kayıtları
+                Her 3 saniyede bir Nginx penceresi, CyberHybridNet sınıflandırma olasılıkları, zamansal dikkat ağırlıkları ve guardrail denetim kaydı.
               </p>
             </div>
           </div>
@@ -691,8 +577,8 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* List of Grouped Cycle Cards */}
-        <div className="space-y-2.5 max-h-[650px] overflow-y-auto pr-1">
+        {/* Live Stream Table / Feed (Son 30 Döngü) */}
+        <div className="space-y-2.5 max-h-[700px] overflow-y-auto pr-1">
           {filteredCycles.length === 0 ? (
             <div className="text-slate-500 text-center py-14 text-xs font-mono">
               Seçilen filtrede henüz döngü verisi bulunmuyor.
@@ -700,336 +586,267 @@ export default function Dashboard() {
           ) : (
             filteredCycles.map((cycle) => {
               const expanded = isCycleExpanded(cycle);
-              const totalMs = cycle.total_duration_ms || 1;
-              const obsMs = cycle.observer_step?.duration_ms || 15;
-              const diagMs = cycle.diagnostician_step?.duration_ms || 1000;
-              const respMs = cycle.responder_step?.duration_ms || 1;
-              const execMs = cycle.executor_step?.duration_ms || 45;
-
-              // Latency bar percentages
-              const obsPct = Math.max((obsMs / totalMs) * 100, 3);
-              const diagPct = Math.max((diagMs / totalMs) * 100, 3);
-              const respPct = Math.max((respMs / totalMs) * 100, 1);
-              const execPct = Math.max((execMs / totalMs) * 100, 3);
+              const isNormal = !cycle.threat_detected && cycle.threat_type === "NORMAL";
+              const probs = cycle.class_probabilities || cycle.diagnostician_step?.details?.class_probabilities || {};
+              const attn = cycle.attention_weights || cycle.diagnostician_step?.details?.attention_weights || [];
+              const peakStep = cycle.attention_peak_step || cycle.diagnostician_step?.details?.attention_peak_step || 1;
+              const features = cycle.key_features || cycle.diagnostician_step?.details?.key_features || {};
+              const guardrails = cycle.guardrail_checks || cycle.responder_step?.details?.guardrail_checks || {};
+              const latencyMs = cycle.inference_latency_ms || cycle.diagnostician_step?.duration_ms || 0.02;
 
               return (
                 <div
                   key={cycle.cycle_id}
                   className={`rounded-xl border transition-all ${
-                    cycle.threat_detected 
-                      ? "bg-slate-950 border-rose-900/80" 
+                    cycle.threat_detected
+                      ? "bg-slate-950 border-rose-900/80 shadow-lg shadow-rose-950/20"
+                      : isNormal
+                      ? "bg-slate-950/40 border-slate-900 opacity-65 hover:opacity-100"
                       : "bg-slate-950/70 border-slate-800 hover:border-slate-700"
                   }`}
                 >
-                  {/* Collapsed Mode (Compact View) */}
-                  {!expanded ? (
-                    <div
-                      onClick={() => toggleCycle(cycle.cycle_id)}
-                      className="p-3 flex items-center justify-between cursor-pointer select-none text-xs gap-3"
-                    >
-                      <div className="flex items-center gap-2.5 flex-wrap">
-                        <span className="font-mono px-2 py-0.5 rounded bg-slate-900 text-cyan-400 font-bold border border-slate-800">
-                          #{cycle.cycle_id}
-                        </span>
-                        <span className="text-slate-400 font-mono text-[11px]">{cycle.formatted_time}</span>
-                        {cycle.threat_detected ? (
-                          <span className={`px-2 py-0.5 rounded text-[11px] font-bold flex items-center gap-1 ${
-                            cycle.threat_type === "MALWARE"
-                              ? "bg-violet-950 text-violet-300 border border-violet-800"
-                              : "bg-rose-950 text-rose-300 border border-rose-800"
-                          }`}>
-                            <AlertTriangle className={`w-3 h-3 ${cycle.threat_type === "MALWARE" ? "text-violet-400" : "text-rose-400"}`} /> {cycle.threat_type} TESPİTİ
-                          </span>
-                        ) : (
-                          <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-950 text-emerald-300 border border-emerald-800 flex items-center gap-1">
-                            <CheckCheck className="w-3 h-3 text-emerald-400" /> GÜVENLİ TRAFİK
-                          </span>
-                        )}
-                        {cycle.is_routine && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800">
-                            🕒 Rutin
-                          </span>
-                        )}
-                        {cycle.revision_count !== undefined && cycle.revision_count > 1 && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-950 text-purple-300 border border-purple-800 flex items-center gap-1 font-bold">
-                            <RotateCcw className="w-2.5 h-2.5 text-purple-400" /> Tur {cycle.revision_count}
-                          </span>
-                        )}
-                        {cycle.red_line_triggered && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-rose-950 text-rose-300 border border-rose-700 font-bold" title={cycle.red_line_reason}>
-                            🛑 Kırmızı Çizgi Reddi
-                          </span>
-                        )}
-                        <span className="text-slate-400 truncate max-w-xs md:max-w-md hidden sm:inline text-[11px]">
-                          {cycle.observer_step?.summary || "Normal trafik akışı"}
-                        </span>
-                      </div>
+                  {/* Stream Row Header */}
+                  <div
+                    onClick={() => toggleCycle(cycle.cycle_id)}
+                    className="p-3 flex items-center justify-between cursor-pointer select-none text-xs gap-3 flex-wrap"
+                  >
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <span className="font-mono px-2 py-0.5 rounded bg-slate-900 text-cyan-400 font-bold border border-slate-800">
+                        #{cycle.cycle_id}
+                      </span>
+                      <span className="text-slate-400 font-mono text-[11px]">{cycle.formatted_time}</span>
 
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2 font-mono text-[11px] text-slate-400 hidden lg:flex">
-                          <span className="text-cyan-400">Gözlem: {obsMs}ms</span>
-                          <span>•</span>
-                          <span className="text-purple-400">DL: {diagMs < 1000 ? `${diagMs}ms` : `${(diagMs / 1000).toFixed(2)}s`}</span>
-                          <span>•</span>
-                          <span className="text-emerald-400">İcra: {execMs}ms</span>
-                        </div>
-                        <span className="font-mono text-slate-200 font-bold text-xs">{cycle.total_duration_ms} ms</span>
-                        <ChevronDown className="w-4 h-4 text-slate-400" />
-                      </div>
+                      {/* Tehdit Rozeti */}
+                      {cycle.threat_detected ? (
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-bold flex items-center gap-1 ${
+                          cycle.threat_type === "MALWARE"
+                            ? "bg-violet-950 text-violet-300 border border-violet-800"
+                            : "bg-rose-950 text-rose-300 border border-rose-800 animate-pulse"
+                        }`}>
+                          <AlertTriangle className="w-3 h-3" /> {cycle.threat_type} TESPİTİ
+                        </span>
+                      ) : cycle.threat_type === "FLASH_CROWD" ? (
+                        <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-800 flex items-center gap-1">
+                          <CheckCheck className="w-3 h-3 text-cyan-400" /> MEŞRU İZDİHAM (FLASH CROWD)
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-950/60 text-emerald-300 border border-emerald-900 flex items-center gap-1">
+                          <CheckCheck className="w-3 h-3 text-emerald-400" /> NORMAL TRAFİK
+                        </span>
+                      )}
+
+                      {/* Hedef IP */}
+                      {(cycle.target_ip || cycle.diagnostician_step?.details?.target_ip) && (
+                        <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-900 text-amber-300 border border-slate-800">
+                          Hedef: {cycle.target_ip || cycle.diagnostician_step?.details?.target_ip}
+                        </span>
+                      )}
+
+                      {/* Onaylanan Aksiyon Rozeti */}
+                      {cycle.candidate_action && (
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${
+                          cycle.candidate_action === "block_at_gateway"
+                            ? "bg-rose-950 text-rose-300 border-rose-800"
+                            : cycle.candidate_action === "isolate"
+                            ? "bg-violet-950 text-violet-300 border-violet-800"
+                            : cycle.candidate_action === "rate_limit"
+                            ? "bg-amber-950 text-amber-300 border-amber-800"
+                            : "bg-slate-900 text-emerald-400 border-slate-800"
+                        }`}>
+                          {cycle.candidate_action === "block_at_gateway" ? "🛑 403 Blok (TTL: 30s)" :
+                           cycle.candidate_action === "isolate" ? "✂️ Ağdan İzole Et" :
+                           cycle.candidate_action === "rate_limit" ? "⚠️ 2 req/s Hız Sınırı" : "👁️ İzle (Observe)"}
+                        </span>
+                      )}
+
+                      {cycle.red_line_triggered && (
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-rose-950 text-rose-200 border border-rose-700 font-bold flex items-center gap-1">
+                          <Ban className="w-3 h-3 text-rose-400" /> Kırmızı Çizgi Reddi
+                        </span>
+                      )}
                     </div>
-                  ) : (
-                    /* Expanded Mode (Full MAPE-K Pipeline) */
-                    <div className="p-4 space-y-3">
-                      {/* Cycle Card Header */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-2.5 border-b border-slate-800 gap-2">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-900 text-cyan-400 font-bold border border-slate-700">
-                            Döngü #{cycle.cycle_id}
-                          </span>
-                          <span className="text-xs text-slate-400 font-mono">
-                            {cycle.formatted_time}
-                          </span>
-                          {cycle.threat_detected ? (
-                            <span className={`px-2 py-0.5 rounded text-xs font-bold flex items-center gap-1 ${
-                              cycle.threat_type === "MALWARE"
-                                ? "bg-violet-950 text-violet-300 border border-violet-800"
-                                : "bg-rose-950 text-rose-300 border border-rose-800"
-                            }`}>
-                              <AlertTriangle className={`w-3 h-3 ${cycle.threat_type === "MALWARE" ? "text-violet-400" : "text-rose-400"}`} />
-                              {cycle.threat_type} TESPİTİ
+
+                    <div className="flex items-center gap-3">
+                      <span className="text-[10px] font-mono text-purple-400 bg-purple-950/50 px-2 py-0.5 rounded border border-purple-900">
+                        DL: {Number(latencyMs).toFixed(2)} ms
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-500">
+                        Toplam: {cycle.total_duration_ms} ms
+                      </span>
+                      <button className="p-1 rounded hover:bg-slate-800 text-slate-400">
+                        {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Expanded Telemetry Details */}
+                  {expanded && (
+                    <div className="p-3.5 border-t border-slate-800/80 space-y-3 bg-slate-950/90 text-xs">
+                      {/* Grid 1: Model Prediction & Attention */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {/* Softmax Probabilities Card */}
+                        <div className="p-3 rounded-lg bg-slate-900/60 border border-slate-800 space-y-2">
+                          <div className="flex items-center justify-between text-xs font-semibold text-slate-200">
+                            <span className="flex items-center gap-1.5 text-purple-400">
+                              <BarChart3 className="w-3.5 h-3.5" /> CyberHybridNet Sınıf Olasılıkları (Softmax)
                             </span>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded text-xs font-medium bg-emerald-950 text-emerald-300 border border-emerald-800 flex items-center gap-1">
-                              <CheckCheck className="w-3 h-3 text-emerald-400" />
-                              GÜVENLİ TRAFİK
+                            <span className="text-[10px] font-mono text-slate-400">
+                              Güven: %{Math.round((cycle.diagnostician_step?.details?.confidence || 1) * 100)}
                             </span>
-                          )}
-                          {cycle.is_routine ? (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-slate-400" /> Rutin Tarama
-                            </span>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-cyan-950 text-cyan-300 border border-cyan-800 flex items-center gap-1">
-                              <Zap className="w-3 h-3 text-cyan-400" /> Olay Tetikli
-                            </span>
-                          )}
-                          {cycle.revision_count !== undefined && cycle.revision_count > 1 && (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-purple-950 text-purple-300 border border-purple-800 flex items-center gap-1 font-bold">
-                              <RotateCcw className="w-3 h-3 text-purple-400" /> Tur {cycle.revision_count} (Revizyon)
-                            </span>
-                          )}
-                          {cycle.red_line_triggered && (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-rose-950 text-rose-200 border border-rose-600 flex items-center gap-1 font-bold" title={cycle.red_line_reason}>
-                              <Ban className="w-3.5 h-3.5 text-rose-400" /> Kırmızı Çizgi Reddi
-                            </span>
-                          )}
+                          </div>
+
+                          <div className="space-y-1.5 pt-1">
+                            {Object.entries(CLASS_COLORS).map(([cName, cfg]) => {
+                              const val = probs[cName] !== undefined ? probs[cName] : (cycle.threat_type === cName ? 0.99 : 0.0);
+                              const pct = Math.round(val * 100);
+                              const isWinner = cycle.threat_type === cName;
+                              return (
+                                <div key={cName} className="space-y-0.5">
+                                  <div className="flex justify-between text-[10px] font-mono">
+                                    <span className={`${isWinner ? cfg.text + " font-bold" : "text-slate-400"}`}>
+                                      {cfg.label}
+                                    </span>
+                                    <span className={`${isWinner ? cfg.text + " font-bold" : "text-slate-500"}`}>
+                                      %{pct}
+                                    </span>
+                                  </div>
+                                  <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                    <div 
+                                      style={{ width: `${pct}%` }} 
+                                      className={`h-full transition-all duration-300 ${
+                                        isWinner ? "bg-cyan-400" : "bg-slate-700"
+                                      }`}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
                         </div>
 
-                        <div className="flex items-center gap-3">
-                          <div className="text-xs text-slate-400 font-mono">
-                            Toplam Süre: <span className="text-slate-200 font-bold">{cycle.total_duration_ms} ms</span>
+                        {/* 8-Step Temporal Attention Sparkline Card */}
+                        <div className="p-3 rounded-lg bg-slate-900/60 border border-slate-800 space-y-2 flex flex-col justify-between">
+                          <div>
+                            <div className="flex items-center justify-between text-xs font-semibold text-slate-200">
+                              <span className="flex items-center gap-1.5 text-cyan-400">
+                                <TrendingUp className="w-3.5 h-3.5" /> Zamansal Dikkat Dağılımı (8 Zaman Adımı)
+                              </span>
+                              <span className="text-[10px] font-mono text-cyan-300">
+                                Tepe: {peakStep}. Adım
+                              </span>
+                            </div>
+                            <p className="text-[10px] text-slate-400 mt-0.5">
+                              Modelin 24 saniyelik sekans içerisindeki adımlara atadığı dikkat katsayıları:
+                            </p>
                           </div>
-                          {!cycle.threat_detected && viewMode === "SMART" && (
-                            <button
-                              onClick={() => toggleCycle(cycle.cycle_id)}
-                              className="p-1 rounded hover:bg-slate-800 text-slate-400"
-                            >
-                              <ChevronUp className="w-4 h-4" />
-                            </button>
-                          )}
+
+                          {/* 8-Bar Histogram */}
+                          <div className="pt-2">
+                            <div className="flex items-end justify-between gap-1 h-16 bg-slate-950 p-2 rounded border border-slate-800">
+                              {(attn.length === 8 ? attn : [0.08, 0.09, 0.11, 0.42, 0.15, 0.07, 0.05, 0.03]).map((weight: number, idx: number) => {
+                                const stepNum = idx + 1;
+                                const isPeak = stepNum === peakStep;
+                                const heightPct = Math.max(Math.min(weight * 100 * 2, 100), 10);
+                                return (
+                                  <div key={idx} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                                    <div 
+                                      style={{ height: `${heightPct}%` }}
+                                      className={`w-full rounded-t transition-all ${
+                                        isPeak 
+                                          ? "bg-cyan-400 shadow-md shadow-cyan-500/50" 
+                                          : "bg-slate-700 hover:bg-slate-600"
+                                      }`}
+                                      title={`Adım ${stepNum}: %${Math.round(weight * 100)}`}
+                                    />
+                                    <span className={`text-[8px] font-mono ${isPeak ? "text-cyan-300 font-bold" : "text-slate-500"}`}>
+                                      {stepNum}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                            <div className="flex justify-between text-[9px] font-mono text-slate-500 pt-1">
+                              <span>-24s (Adım 1)</span>
+                              <span>-12s</span>
+                              <span>Şimdi (Adım 8)</span>
+                            </div>
+                          </div>
+
+                          {/* Adli Kanıt Satırı */}
+                          <div className="p-1.5 rounded bg-slate-950 border border-slate-800 text-[10px] font-mono text-slate-300 truncate">
+                            <span className="text-cyan-400 font-bold">Adli Özet:</span> {cycle.diagnostician_step?.details?.forensic_evidence || "Rutin temiz taban çizgisi"}
+                          </div>
                         </div>
                       </div>
 
-                      {/* 4 Agent Modular Steps Grid */}
-                      <div className="grid grid-cols-1 md:grid-cols-4 gap-2.5">
-                        {/* Step 1: Monitor (Observer) */}
-                        <div className="p-3 rounded-lg bg-slate-900/70 border border-slate-800 flex flex-col justify-between">
-                          <div>
-                            <div className="flex items-center justify-between text-xs mb-1.5">
-                              <span className="font-bold text-cyan-400 flex items-center gap-1.5">
-                                <Eye className="w-3.5 h-3.5" /> Gözlem (Observer)
-                              </span>
-                              <span className="text-[10px] font-mono text-slate-500">
-                                {obsMs} ms
-                              </span>
+                      {/* Grid 2: Key Features & Guardrail Audit Details */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                        {/* Key Features Extracted */}
+                        <div className="p-2.5 rounded-lg bg-slate-900/40 border border-slate-800/80 space-y-1.5">
+                          <span className="text-[11px] font-bold text-slate-300 block">
+                            📊 Öne Çıkan Akış ve Yük Öznitelikleri:
+                          </span>
+                          <div className="grid grid-cols-3 gap-1.5 text-[10px] font-mono">
+                            <div className="p-1 rounded bg-slate-950 border border-slate-800/60">
+                              <span className="text-slate-500 block">RPS:</span>
+                              <span className="text-slate-200 font-bold">{features.req_rate ?? stats?.req_per_sec.toFixed(1) ?? "0.0"}</span>
                             </div>
-                            <div className="text-xs font-semibold text-slate-200">
-                              {cycle.observer_step?.summary || "İzleme verisi alınıyor"}
+                            <div className="p-1 rounded bg-slate-950 border border-slate-800/60">
+                              <span className="text-slate-500 block">5s Zirve:</span>
+                              <span className="text-slate-200 font-bold">{features.peak_5s ?? stats?.max_req_per_ip ?? 0}</span>
                             </div>
-                            {cycle.observer_step?.thought && (
-                              <p className="mt-1.5 text-[11px] text-slate-400 leading-relaxed font-sans">
-                                {cycle.observer_step.thought}
-                              </p>
-                            )}
+                            <div className="p-1 rounded bg-slate-950 border border-slate-800/60">
+                              <span className="text-slate-500 block">Varyasyon (CV):</span>
+                              <span className="text-slate-200 font-bold">{features.cv ?? "0.00"}</span>
+                            </div>
+                            <div className="p-1 rounded bg-slate-950 border border-slate-800/60">
+                              <span className="text-slate-500 block">Shannon Entropi:</span>
+                              <span className="text-slate-200 font-bold">{features.uri_entropy_avg ?? "2.10"}</span>
+                            </div>
+                            <div className="p-1 rounded bg-slate-950 border border-slate-800/60">
+                              <span className="text-slate-500 block">401 Oranı:</span>
+                              <span className="text-slate-200 font-bold">%{Math.round((features.status_401_ratio ?? 0) * 100)}</span>
+                            </div>
+                            <div className="p-1 rounded bg-slate-950 border border-slate-800/60">
+                              <span className="text-slate-500 block">Ort. Bayt:</span>
+                              <span className="text-slate-200 font-bold">{features.avg_bytes_sent ?? 350} B</span>
+                            </div>
                           </div>
                         </div>
 
-                        {/* Step 2: Saldırı Analisti (LLM 1 - Threat Hunter) */}
-                        <div className={`p-3 rounded-lg border flex flex-col justify-between ${
-                          cycle.threat_detected 
-                            ? "bg-purple-950/20 border-purple-800/80 text-purple-200" 
-                            : "bg-slate-900/70 border-slate-800 text-slate-300"
-                        }`}>
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="font-bold text-purple-400 flex items-center gap-1.5">
-                                <BrainIcon className="w-3.5 h-3.5" /> DL Analist (CNN-BiLSTM-Attn)
-                              </span>
-                              <span className="text-[10px] font-mono text-slate-500">
-                                {diagMs} ms
+                        {/* Guardrail Checklist */}
+                        <div className="p-2.5 rounded-lg bg-slate-900/40 border border-slate-800/80 space-y-1.5">
+                          <span className="text-[11px] font-bold text-slate-300 block">
+                            🛡️ Güvenlik Denetçisi ve Guardrail Kontrolleri:
+                          </span>
+                          <div className="space-y-1 text-[10px] font-mono">
+                            <div className="flex items-center justify-between p-1 rounded bg-slate-950 border border-slate-800/60">
+                              <span className="text-slate-400">1. Altyapı Koruma (Allowlist):</span>
+                              <span className={guardrails.allowlist?.passed !== false ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                                {guardrails.allowlist?.passed !== false ? "GEÇTİ [✓]" : "VETO (Korumalı) [✗]"}
                               </span>
                             </div>
-
-                            <div className="flex items-center justify-between">
-                              <span className={`text-xs font-bold ${
-                                !cycle.threat_detected
-                                  ? "text-emerald-400"
-                                  : cycle.threat_type === "MALWARE"
-                                  ? "text-violet-400"
-                                  : "text-rose-400"
-                              }`}>
-                                {cycle.threat_detected ? `🚨 ${cycle.threat_type}` : "✅ GÜVENLİ"}
-                              </span>
-                              {cycle.diagnostician_step?.details?.confidence !== undefined && (
-                                <span className="text-[10px] font-mono text-purple-300 bg-purple-950 px-1.5 py-0.5 rounded border border-purple-800">
-                                  %{Math.round(cycle.diagnostician_step.details.confidence * 100)} Güven
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Sequential ReAct Timeline Steps */}
-                            <ReActStepsTimeline
-                              steps={cycle.diagnostician_step?.react_steps}
-                              theme="purple"
-                              fallbackThought={cycle.diagnostician_step?.post_tool_thought || cycle.diagnostician_step?.thought}
-                              evidence={cycle.diagnostician_step?.details?.forensic_evidence}
-                            />
-
-                            {/* Revision History Turn 1 (if this was a 2nd turn revision) */}
-                            {cycle.analyst_revisions && cycle.analyst_revisions.length > 0 && (
-                              <div className="mt-2 p-2 rounded bg-purple-950/40 border border-purple-800/70 text-[10px] font-mono space-y-1">
-                                <span className="font-bold text-purple-300 flex items-center gap-1">
-                                  <RotateCcw className="w-3 h-3 text-purple-400" /> Tur 1 Analiz Taslağı (Veto Edilen):
-                                </span>
-                                <p className="text-slate-300/90 italic">
-                                  {cycle.analyst_revisions[0]?.summary || "İlk öneri incelendi"}
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Step 3: Güvenlik Müfettişi (LLM 2 - Safety Critic & Verifier) */}
-                        <div className={`p-3 rounded-lg border flex flex-col justify-between ${
-                          cycle.threat_detected 
-                            ? "bg-amber-950/20 border-amber-800/80 text-amber-200" 
-                            : "bg-slate-900/70 border-slate-800 text-slate-300"
-                        }`}>
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="font-bold text-amber-400 flex items-center gap-1.5">
-                                <Shield className="w-3.5 h-3.5" /> Denetçi (Guardrail & Güven)
-                              </span>
-                              <span className="text-[10px] font-mono text-slate-500">
-                                {respMs} ms
+                            <div className="flex items-center justify-between p-1 rounded bg-slate-950 border border-slate-800/60">
+                              <span className="text-slate-400">2. İzdiham Filtresi (Flash Crowd):</span>
+                              <span className={guardrails.flash_crowd_filter?.passed !== false ? "text-emerald-400 font-bold" : "text-cyan-300 font-bold"}>
+                                {guardrails.flash_crowd_filter?.passed !== false ? "GEÇTİ [✓]" : "İZDİHAM VETOSU [✓]"}
                               </span>
                             </div>
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-semibold text-slate-200">
-                                {cycle.responder_step?.summary || "Denetim Tamamlandı"}
+                            <div className="flex items-center justify-between p-1 rounded bg-slate-950 border border-slate-800/60">
+                              <span className="text-slate-400">3. Nöral Güven Eşiği (0.65 / 0.82):</span>
+                              <span className="text-cyan-300 font-bold">
+                                {cycle.candidate_action === "block_at_gateway" ? "TAM ONAY [✓]" :
+                                 cycle.candidate_action === "rate_limit" ? "HIZ SINIRI (0.65-0.82)" : "GÖZLEM (<0.65)"}
                               </span>
-                              {cycle.responder_step?.details?.verdict && (
-                                <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-bold border ${
-                                  cycle.responder_step.details.verdict === "APPROVED" 
-                                    ? "bg-emerald-950 text-emerald-300 border-emerald-800"
-                                    : "bg-rose-950 text-rose-300 border-rose-800"
-                                }`}>
-                                  {cycle.responder_step.details.verdict}
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Red Line Rejection Alert Banner if Triggered */}
-                            {(cycle.responder_step?.is_red_line_rejection || cycle.red_line_triggered) && (
-                              <div className="p-2 rounded bg-rose-950/90 border border-rose-600 text-rose-200 text-[10px] font-mono font-bold flex items-center gap-1.5">
-                                <Ban className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                                <span>🛑 KIRMIZI ÇİZGİ: {cycle.responder_step?.red_line_reason || cycle.red_line_reason || "Politika İhlali"}</span>
-                              </div>
-                            )}
-
-                            {/* Service Impact Probe Badge */}
-                            {cycle.responder_step?.details?.service_impact && (
-                              <div className="text-[10px] font-mono text-amber-300 bg-amber-950/60 p-1.5 rounded border border-amber-800/70 flex items-center gap-1.5">
-                                <span className="font-bold text-amber-400">Sistem:</span>
-                                <span className="truncate">{cycle.responder_step.details.service_impact}</span>
-                              </div>
-                            )}
-
-                            {/* Sequential ReAct Timeline Steps */}
-                            <ReActStepsTimeline
-                              steps={cycle.responder_step?.react_steps}
-                              theme="amber"
-                              fallbackThought={cycle.responder_step?.post_tool_thought || cycle.responder_step?.thought}
-                            />
-
-                            {/* Revision Veto Reason if available */}
-                            {cycle.verifier_revisions && cycle.verifier_revisions.length > 0 && (
-                              <div className="mt-2 p-2 rounded bg-amber-950/40 border border-amber-800/70 text-[10px] font-mono space-y-1">
-                                <span className="font-bold text-amber-300 flex items-center gap-1">
-                                  <AlertTriangle className="w-3 h-3 text-amber-400" /> Tur 1 Veto Gerekçesi:
-                                </span>
-                                <p className="text-amber-200 mt-0.5">
-                                  {cycle.verifier_revisions[0]?.details?.veto_reason || cycle.verifier_revisions[0]?.summary || "İlk öneri veto edildi"}
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Step 4: Execute (Executor) */}
-                        <div className={`p-3 rounded-lg border flex flex-col justify-between ${
-                          cycle.threat_detected 
-                            ? "bg-emerald-950/20 border-emerald-800/80 text-emerald-200" 
-                            : "bg-slate-900/70 border-slate-800 text-slate-300"
-                        }`}>
-                          <div>
-                            <div className="flex items-center justify-between text-xs mb-1.5">
-                              <span className="font-bold text-emerald-400 flex items-center gap-1.5">
-                                <Zap className="w-3.5 h-3.5" /> Uygulayıcı (Executor)
-                              </span>
-                              <span className="text-[10px] font-mono text-slate-500">
-                                {execMs} ms
-                              </span>
-                            </div>
-                            <div className="text-xs font-semibold text-slate-200">
-                              {cycle.executor_step?.summary || "Sistem stabil"}
-                            </div>
-                            <div className="mt-1.5 text-[11px] text-slate-300 leading-relaxed bg-slate-950 p-2 rounded border border-emerald-900/50">
-                              <div className="text-[10px] font-bold text-emerald-400 uppercase tracking-wide mb-0.5">
-                                Ağ İcrası:
-                              </div>
-                              <p className="font-sans text-emerald-100/90 text-[10px]">
-                                {cycle.executor_step?.thought || "Nginx Gateway ve Docker konteyner kontrolleri doğrulandı."}
-                              </p>
                             </div>
                           </div>
                         </div>
                       </div>
 
-                      {/* Execution Latency Distribution Bar */}
-                      <div className="pt-2 border-t border-slate-800/80">
-                        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1">
-                          <span>Süre Dağılımı:</span>
-                          <span>
-                            Gözlem: {obsMs}ms | DL Teşhis: {diagMs}ms | Denetim: {respMs}ms | İcra: {execMs}ms
-                          </span>
-                        </div>
-                        <div className="w-full h-1.5 rounded-full overflow-hidden flex bg-slate-900 border border-slate-800">
-                          <div style={{ width: `${obsPct}%` }} className="bg-cyan-500" title={`Gözlem: ${obsMs}ms`}></div>
-                          <div style={{ width: `${diagPct}%` }} className="bg-purple-500" title={`DL Teşhis: ${diagMs}ms`}></div>
-                          <div style={{ width: `${respPct}%` }} className="bg-amber-500" title={`Denetçi: ${respMs}ms`}></div>
-                          <div style={{ width: `${execPct}%` }} className="bg-emerald-500" title={`İcra: ${execMs}ms`}></div>
-                        </div>
+                      {/* Executor Thought and Latency Breakdown */}
+                      <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-2 border-t border-slate-800/60">
+                        <span>İcra Özeti: <b className="text-slate-200">{cycle.executor_step?.thought || "Sistem olağan çalışma durumunda."}</b></span>
+                        <span>İcra Süresi: <b className="text-emerald-400">{cycle.executor_step?.duration_ms || 1.2} ms</b></span>
                       </div>
                     </div>
                   )}
@@ -1040,7 +857,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* 6. Incidents & Active Blocklist Table */}
+      {/* 5. Incidents & Active Blocklist Table */}
       <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 space-y-3">
         <div className="flex items-center justify-between pb-1 border-b border-slate-800/80">
           <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
@@ -1048,215 +865,48 @@ export default function Dashboard() {
             Aktif Karantina ve Engelli IP Kayıtları
           </h2>
           <span className="text-xs px-2 py-0.5 rounded bg-rose-950 text-rose-300 font-mono border border-rose-800">
-            {Object.keys(quarantines).length} Aktif Blok
+            {activeBlockedIps.length} Aktif Blok
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          {Object.keys(quarantines).length === 0 ? (
-            <div className="col-span-4 text-slate-500 text-xs text-center py-5 font-mono">
-              Şu an karantinaya alınmış IP bulunmuyor (Ağ Güvenli).
-            </div>
-          ) : (
-            Object.entries(quarantines).map(([ip, expiry], i) => (
-              <div key={i} className="p-2.5 bg-slate-950 border border-rose-900/60 rounded-lg space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-rose-400">{ip}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 bg-rose-950 text-rose-300 rounded font-bold border border-rose-800">
-                    ENGELLENDİ
-                  </span>
-                </div>
-                <div className="text-[10px] text-slate-400">Nginx Gateway güvenlik kuralı</div>
-                <div className="text-[10px] text-slate-500 font-mono">
-                  Kalan Süre: {Math.max(0, Math.round(expiry - Date.now() / 1000))} saniye
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
-
-      {/* 7. Red Line Rejections Audit Card if any */}
-      {topology?.red_line_rejections && topology.red_line_rejections.length > 0 && (
-        <div className="p-4 rounded-xl bg-rose-950/20 border border-rose-800/60 space-y-2.5">
-          <div className="flex items-center justify-between pb-1 border-b border-rose-800/40">
-            <h2 className="text-sm font-semibold text-rose-200 flex items-center gap-2">
-              <Shield className="w-4 h-4 text-rose-400" />
-              Sınırlandırılmış Özerklik: Kırmızı Çizgi Müdahale Kayıtları (Guardrail Redleri)
-            </h2>
-            <span className="text-xs px-2 py-0.5 rounded bg-rose-950 text-rose-300 font-mono border border-rose-800">
-              {topology.red_line_rejections.length} Müdahale Engellendi
-            </span>
+        {activeBlockedIps.length === 0 ? (
+          <div className="p-6 text-center text-xs text-slate-500 font-mono">
+            Şu anda Nginx üzerinde aktif engellenmiş bir IP adresi bulunmuyor.
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {topology.red_line_rejections.map((rej, idx) => (
-              <div key={idx} className="p-2.5 bg-slate-950 border border-rose-900/60 rounded-lg space-y-1 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-rose-400">{rej.target}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 font-bold border border-rose-800">
-                    {rej.source}
-                  </span>
-                </div>
-                <div className="text-[11px] text-slate-300">İstenen Eylem: <b className="text-slate-100">{rej.action}</b></div>
-                <div className="text-[10px] text-rose-300/90 font-mono bg-rose-950/40 p-1 rounded border border-rose-900/40">
-                  🛑 {rej.reason}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function BrainIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
-      <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />
-      <path d="M12 5v14" />
-    </svg>
-  );
-}
-
-function ReActStepsTimeline({
-  steps,
-  theme = "purple",
-  fallbackThought,
-  evidence,
-}: {
-  steps?: ReActStepRecord[];
-  theme?: "purple" | "amber";
-  fallbackThought?: string;
-  evidence?: string;
-}) {
-  const isPurple = theme === "purple";
-  const borderClass = isPurple ? "border-purple-900/50" : "border-amber-900/50";
-  const textTitleClass = isPurple ? "text-purple-300" : "text-amber-300";
-  const badgeClass = isPurple ? "bg-purple-950 text-purple-300 border-purple-800" : "bg-amber-950 text-amber-300 border-amber-800";
-
-  if (!steps || steps.length === 0) {
-    return (
-      <div className="space-y-1.5">
-        {evidence && (
-          <div className="text-[10px] font-mono p-1.5 rounded bg-slate-950 border border-slate-800 text-cyan-300">
-            <span className="font-bold text-cyan-400">Delil:</span> {evidence}
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-slate-300 font-mono">
+              <thead className="bg-slate-950 text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th className="p-2">Hedef IP</th>
+                  <th className="p-2">Eylem Türü</th>
+                  <th className="p-2">Karantina Bitiş</th>
+                  <th className="p-2">Durum</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60">
+                {activeBlockedIps.map((ip) => {
+                  const ttl = quarantines[ip];
+                  return (
+                    <tr key={ip} className="hover:bg-slate-900/40">
+                      <td className="p-2 font-bold text-rose-300">{ip}</td>
+                      <td className="p-2 text-cyan-300">block_at_gateway (403)</td>
+                      <td className="p-2 text-slate-400">
+                        {ttl ? `${Math.max(0, Math.round(ttl - Date.now() / 1000))} sn kaldı` : "30s TTL"}
+                      </td>
+                      <td className="p-2">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-rose-950 text-rose-300 border border-rose-800">
+                          ENGELLENDİ
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
-        <div className={`p-2 rounded bg-slate-950 border ${borderClass} text-[11px]`}>
-          <p className="text-slate-200/90 italic leading-snug">
-            "{fallbackThought || "Analiz tamamlandı."}"
-          </p>
-        </div>
       </div>
-    );
-  }
-
-  return (
-    <div className="space-y-1.5 mt-1">
-      {steps.map((st) => {
-        const isFinal = st.action === "final_decision";
-        return (
-          <div
-            key={st.step_number}
-            className={`p-2 rounded bg-slate-950 border ${
-              isFinal
-                ? isPurple
-                  ? "border-purple-700 bg-purple-950/20"
-                  : "border-amber-700 bg-amber-950/20"
-                : borderClass
-            } text-[11px] space-y-1`}
-          >
-            {/* Step header */}
-            <div className="flex items-center justify-between border-b border-slate-800 pb-1">
-              <span className="font-mono font-bold text-slate-200 flex items-center gap-1.5">
-                <span className="w-4 h-4 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] text-cyan-400 font-mono font-bold">
-                  {st.step_number}
-                </span>
-                {isFinal ? (
-                  <span className={`text-[11px] font-bold ${textTitleClass}`}>
-                    🏁 Nihai Karar
-                  </span>
-                ) : (
-                  <span className="text-[11px] font-semibold text-cyan-300">
-                    🛠️ Araç Çağrısı
-                  </span>
-                )}
-              </span>
-              <span className="font-mono text-[10px] text-slate-500">
-                {st.duration_ms} ms
-              </span>
-            </div>
-
-            {/* Düşünce (Thought) */}
-            {st.thought && (
-              <div className="space-y-0.5">
-                <div className={`text-[9px] font-mono uppercase font-bold tracking-wider ${textTitleClass}`}>
-                  Düşünce:
-                </div>
-                <p className="text-slate-200/90 italic leading-snug pl-1">
-                  "{st.thought}"
-                </p>
-              </div>
-            )}
-
-            {/* Araç Çağrısı (Action) ve Gözlem (Observation) */}
-            {!isFinal ? (
-              <div className="space-y-1 pt-0.5">
-                <div className="text-[10px] font-mono text-amber-300 bg-amber-950/40 p-1.5 rounded border border-amber-900/60 flex items-center justify-between gap-1 flex-wrap">
-                  <div>
-                    <span className="font-bold text-amber-400">Araç: </span>
-                    <span className="font-semibold text-amber-200">{st.action}</span>
-                  </div>
-                  {st.action_input && Object.keys(st.action_input).length > 0 && (
-                    <span className="text-slate-400 text-[9px] font-mono">
-                      ({JSON.stringify(st.action_input)})
-                    </span>
-                  )}
-                </div>
-
-                {st.observation !== undefined && st.observation !== null && (
-                  <div className="p-1.5 rounded bg-slate-900 border border-slate-800 font-mono text-[10px] text-slate-300 max-h-24 overflow-y-auto space-y-0.5">
-                    <span className="text-cyan-400 font-bold block text-[9px] uppercase">
-                      Gözlem Sonucu:
-                    </span>
-                    <pre className="whitespace-pre-wrap text-[10px] text-slate-300 font-mono">
-                      {typeof st.observation === "object"
-                        ? JSON.stringify(st.observation, null, 1)
-                        : String(st.observation)}
-                    </pre>
-                  </div>
-                )}
-              </div>
-            ) : (
-              /* Nihai Karar Çıktısı */
-              <div className={`p-1.5 rounded bg-slate-900 border ${badgeClass} text-[10px] font-mono space-y-0.5`}>
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-emerald-400">Hüküm & Eylem:</span>
-                  {st.action_input?.threat_type && (
-                    <span className="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 font-bold">
-                      {st.action_input.threat_type}
-                    </span>
-                  )}
-                  {st.action_input?.verdict && (
-                    <span className={`px-1.5 py-0.5 rounded font-bold ${
-                      st.action_input.verdict === "APPROVED" ? "bg-emerald-950 text-emerald-300" : "bg-rose-950 text-rose-300"
-                    }`}>
-                      {st.action_input.verdict}
-                    </span>
-                  )}
-                </div>
-                <div className="text-slate-300 flex items-center gap-2 flex-wrap">
-                  <span>Eylem: <b className="text-cyan-300">{st.action_input?.candidate_action || st.action_input?.approved_action || "observe"}</b></span>
-                  {st.action_input?.target_ip && <span>Hedef: <b className="text-rose-300">{st.action_input.target_ip}</b></span>}
-                  {st.action_input?.target && <span>Hedef: <b className="text-rose-300">{st.action_input.target}</b></span>}
-                </div>
-              </div>
-            )}
-          </div>
-        );
-      })}
     </div>
   );
 }

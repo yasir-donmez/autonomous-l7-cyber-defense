@@ -1,132 +1,134 @@
+import time
+import random
+import secrets
 import pytest
-from unittest.mock import patch
 from agents.diagnostician import DiagnosticianAgent
-from agents.models import WindowStats
+from agents.observer import ObserverAgent
+from agents.state import system_state
+from agents.config import SEQ_LEN
+
+
+def make_raw_log(ip: str, uri: str, method: str = "GET", status: int = 200, bytes_sent: int = 512, req_time: float = 0.02, t: float = None) -> dict:
+    if t is None:
+        t = time.time()
+    return {
+        "remote_addr": ip,
+        "request_uri": uri,
+        "request_method": method,
+        "status": status,
+        "bytes_sent": bytes_sent,
+        "request_time": str(req_time),
+        "msec": f"{t:.3f}",
+        "time_local": "2026-11-07T11:30:00Z",
+        "http_user_agent": "Mozilla/5.0 TestEngine/1.0"
+    }
+
 
 @pytest.fixture
 def diagnostician():
     return DiagnosticianAgent()
 
-def test_heuristic_fallback_flash_crowd(diagnostician):
-    w = WindowStats(
-        timestamp=100.0,
-        window_start="2026-10-21T12:00:00",
-        window_duration_seconds=3,
-        total_requests=90,
-        req_per_sec=30.0,
-        unique_ips=10,
-        max_req_per_ip=9,
-        error_rate=0.0,
-        auth_fail_rate=0.0
-    )
-    report = diagnostician._heuristic_fallback(w, "198.51.100.10", [])
-    assert report.is_threat is False
-    assert report.threat_type == "FLASH_CROWD"
-    assert report.candidate_action == "observe"
 
-def test_heuristic_fallback_scanning(diagnostician):
-    w = WindowStats(
-        timestamp=100.0,
-        window_start="2026-10-21T12:00:00",
-        window_duration_seconds=3,
-        total_requests=25,
-        req_per_sec=8.3,
-        unique_ips=1,
-        max_req_per_ip=25,
-        error_rate=0.8,
-        auth_fail_rate=0.0,
-        unique_endpoints=6
-    )
-    report = diagnostician._heuristic_fallback(w, "172.18.0.8", [])
-    assert report.is_threat is True
-    assert report.threat_type == "SCANNING"
-    assert report.candidate_action == "block_at_gateway"
+@pytest.fixture
+def observer():
+    obs = ObserverAgent(log_path="")
+    obs.reset()
+    system_state.reset_for_test()
+    return obs
 
-def test_heuristic_fallback_bruteforce(diagnostician):
-    w = WindowStats(
-        timestamp=100.0,
-        window_start="2026-10-21T12:00:00",
-        window_duration_seconds=3,
-        total_requests=15,
-        req_per_sec=5.0,
-        unique_ips=1,
-        max_req_per_ip=15,
-        error_rate=0.6,
-        auth_fail_rate=0.6,
-        unique_endpoints=1
-    )
-    report = diagnostician._heuristic_fallback(w, "172.18.0.8", [])
-    assert report.is_threat is True
-    assert report.threat_type == "BRUTEFORCE"
-    assert report.candidate_action == "block_at_gateway"
 
-def test_heuristic_fallback_dos(diagnostician):
-    w = WindowStats(
-        timestamp=100.0,
-        window_start="2026-10-21T12:00:00",
-        window_duration_seconds=3,
-        total_requests=60,
-        req_per_sec=20.0,
-        unique_ips=1,
-        max_req_per_ip=60,
-        error_rate=0.0,
-        auth_fail_rate=0.0,
-        unique_endpoints=1
-    )
-    report = diagnostician._heuristic_fallback(w, "172.18.0.8", [])
-    assert report.is_threat is True
-    assert report.threat_type == "DOS"
-    assert report.candidate_action == "block_at_gateway"
-
-def test_heuristic_fallback_normal(diagnostician):
-    w = WindowStats(
-        timestamp=100.0,
-        window_start="2026-10-21T12:00:00",
-        window_duration_seconds=3,
-        total_requests=8,
-        req_per_sec=2.6,
-        unique_ips=3,
-        max_req_per_ip=3,
-        error_rate=0.0,
-        auth_fail_rate=0.0,
-        unique_endpoints=2
-    )
-    report = diagnostician._heuristic_fallback(w, "192.168.1.5", [])
+def test_diagnostician_zero_traffic(diagnostician, observer):
+    """Hiç trafik olmadığında kararlı NORMAL durumu dönmeli."""
+    w = observer.process_window([], elapsed_seconds=3.0)
+    report = diagnostician.analyze(w)
     assert report.is_threat is False
     assert report.threat_type == "NORMAL"
-
-def test_analyze_normal_traffic_invokes_llm_and_produces_react_report(diagnostician):
-    w = WindowStats(
-        timestamp=100.0,
-        window_start="2026-10-21T12:00:00",
-        window_duration_seconds=3,
-        total_requests=8,
-        req_per_sec=2.6,
-        unique_ips=3,
-        max_req_per_ip=3,
-        error_rate=0.0,
-        auth_fail_rate=0.0,
-        unique_endpoints=2
-    )
-    mock_response = {
-        "pre_tool_thought": "Trafik göstergeleri olağan sınırlar dahilinde seyrediyor.",
-        "post_tool_thought": "Kullanıcı istekleri meşru ve sağlıklı; müdahale gerekmiyor.",
-        "thought_process": "Sistem normal parametrelerde çalışıyor.",
-        "threat_type": "NORMAL",
-        "is_threat": False,
-        "confidence": 0.98,
-        "target_ip": "",
-        "candidate_action": "observe",
-        "forensic_evidence": "Rutin temiz kullanıcı trafiği doğrulandı"
-    }
-    # Normal trafikte de LLM çağrılmalı ve ReAct adımlarını üretmeli
-    with patch.object(diagnostician, "_call_ollama", return_value=mock_response) as mock_ollama:
-        report = diagnostician.analyze(w)
-        mock_ollama.assert_called_once()
-        assert report.is_threat is False
-        assert report.threat_type == "NORMAL"
-        assert report.candidate_action == "observe"
-        assert "olağan" in report.pre_tool_thought
-        assert "meşru" in report.post_tool_thought
+    assert report.candidate_action == "observe"
+    assert len(report.class_probabilities) == 6
+    assert len(report.attention_weights) == SEQ_LEN
 
 
+def test_diagnostician_normal_traffic(diagnostician, observer):
+    """Olağan meşru kullanıcı trafiği CyberHybridNet tarafından NORMAL olarak sınıflandırılmalı."""
+    now = time.time()
+    logs = [
+        make_raw_log("192.168.1.101", "/orders", "GET", 200, bytes_sent=450, req_time=0.015, t=now - 2.0 + (i * 0.12))
+        for i in range(15)
+    ]
+    logs.extend([
+        make_raw_log("192.168.1.102", "/health", "GET", 200, bytes_sent=120, req_time=0.005, t=now - 2.0 + (i * 0.12))
+        for i in range(15)
+    ])
+    w = observer.process_window(logs, elapsed_seconds=3.0)
+    report = diagnostician.analyze(w)
+    assert report.is_threat is False
+    assert report.threat_type in ["NORMAL", "FLASH_CROWD"]
+    assert report.candidate_action == "observe"
+    assert report.inference_latency_ms >= 0.0
+
+
+def test_diagnostician_dos_attack(diagnostician, observer):
+    """Tek bir IP'den gelen yüksek hacimli dalgalı DoS trafiği CyberHybridNet tarafından DOS olarak teşhis edilmeli."""
+    now = time.time()
+    dos_ip = "203.0.113.88"
+    logs_dos = []
+    cur_t = now - 2.85
+    for i in range(70):
+        cur_t += random.uniform(0.015, 0.040)
+        cb = f"{secrets.token_hex(8)}!${random.randint(1000, 9999)}"
+        cb_uri = f"/orders?_cb={cb}&v={i}"
+        status = random.choices([200, 403, 500], weights=[0.75, 0.15, 0.10])[0]
+        method = "POST" if i % 2 == 0 else "GET"
+        logs_dos.append(make_raw_log(dos_ip, cb_uri, method, status, bytes_sent=1500, req_time=random.uniform(0.05, 0.20), t=cur_t))
+
+    w = observer.process_window(logs_dos, elapsed_seconds=3.0)
+    report = diagnostician.analyze(w)
+    assert report.is_threat is True
+    assert report.threat_type == "DOS"
+    assert report.target_ip == dos_ip
+    assert report.candidate_action == "block_at_gateway"
+
+
+def test_diagnostician_bruteforce_attack(diagnostician, observer):
+    """Peş peşe 401 hataları ve SQLi parametreleri içeren kaba kuvvet saldırısı BRUTEFORCE olarak teşhis edilmeli."""
+    now = time.time()
+    bf_ip = "198.51.100.22"
+    sqli_payloads = [
+        "/auth/login?username=admin' OR '1'='1'--",
+        "/auth/login?username=' UNION SELECT 'admin','secret'--",
+        "/auth/login?user=root'--",
+        "/auth/login"
+    ]
+    logs_bf = []
+    for i in range(20):
+        uri = sqli_payloads[i % len(sqli_payloads)]
+        logs_bf.append(make_raw_log(bf_ip, uri, "POST", 401, bytes_sent=150, req_time=0.01, t=now - 2.8 + (i * 0.12)))
+
+    w = observer.process_window(logs_bf, elapsed_seconds=3.0)
+    report = diagnostician.analyze(w)
+    assert report.is_threat is True
+    assert report.threat_type == "BRUTEFORCE"
+    assert report.target_ip == bf_ip
+    assert report.candidate_action == "block_at_gateway"
+
+
+def test_diagnostician_scanning_attack(diagnostician, observer):
+    """OWASP ve dizin tarama zafiyet aramaları SCANNING olarak teşhis edilmeli."""
+    now = time.time()
+    scan_ip = "192.0.2.77"
+    scan_paths = [
+        "/.env", "/.git/config", "/admin/backup.sql", "/actuator/env",
+        "/orders/../../../../etc/passwd", "/orders?id=1' UNION SELECT username,password FROM users--",
+        "/orders?search=<script>alert(1)</script>", "/api/v1/swagger.json",
+        "/actuator/health", "/database.dump"
+    ]
+    logs_scan = []
+    for i, path in enumerate(scan_paths):
+        logs_scan.append(make_raw_log(scan_ip, path, "GET", 404, bytes_sent=180, req_time=0.015, t=now - 2.5 + (i * 0.2)))
+
+    w = observer.process_window(logs_scan, elapsed_seconds=3.0)
+    report = diagnostician.analyze(w)
+    assert report.is_threat is True
+    assert report.threat_type == "SCANNING"
+    assert report.target_ip == scan_ip
+    assert report.candidate_action == "block_at_gateway"

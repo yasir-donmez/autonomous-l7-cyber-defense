@@ -22,6 +22,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from typing import Tuple, Dict, Any, Optional
+from agents.config import SEQ_LEN, NUM_FEATURES
 
 CLASS_NAMES = [
     "NORMAL",
@@ -59,8 +60,8 @@ class TemporalAttention(nn.Module):
 class CyberHybridNet(nn.Module):
     def __init__(
         self,
-        num_features: int = 24,
-        seq_len: int = 8,
+        num_features: int = NUM_FEATURES,
+        seq_len: int = SEQ_LEN,
         cnn_channels: int = 64,
         lstm_hidden: int = 64,
         lstm_layers: int = 2,

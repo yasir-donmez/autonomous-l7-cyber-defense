@@ -24,6 +24,7 @@ from typing import Dict, List, Optional, Tuple
 
 from agents.config import (
     ALLOWLIST, SENSITIVE_ENDPOINTS, BEHAVIOR_WINDOW_SECONDS,
+    WINDOW_SIZE_SECONDS, SEQ_LEN, NUM_FEATURES,
     BF_MIN_401, BF_MIN_401_RATIO,
     SCAN_MIN_UNIQUE_404_PATHS, SCAN_MIN_404_RATIO,
     DOS_MIN_REQ_5S, DOS_MIN_SHARE,
@@ -35,8 +36,6 @@ import numpy as np
 from agents.ml.features import (
     extract_step_features,
     build_temporal_sequence,
-    SEQ_LEN,
-    NUM_FEATURES
 )
 
 PROTECTED_NAMES = {"locust", "locust-traffic", "gateway", "nginx-gateway"}
@@ -108,7 +107,7 @@ class BehaviorTracker:
             "request_time": latency
         })
 
-    def commit_window_step(self, duration: float = 3.0, global_total: int = 1, global_unique_ips: int = 1):
+    def commit_window_step(self, duration: float = float(WINDOW_SIZE_SECONDS), global_total: int = 1, global_unique_ips: int = 1):
         """
         Mevcut pencerede biriken isteklerden her aktif IP için 24 boyutlu öznitelik vektörü
         çıkarır ve IP'nin kayan zaman dizisi tamponuna (step_vectors) ekler.

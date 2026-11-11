@@ -74,6 +74,8 @@ class SystemState:
         self.is_alarm_active = False
         self.behavior = {}
 
+    reset = reset_for_test
+
     def add_window(self, stats: WindowStats):
         self.window_history.append(stats)
         if len(self.window_history) > 100:

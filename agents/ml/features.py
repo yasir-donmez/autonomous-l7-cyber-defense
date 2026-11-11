@@ -15,9 +15,7 @@ import re
 import urllib.parse
 from typing import List, Dict, Any, Optional, Tuple
 import numpy as np
-
-NUM_FEATURES = 24
-SEQ_LEN = 8
+from agents.config import SEQ_LEN, NUM_FEATURES
 
 FEATURE_NAMES = [
     "req_rate",               # 0: İstek hızı (req/s)
