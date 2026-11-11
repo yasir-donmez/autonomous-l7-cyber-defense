@@ -216,11 +216,16 @@ class Executor:
             system_state.add_red_line_rejection(clean_ip, "block_at_gateway", err_msg)
             return False
 
-        # Aşırı hızlı engelleme koruması (Rate of Blocks Flood Guardrail - max 5 block / 60s)
+        # Zaten karantinada olan IP için süreyi uzat, kotayı doldurma
+        if clean_ip in system_state.active_quarantines:
+            system_state.quarantine_ip(clean_ip, ttl_seconds)
+            return True
+
+        # Aşırı hızlı engelleme koruması (Rate of Blocks Flood Guardrail - max 30 block / 60s)
         now = time.time()
         self.recent_block_timestamps = [t for t in self.recent_block_timestamps if now - t < 60]
-        if len(self.recent_block_timestamps) >= 5:
-            flood_msg = f"KIRMIZI ÇİZGİ ENGELİ: Son 60 saniyede 5 engelleme sınırına ulaşıldı. Ağ kararlılığı için {clean_ip} engeli reddedildi."
+        if len(self.recent_block_timestamps) >= 30:
+            flood_msg = f"KIRMIZI ÇİZGİ ENGELİ: Son 60 saniyede 30 engelleme sınırına ulaşıldı. Ağ kararlılığı için {clean_ip} engeli reddedildi."
             logger.warning(flood_msg)
             system_state.add_red_line_rejection(clean_ip, "block_at_gateway", flood_msg)
             return False

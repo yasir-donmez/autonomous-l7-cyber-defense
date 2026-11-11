@@ -152,25 +152,6 @@ class DiagnosticianAgent:
 
         report = default_engine.evaluate_ip(candidate_ip, step_vectors)
 
-        # Flash Crowd Küresel Ağ Durumu Doğrulaması:
-        is_fc_global = False
-        if current_window and current_window.unique_ips >= 8 and current_window.error_rate <= 0.05 and (current_window.total_requests >= 40 or current_window.req_per_sec >= 12.0):
-            top_share = (current_window.top_ips[0].req_count / current_window.total_requests) if (current_window.top_ips and current_window.total_requests > 0) else 0.0
-            if top_share <= 0.35:
-                is_fc_global = True
-        elif traffic_summary and traffic_summary.get("unique_ips_count", 0) >= 8 and traffic_summary.get("avg_error_rate", 1.0) <= 0.05 and (traffic_summary.get("total_requests", 0) >= 40 or traffic_summary.get("avg_rps", 0) >= 12.0):
-            top_share = (traffic_summary["top_ips"][0].get("share_pct", 0.0) / 100.0) if traffic_summary.get("top_ips") else 0.0
-            if top_share <= 0.35:
-                is_fc_global = True
-
-        if report.threat_type in ["NORMAL", "FLASH_CROWD"] and is_fc_global:
-            report.threat_type = "FLASH_CROWD"
-            report.is_threat = False
-            report.target_ip = ""
-            report.candidate_action = "observe"
-            report.forensic_evidence = f"{current_window.unique_ips if current_window else uniq_ips} tekil IP üzerinden dağıtık ve dengeli meşru indirim izdihamı (Flash Crowd)"
-            report.thought_process = "CyberHybridNet ve Küresel Telemetri: Dağıtık meşru indirim izdihamı (Flash Crowd) doğrulandı. Masum kullanıcı trafiği korunuyor."
-
         system_state.log_thought(
             "ANALİST",
             f"🧠 [CyberHybridNet]: [{report.threat_type}] (%{int(report.confidence*100)} güven) ➔ Hedef: {report.target_ip or 'Yok'} | {report.forensic_evidence}",

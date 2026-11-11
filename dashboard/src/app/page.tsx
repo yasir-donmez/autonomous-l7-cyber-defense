@@ -696,31 +696,38 @@ export default function Dashboard() {
                           </div>
 
                           <div className="space-y-1.5 pt-1">
-                            {Object.entries(CLASS_COLORS).map(([cName, cfg]) => {
-                              const val = probs[cName] !== undefined ? probs[cName] : (cycle.threat_type === cName ? 0.99 : 0.0);
-                              const pct = Math.round(val * 100);
-                              const isWinner = cycle.threat_type === cName;
-                              return (
-                                <div key={cName} className="space-y-0.5">
-                                  <div className="flex justify-between text-[10px] font-mono">
-                                    <span className={`${isWinner ? cfg.text + " font-bold" : "text-slate-400"}`}>
-                                      {cfg.label}
-                                    </span>
-                                    <span className={`${isWinner ? cfg.text + " font-bold" : "text-slate-500"}`}>
-                                      %{pct}
-                                    </span>
-                                  </div>
-                                  <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-                                    <div 
-                                      style={{ width: `${pct}%` }} 
-                                      className={`h-full transition-all duration-300 ${
-                                        isWinner ? "bg-cyan-400" : "bg-slate-700"
-                                      }`}
-                                    />
-                                  </div>
-                                </div>
+                            {(() => {
+                              const maxEntry = Object.entries(probs).reduce<[string, number]>(
+                                (max, [k, v]) => (Number(v) > max[1] ? [k, Number(v)] : max),
+                                ["NORMAL", -1]
                               );
-                            })}
+                              const highestClass = maxEntry[1] > 0 ? maxEntry[0] : (cycle.threat_type || "NORMAL");
+                              return Object.entries(CLASS_COLORS).map(([cName, cfg]) => {
+                                const val = probs[cName] !== undefined ? probs[cName] : (cycle.threat_type === cName ? 0.99 : 0.0);
+                                const pct = Math.round(val * 100);
+                                const isWinner = cName === highestClass;
+                                return (
+                                  <div key={cName} className="space-y-0.5">
+                                    <div className="flex justify-between text-[10px] font-mono">
+                                      <span className={`${isWinner ? cfg.text + " font-bold" : "text-slate-400"}`}>
+                                        {cfg.label}
+                                      </span>
+                                      <span className={`${isWinner ? cfg.text + " font-bold" : "text-slate-500"}`}>
+                                        %{pct}
+                                      </span>
+                                    </div>
+                                    <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                      <div 
+                                        style={{ width: `${pct}%` }} 
+                                        className={`h-full transition-all duration-300 ${
+                                          isWinner ? "bg-cyan-400" : "bg-slate-700"
+                                        }`}
+                                      />
+                                    </div>
+                                  </div>
+                                );
+                              });
+                            })()}
                           </div>
                         </div>
 
@@ -819,27 +826,42 @@ export default function Dashboard() {
                           <span className="text-[11px] font-bold text-slate-300 block">
                             🛡️ Güvenlik Denetçisi ve Guardrail Kontrolleri:
                           </span>
-                          <div className="space-y-1 text-[10px] font-mono">
-                            <div className="flex items-center justify-between p-1 rounded bg-slate-950 border border-slate-800/60">
-                              <span className="text-slate-400">1. Altyapı Koruma (Allowlist):</span>
-                              <span className={guardrails.allowlist?.passed !== false ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
-                                {guardrails.allowlist?.passed !== false ? "GEÇTİ [✓]" : "VETO (Korumalı) [✗]"}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between p-1 rounded bg-slate-950 border border-slate-800/60">
-                              <span className="text-slate-400">2. İzdiham Filtresi (Flash Crowd):</span>
-                              <span className={guardrails.flash_crowd_filter?.passed !== false ? "text-emerald-400 font-bold" : "text-cyan-300 font-bold"}>
-                                {guardrails.flash_crowd_filter?.passed !== false ? "GEÇTİ [✓]" : "İZDİHAM VETOSU [✓]"}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between p-1 rounded bg-slate-950 border border-slate-800/60">
-                              <span className="text-slate-400">3. Nöral Güven Eşiği (0.65 / 0.82):</span>
-                              <span className="text-cyan-300 font-bold">
-                                {cycle.candidate_action === "block_at_gateway" ? "TAM ONAY [✓]" :
-                                 cycle.candidate_action === "rate_limit" ? "HIZ SINIRI (0.65-0.82)" : "GÖZLEM (<0.65)"}
-                              </span>
-                            </div>
-                          </div>
+                          {(() => {
+                            const rawConf = cycle.diagnostician_step?.details?.confidence ?? (cycle.class_probabilities ? Math.max(...Object.values(cycle.class_probabilities)) : 1.0);
+                            const confPct = Math.round(rawConf * 100);
+                            return (
+                              <div className="space-y-1 text-[10px] font-mono">
+                                <div className="flex items-center justify-between p-1 rounded bg-slate-950 border border-slate-800/60">
+                                  <span className="text-slate-400">1. Altyapı Koruma (Allowlist):</span>
+                                  <span className={guardrails.allowlist?.passed !== false ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                                    {guardrails.allowlist?.passed !== false ? "GEÇTİ [✓]" : "VETO (Korumalı Altyapı) [✗]"}
+                                  </span>
+                                </div>
+                                <div className="flex items-center justify-between p-1 rounded bg-slate-950 border border-slate-800/60">
+                                  <span className="text-slate-400">2. Denetim & Eylem Doğrulama:</span>
+                                  <span className={
+                                    cycle.responder_step?.details?.verdict === "APPROVED" ? "text-emerald-400 font-bold" :
+                                    cycle.responder_step?.details?.verdict === "DOWNGRADED" ? "text-amber-400 font-bold" :
+                                    "text-rose-400 font-bold"
+                                  }>
+                                    {cycle.responder_step?.details?.verdict === "APPROVED" ? `ONAYLANDI (${cycle.candidate_action}) [✓]` :
+                                     cycle.responder_step?.details?.verdict === "DOWNGRADED" ? `HAFİFLETİLDİ (${cycle.candidate_action}) [⚡]` :
+                                     "VETO EDİLDİ [✗]"}
+                                  </span>
+                                </div>
+                                <div className="flex items-center justify-between p-1 rounded bg-slate-950 border border-slate-800/60">
+                                  <span className="text-slate-400">3. Nöral Güven Eşiği (0.65 / 0.82):</span>
+                                  <span className={confPct >= 82 ? "text-emerald-400 font-bold" : confPct >= 65 ? "text-amber-400 font-bold" : "text-rose-400 font-bold"}>
+                                    {confPct >= 82
+                                      ? `%${confPct} (≥ 0.82) — YÜKSEK GÜVEN [✓]`
+                                      : confPct >= 65
+                                      ? `%${confPct} (0.65-0.82) — ORTA GÜVEN [⚡]`
+                                      : `%${confPct} (< 0.65) — DÜŞÜK GÜVEN [?]`}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </div>
                       </div>
 

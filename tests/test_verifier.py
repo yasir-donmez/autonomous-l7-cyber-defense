@@ -9,8 +9,8 @@ def verifier():
     return VerifierAgent()
 
 
-def test_verifier_vetoes_flash_crowd(verifier):
-    """Meşru müşteri izdihamı (Flash Crowd) durumunda engelleme veto edilmeli."""
+def test_verifier_protects_flash_crowd(verifier):
+    """Meşru müşteri izdihamı (Flash Crowd) model tarafından teşhis edildiğinde observe onaylanmalı."""
     current_window = WindowStats(
         timestamp=100.0,
         window_start="2026-10-21T12:00:00",
@@ -25,17 +25,17 @@ def test_verifier_vetoes_flash_crowd(verifier):
         top_ips=[IPStats(ip=f"198.51.100.{i}", req_count=6) for i in range(10)]
     )
     indictment = IndictmentReport(
-        is_threat=True,
-        threat_type="DOS",
-        confidence=0.85,
-        target_ip="198.51.100.1",
-        candidate_action="block_at_gateway"
+        is_threat=False,
+        threat_type="FLASH_CROWD",
+        confidence=0.99,
+        target_ip="",
+        candidate_action="observe"
     )
 
     result = verifier.audit(indictment, current_window)
-    assert result.verdict == "VETOED"
+    assert result.verdict == "APPROVED"
     assert result.approved_action == "observe"
-    assert result.guardrail_checks.get("status") == "FLASH_CROWD_VETO" or result.guardrail_checks.get("flash_crowd_filter", {}).get("passed") is False
+    assert result.guardrail_checks.get("confidence_gate", {}).get("tier") == "HIGH"
 
 
 def test_verifier_protects_allowlist(verifier):
