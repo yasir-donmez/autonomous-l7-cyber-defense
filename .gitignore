@@ -45,3 +45,7 @@ output_test/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Unused Diagrams / Drafts
+diagram/kullanmadıklarım/
+
