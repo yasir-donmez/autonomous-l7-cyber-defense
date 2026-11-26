@@ -1,0 +1,30 @@
+name: "c2_stealth_exfil"
+description: "Daha yavaş (1.6s) periyotlu gizli C2 beaconing ve seyrek parçalı veri sızdırma"
+category: "C2_EXFIL"
+duration_seconds: 24
+seed: 402
+target:
+  endpoint: "/orders"
+  method: "GET"
+driver:
+  type: "python_custom"
+  variant: "c2_stealth"
+  concurrency: 8
+  tool_args:
+    beacon_interval_sec: 1.6
+    exfil_every_n: 4
+client:
+  ip_pool:
+    - "172.28.0.70"
+    - "172.28.0.71"
+    - "172.28.0.72"
+    - "172.28.0.73"
+    - "172.28.0.74"
+    - "172.28.0.75"
+    - "172.28.0.76"
+    - "172.28.0.77"
+  ip_mode: "distributed"
+metadata:
+  mitre: "T1071.001, T1041"
+  attack_vector: "Stealthy C2 Beaconing (1.6s) + Export Exfiltration"
+  hold_out_test: true

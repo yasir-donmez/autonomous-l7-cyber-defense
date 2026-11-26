@@ -1,13 +1,13 @@
 """
 agents.ml
 ~~~~~~~~~
-Otonom Siber Savunma Derin Öğrenme Paketi (Deep Learning Intrusion Detection Package)
+Otonom Siber Savunma Derin Öğrenme Paketi
 """
 
 try:
     from agents.ml.model import CyberHybridNet, TemporalAttention, CLASS_NAMES, NUM_CLASSES
 except ImportError:
-    CLASS_NAMES = ["NORMAL", "FLASH_CROWD", "DOS", "BRUTEFORCE", "SCANNING", "MALWARE"]
+    CLASS_NAMES = ["NORMAL", "FLASH_CROWD", "L7_DOS", "BRUTE_FORCE", "WEB_SCAN", "C2_EXFIL"]
     NUM_CLASSES = len(CLASS_NAMES)
     CyberHybridNet = None
     TemporalAttention = None
@@ -22,7 +22,7 @@ from agents.ml.features import (
     sqli_signature_score,
     xss_signature_score,
     path_traversal_score,
-    special_char_ratio
+    special_char_ratio,
 )
 
 try:
@@ -47,5 +47,5 @@ __all__ = [
     "path_traversal_score",
     "special_char_ratio",
     "DLInferenceEngine",
-    "default_engine"
+    "default_engine",
 ]

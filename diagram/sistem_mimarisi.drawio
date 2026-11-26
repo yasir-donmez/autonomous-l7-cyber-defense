@@ -1,0 +1,381 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Sistem Mimarisi" id="Otonom-L7-Sistem-Mimarisi">
+    <mxGraphModel dx="3000" dy="1600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2800" pageHeight="1100" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title-main" parent="1" value="OTONOM L7 SİBER SAVUNMA SİSTEM MİMARİSİ" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontColor=#0F172A;fontSize=28;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="80" y="24" width="2640" height="52" />
+        </mxCell>
+        <mxCell id="col-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=2;arcSize=3;fillColor=#FFFFFF;" vertex="1">
+          <mxGeometry as="geometry" x="80" y="100" width="480" height="780" />
+        </mxCell>
+        <mxCell id="col-1-title" parent="1" value="1. Trafik ve Saldırı Kaynakları" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=19;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="96" y="112" width="448" height="42" />
+        </mxCell>
+        <mxCell id="col-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=2;arcSize=3;fillColor=#FFFFFF;" vertex="1">
+          <mxGeometry as="geometry" x="620" y="100" width="480" height="780" />
+        </mxCell>
+        <mxCell id="col-2-title" parent="1" value="2. Ağ Geçidi ve Mikroservisler" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=19;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="636" y="112" width="448" height="42" />
+        </mxCell>
+        <mxCell id="col-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=2;arcSize=3;fillColor=#FFFFFF;" vertex="1">
+          <mxGeometry as="geometry" x="1160" y="100" width="480" height="780" />
+        </mxCell>
+        <mxCell id="col-3-title" parent="1" value="3. Gözlemci ve 24 Öznitelik Çıkarımı" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=19;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="1176" y="112" width="448" height="42" />
+        </mxCell>
+        <mxCell id="col-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=2;arcSize=3;fillColor=#FFFFFF;" vertex="1">
+          <mxGeometry as="geometry" x="1700" y="100" width="480" height="780" />
+        </mxCell>
+        <mxCell id="col-4-title" parent="1" value="4. Derin Öğrenme Modeli (CyberHybridNet)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=19;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="1716" y="112" width="448" height="42" />
+        </mxCell>
+        <mxCell id="col-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=2;arcSize=3;fillColor=#FFFFFF;" vertex="1">
+          <mxGeometry as="geometry" x="2240" y="100" width="480" height="780" />
+        </mxCell>
+        <mxCell id="col-5-title" parent="1" value="5. Denetçi, Karar ve Otonom İcra" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=19;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="2256" y="112" width="448" height="42" />
+        </mxCell>
+        <mxCell id="c1-a-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#059669;strokeWidth=1.8;arcSize=4;fillColor=#FFFFFF;" vertex="1">
+          <mxGeometry as="geometry" x="100" y="168" width="440" height="236" />
+        </mxCell>
+        <mxCell id="c1-a-title" parent="1" value="a. Meşru Müşteri Trafiği" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="120" y="176" width="400" height="30" />
+        </mxCell>
+        <mxCell id="c1-legit-card-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;arcSize=10;" vertex="1">
+          <mxGeometry as="geometry" x="116" y="214" width="408" height="82" />
+        </mxCell>
+        <mxCell id="c1-legit-icon-1" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8Y2lyY2xlIGN4PSIzMCIgY3k9IjM0IiByPSIxMSIgZmlsbD0iI0NCRDVFMSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMuMiIvPgogIDxwYXRoIGQ9Ik0xMiA3NiBDMTIgNTkgMjAgNTEgMzAgNTEgQzQwIDUxIDQ4IDU5IDQ4IDc2IFoiIGZpbGw9IiNDQkQ1RTEiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI3MCIgY3k9IjM0IiByPSIxMSIgZmlsbD0iI0NCRDVFMSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMuMiIvPgogIDxwYXRoIGQ9Ik01MiA3NiBDNTIgNTkgNjAgNTEgNzAgNTEgQzgwIDUxIDg4IDU5IDg4IDc2IFoiIGZpbGw9IiNDQkQ1RTEiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjI4IiByPSIxMyIgZmlsbD0iIzZFRTdCNyIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMuMiIvPgogIDxwYXRoIGQ9Ik0yNyA4MiBDMjcgNjEgMzcgNTEgNTAgNTEgQzYzIDUxIDczIDYxIDczIDgyIFoiIGZpbGw9IiM2RUU3QjciIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+;" vertex="1">
+          <mxGeometry as="geometry" x="132" y="226" width="58" height="58" />
+        </mxCell>
+        <mxCell id="c1-legit-lbl-1" parent="1" value="&lt;b&gt;Normal Müşteri Trafiği&lt;/b&gt;&lt;br&gt;&lt;span style='font-weight:normal;font-size:13.5px;color:#334155;'&gt;4 Profil: Gezgin, Alıcı, Sakar, Bot&lt;/span&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=14.5;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="204" y="224" width="308" height="62" />
+        </mxCell>
+        <mxCell id="c1-legit-card-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;arcSize=10;" vertex="1">
+          <mxGeometry as="geometry" x="116" y="308" width="408" height="82" />
+        </mxCell>
+        <mxCell id="c1-legit-icon-2" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8Y2lyY2xlIGN4PSIyOCIgY3k9IjMyIiByPSI5LjUiIGZpbGw9IiNBN0YzRDAiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTEyIDY4IEMxMiA1NCAxOSA0NyAyOCA0NyBDMzcgNDcgNDQgNTQgNDQgNjggWiIgZmlsbD0iI0E3RjNEMCIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI3MiIgY3k9IjMyIiByPSI5LjUiIGZpbGw9IiNBN0YzRDAiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTU2IDY4IEM1NiA1NCA2MyA0NyA3MiA0NyBDODEgNDcgODggNTQgODggNjggWiIgZmlsbD0iI0E3RjNEMCIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjI2IiByPSIxMSIgZmlsbD0iIzZFRTdCNyIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMuMiIvPgogIDxwYXRoIGQ9Ik0zMSA3MCBDMzEgNTMgMzkgNDUgNTAgNDUgQzYxIDQ1IDY5IDUzIDY5IDcwIFoiIGZpbGw9IiM2RUU3QjciIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMTggODQgSDgyIE03MyA3NyBMODMgODQgTDczIDkxIiBmaWxsPSJub25lIiBzdHJva2U9IiMwNTk2NjkiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+;" vertex="1">
+          <mxGeometry as="geometry" x="132" y="320" width="58" height="58" />
+        </mxCell>
+        <mxCell id="c1-legit-lbl-2" parent="1" value="&lt;b&gt;Flash Crowd (Meşru İzdiham)&lt;/b&gt;&lt;br&gt;&lt;span style='font-weight:normal;font-size:13.5px;color:#334155;'&gt;Çoklu IP · Yüksek Hız · Düşük Hata&lt;/span&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=14.5;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="204" y="318" width="308" height="62" />
+        </mxCell>
+        <mxCell id="c1-b-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#DC2626;strokeWidth=1.8;arcSize=4;fillColor=#FFFFFF;" vertex="1">
+          <mxGeometry as="geometry" x="100" y="420" width="440" height="440" />
+        </mxCell>
+        <mxCell id="c1-b-title" parent="1" value="b. Çok Vektörlü L7 Saldırılar" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="120" y="428" width="400" height="30" />
+        </mxCell>
+        <mxCell id="c1-atk-card-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.5;arcSize=10;" vertex="1">
+          <mxGeometry as="geometry" x="116" y="466" width="408" height="84" />
+        </mxCell>
+        <mxCell id="c1-atk-icon-1" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cGF0aCBkPSJNMjIgMTQgTDIyIDM2IE0xNSAyOSBMMjIgMzcgTDI5IDI5IiBmaWxsPSJub25lIiBzdHJva2U9IiNEQzI2MjYiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNNTAgMTAgTDUwIDM2IE00MyAyOSBMNTAgMzcgTDU3IDI5IiBmaWxsPSJub25lIiBzdHJva2U9IiNEQzI2MjYiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNNzggMTQgTDc4IDM2IE03MSAyOSBMNzggMzcgTDg1IDI5IiBmaWxsPSJub25lIiBzdHJva2U9IiNEQzI2MjYiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cmVjdCB4PSIxOCIgeT0iNDUiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxOSIgcng9IjQiIGZpbGw9IiNGRUNBQ0EiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPGNpcmNsZSBjeD0iMjkiIGN5PSI1NC41IiByPSIyLjgiIGZpbGw9IiNEQzI2MjYiLz4KICA8bGluZSB4MT0iNDYiIHkxPSI1NC41IiB4Mj0iNzEiIHkyPSI1NC41IiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cmVjdCB4PSIxOCIgeT0iNjkiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxOSIgcng9IjQiIGZpbGw9IiNDQkQ1RTEiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPGNpcmNsZSBjeD0iMjkiIGN5PSI3OC41IiByPSIyLjgiIGZpbGw9IiNEOTc3MDYiLz4KICA8bGluZSB4MT0iNDYiIHkxPSI3OC41IiB4Mj0iNzEiIHkyPSI3OC41IiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+;" vertex="1">
+          <mxGeometry as="geometry" x="132" y="479" width="58" height="58" />
+        </mxCell>
+        <mxCell id="c1-atk-lbl-1" parent="1" value="L7 DoS / DDoS (Flood &amp;amp; Slowloris)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=14.5;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="204" y="478" width="308" height="60" />
+        </mxCell>
+        <mxCell id="c1-atk-card-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.5;arcSize=10;" vertex="1">
+          <mxGeometry as="geometry" x="116" y="562" width="408" height="84" />
+        </mxCell>
+        <mxCell id="c1-atk-icon-2" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cmVjdCB4PSIxMiIgeT0iMjAiIHdpZHRoPSI3NiIgaGVpZ2h0PSI0NCIgcng9IjgiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8cmVjdCB4PSIyMiIgeT0iMzQiIHdpZHRoPSI1NiIgaGVpZ2h0PSIxOCIgcng9IjQiIGZpbGw9IiNGRUNBQ0EiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIyLjQiLz4KICA8Y2lyY2xlIGN4PSIzMyIgY3k9IjQzIiByPSIzLjIiIGZpbGw9IiMxRTI5M0IiLz4KICA8Y2lyY2xlIGN4PSI0NCIgY3k9IjQzIiByPSIzLjIiIGZpbGw9IiMxRTI5M0IiLz4KICA8Y2lyY2xlIGN4PSI1NSIgY3k9IjQzIiByPSIzLjIiIGZpbGw9IiMxRTI5M0IiLz4KICA8Y2lyY2xlIGN4PSI2NiIgY3k9IjQzIiByPSIzLjIiIGZpbGw9IiNEQzI2MjYiLz4KICA8Y2lyY2xlIGN4PSIzNCIgY3k9Ijc0IiByPSIxMCIgZmlsbD0iI0ZDQTVBNSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8Y2lyY2xlIGN4PSIzNCIgY3k9Ijc0IiByPSIzLjUiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHBhdGggZD0iTTQ0IDc0IEg3NiBNNjYgNzQgVjgyIE03NCA3NCBWODIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4=;" vertex="1">
+          <mxGeometry as="geometry" x="132" y="575" width="58" height="58" />
+        </mxCell>
+        <mxCell id="c1-atk-lbl-2" parent="1" value="Kaba Kuvvet (Sözlük &amp;amp; Püskürtme)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=14.5;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="204" y="574" width="308" height="60" />
+        </mxCell>
+        <mxCell id="c1-atk-card-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.5;arcSize=10;" vertex="1">
+          <mxGeometry as="geometry" x="116" y="658" width="408" height="84" />
+        </mxCell>
+        <mxCell id="c1-atk-icon-3" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8Y2lyY2xlIGN4PSI0NiIgY3k9IjQ2IiByPSIzMCIgZmlsbD0iI0ZFQ0FDQSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMuMiIvPgogIDxjaXJjbGUgY3g9IjQ2IiBjeT0iNDYiIHI9IjE5IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtZGFzaGFycmF5PSI1LDQiLz4KICA8Y2lyY2xlIGN4PSI0NiIgY3k9IjQ2IiByPSI3IiBmaWxsPSIjREMyNjI2IiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMi40Ii8+CiAgPGxpbmUgeDE9IjQ2IiB5MT0iMTAiIHgyPSI0NiIgeTI9IjI2IiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8bGluZSB4MT0iNDYiIHkxPSI2NiIgeDI9IjQ2IiB5Mj0iODIiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIyLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxsaW5lIHgxPSIxMCIgeTE9IjQ2IiB4Mj0iMjYiIHkyPSI0NiIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGxpbmUgeDE9IjY3IiB5MT0iNjciIHgyPSI4NiIgeTI9Ijg2IiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPg==;" vertex="1">
+          <mxGeometry as="geometry" x="132" y="671" width="58" height="58" />
+        </mxCell>
+        <mxCell id="c1-atk-lbl-3" parent="1" value="Web Zafiyet Tarama (Dizin, XSS &amp;amp; SQLi)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=14.5;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="204" y="670" width="308" height="60" />
+        </mxCell>
+        <mxCell id="c1-atk-card-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.5;arcSize=10;" vertex="1">
+          <mxGeometry as="geometry" x="116" y="754" width="408" height="84" />
+        </mxCell>
+        <mxCell id="c1-atk-icon-4" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cmVjdCB4PSIxNCIgeT0iMzQiIHdpZHRoPSI1NCIgaGVpZ2h0PSIzOCIgcng9IjYiIGZpbGw9IiNDQkQ1RTEiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8cmVjdCB4PSIyMCIgeT0iNDAiIHdpZHRoPSI0MiIgaGVpZ2h0PSIyNCIgcng9IjMiIGZpbGw9IiNGRUNBQ0EiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIyLjIiLz4KICA8cGF0aCBkPSJNOCA3NiBINzQiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cG9seWxpbmUgcG9pbnRzPSIyNiw1MyAzMyw1MyAzNyw0NSA0Myw1OSA0Nyw1MCA1NSw1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjREMyNjI2IiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTYyIDI0IEM3NCAyNCA4MiAzMiA4MiA0NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjREMyNjI2IiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTYyIDE0IEM4MCAxNCA5MiAyNiA5MiA0NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjREMyNjI2IiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTcyIDU2IEg5MiBNODUgNDkgTDkyIDU2IEw4NSA2MyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPg==;" vertex="1">
+          <mxGeometry as="geometry" x="132" y="767" width="58" height="58" />
+        </mxCell>
+        <mxCell id="c1-atk-lbl-4" parent="1" value="C2 İletişimi ve Veri Sızdırma" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=14.5;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="204" y="766" width="308" height="60" />
+        </mxCell>
+        <mxCell id="c2-gw-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#2563EB;strokeWidth=1.8;arcSize=6;fillColor=#EFF6FF;" vertex="1">
+          <mxGeometry as="geometry" x="640" y="269" width="176" height="240" />
+        </mxCell>
+        <mxCell id="c2-gw-icon" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cmVjdCB4PSIxNCIgeT0iMTgiIHdpZHRoPSI3MiIgaGVpZ2h0PSI2NCIgcng9IjEwIiBmaWxsPSIjREJFQUZFIiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMy4yIi8+CiAgPHJlY3QgeD0iMjIiIHk9IjI2IiB3aWR0aD0iNTYiIGhlaWdodD0iMTYiIHJ4PSI0IiBmaWxsPSIjOTNDNUZEIiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMi42Ii8+CiAgPHJlY3QgeD0iMjIiIHk9IjQ4IiB3aWR0aD0iNTYiIGhlaWdodD0iMjQiIHJ4PSI0IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMi42Ii8+CiAgPGNpcmNsZSBjeD0iMzEiIGN5PSIzNCIgcj0iMyIgZmlsbD0iIzFFMjkzQiIvPgogIDxjaXJjbGUgY3g9IjQxIiBjeT0iMzQiIHI9IjMiIGZpbGw9IiMwNTk2NjkiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8cGF0aCBkPSJNMzIgNjAgSDY2IE01OCA1MyBMNjcgNjAgTDU4IDY3IiBmaWxsPSJub25lIiBzdHJva2U9IiMyNTYzRUIiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNNDAgNTMgTDMxIDYwIEw0MCA2NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPg==;" vertex="1">
+          <mxGeometry as="geometry" x="678" y="293" width="100" height="100" />
+        </mxCell>
+        <mxCell id="c2-gw-title" parent="1" value="Ağ Geçidi" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=17;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="648" y="407" width="160" height="32" />
+        </mxCell>
+        <mxCell id="c2-gw-sub" parent="1" value="(Yönlendirme &amp;amp; Filtreleme)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontColor=#334155;" vertex="1">
+          <mxGeometry as="geometry" x="646" y="439" width="164" height="44" />
+        </mxCell>
+        <mxCell id="c2-srv-card-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=1.5;arcSize=8;fillColor=#F8FAFC;" vertex="1">
+          <mxGeometry as="geometry" x="856" y="168" width="224" height="100" />
+        </mxCell>
+        <mxCell id="c2-srv-icon-1" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cmVjdCB4PSIxOCIgeT0iMTIiIHdpZHRoPSI2NCIgaGVpZ2h0PSIyMSIgcng9IjUiIGZpbGw9IiM5M0M1RkQiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8Y2lyY2xlIGN4PSIyOSIgY3k9IjIyLjUiIHI9IjMuMiIgZmlsbD0iIzA1OTY2OSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxsaW5lIHgxPSI0OCIgeTE9IjIyLjUiIHgyPSI3MSIgeTI9IjIyLjUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cmVjdCB4PSIxOCIgeT0iMzkiIHdpZHRoPSI2NCIgaGVpZ2h0PSIyMSIgcng9IjUiIGZpbGw9IiNCRkRCRkUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8Y2lyY2xlIGN4PSIyOSIgY3k9IjQ5LjUiIHI9IjMuMiIgZmlsbD0iIzA1OTY2OSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxsaW5lIHgxPSI0OCIgeTE9IjQ5LjUiIHgyPSI3MSIgeTI9IjQ5LjUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cmVjdCB4PSIxOCIgeT0iNjYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIyMSIgcng9IjUiIGZpbGw9IiNEQkVBRkUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8Y2lyY2xlIGN4PSIyOSIgY3k9Ijc2LjUiIHI9IjMuMiIgZmlsbD0iIzI1NjNFQiIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxsaW5lIHgxPSI0OCIgeTE9Ijc2LjUiIHgyPSI3MSIgeTI9Ijc2LjUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+;" vertex="1">
+          <mxGeometry as="geometry" x="940" y="176" width="56" height="56" />
+        </mxCell>
+        <mxCell id="c2-srv-lbl-1" parent="1" value="Kimlik Servisi (Auth)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=14.5;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="862" y="236" width="212" height="26" />
+        </mxCell>
+        <mxCell id="c2-edge-srv-1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#64748B;strokeWidth=1.8;" edge="1" source="c2-gw-box" target="c2-srv-card-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-srv-card-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=1.5;arcSize=8;fillColor=#F8FAFC;" vertex="1">
+          <mxGeometry as="geometry" x="856" y="282" width="224" height="100" />
+        </mxCell>
+        <mxCell id="c2-srv-icon-2" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cmVjdCB4PSIxOCIgeT0iMTIiIHdpZHRoPSI2NCIgaGVpZ2h0PSIyMSIgcng9IjUiIGZpbGw9IiM5M0M1RkQiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8Y2lyY2xlIGN4PSIyOSIgY3k9IjIyLjUiIHI9IjMuMiIgZmlsbD0iIzA1OTY2OSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxsaW5lIHgxPSI0OCIgeTE9IjIyLjUiIHgyPSI3MSIgeTI9IjIyLjUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cmVjdCB4PSIxOCIgeT0iMzkiIHdpZHRoPSI2NCIgaGVpZ2h0PSIyMSIgcng9IjUiIGZpbGw9IiNCRkRCRkUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8Y2lyY2xlIGN4PSIyOSIgY3k9IjQ5LjUiIHI9IjMuMiIgZmlsbD0iIzA1OTY2OSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxsaW5lIHgxPSI0OCIgeTE9IjQ5LjUiIHgyPSI3MSIgeTI9IjQ5LjUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cmVjdCB4PSIxOCIgeT0iNjYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIyMSIgcng9IjUiIGZpbGw9IiNEQkVBRkUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8Y2lyY2xlIGN4PSIyOSIgY3k9Ijc2LjUiIHI9IjMuMiIgZmlsbD0iIzI1NjNFQiIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxsaW5lIHgxPSI0OCIgeTE9Ijc2LjUiIHgyPSI3MSIgeTI9Ijc2LjUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+;" vertex="1">
+          <mxGeometry as="geometry" x="940" y="290" width="56" height="56" />
+        </mxCell>
+        <mxCell id="c2-srv-lbl-2" parent="1" value="Sipariş Servisi (Order)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=14.5;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="862" y="350" width="212" height="26" />
+        </mxCell>
+        <mxCell id="c2-edge-srv-2" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#64748B;strokeWidth=1.8;" edge="1" source="c2-gw-box" target="c2-srv-card-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-srv-card-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=1.5;arcSize=8;fillColor=#F8FAFC;" vertex="1">
+          <mxGeometry as="geometry" x="856" y="396" width="224" height="100" />
+        </mxCell>
+        <mxCell id="c2-srv-icon-3" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cmVjdCB4PSIxOCIgeT0iMTIiIHdpZHRoPSI2NCIgaGVpZ2h0PSIyMSIgcng9IjUiIGZpbGw9IiM5M0M1RkQiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8Y2lyY2xlIGN4PSIyOSIgY3k9IjIyLjUiIHI9IjMuMiIgZmlsbD0iIzA1OTY2OSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxsaW5lIHgxPSI0OCIgeTE9IjIyLjUiIHgyPSI3MSIgeTI9IjIyLjUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cmVjdCB4PSIxOCIgeT0iMzkiIHdpZHRoPSI2NCIgaGVpZ2h0PSIyMSIgcng9IjUiIGZpbGw9IiNCRkRCRkUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8Y2lyY2xlIGN4PSIyOSIgY3k9IjQ5LjUiIHI9IjMuMiIgZmlsbD0iIzA1OTY2OSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxsaW5lIHgxPSI0OCIgeTE9IjQ5LjUiIHgyPSI3MSIgeTI9IjQ5LjUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cmVjdCB4PSIxOCIgeT0iNjYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIyMSIgcng9IjUiIGZpbGw9IiNEQkVBRkUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8Y2lyY2xlIGN4PSIyOSIgY3k9Ijc2LjUiIHI9IjMuMiIgZmlsbD0iIzI1NjNFQiIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxsaW5lIHgxPSI0OCIgeTE9Ijc2LjUiIHgyPSI3MSIgeTI9Ijc2LjUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+;" vertex="1">
+          <mxGeometry as="geometry" x="940" y="404" width="56" height="56" />
+        </mxCell>
+        <mxCell id="c2-srv-lbl-3" parent="1" value="Ödeme Servisi (Payment)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=14.5;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="862" y="464" width="212" height="26" />
+        </mxCell>
+        <mxCell id="c2-edge-srv-3" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#64748B;strokeWidth=1.8;" edge="1" source="c2-gw-box" target="c2-srv-card-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-srv-card-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=1.6;arcSize=8;fillColor=#F8FAFC;dashed=1;" vertex="1">
+          <mxGeometry as="geometry" x="856" y="510" width="224" height="100" />
+        </mxCell>
+        <mxCell id="c2-srv-icon-4" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgNjAiPgogIDxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSI4NCIgaGVpZ2h0PSI0NCIgcng9IjEwIiBmaWxsPSIjRjFGNUY5IiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtZGFzaGFycmF5PSI2LDQiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjMwIiByPSI0LjUiIGZpbGw9IiMxRTI5M0IiLz4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjMwIiByPSI0LjUiIGZpbGw9IiMxRTI5M0IiLz4KICA8Y2lyY2xlIGN4PSI2OCIgY3k9IjMwIiByPSI0LjUiIGZpbGw9IiMxRTI5M0IiLz4KPC9zdmc+;" vertex="1">
+          <mxGeometry as="geometry" x="931" y="518" width="74" height="44" />
+        </mxCell>
+        <mxCell id="c2-srv-lbl-4" parent="1" value="Diğer Mikroservisler ..." style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fontColor=#334155;" vertex="1">
+          <mxGeometry as="geometry" x="862" y="564" width="212" height="22" />
+        </mxCell>
+        <mxCell id="c2-srv-sub-4" parent="1" value="(Yeni servisler eklenebilir)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontColor=#64748B;" vertex="1">
+          <mxGeometry as="geometry" x="862" y="584" width="212" height="20" />
+        </mxCell>
+        <mxCell id="c2-edge-srv-4" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#64748B;strokeWidth=1.8;dashed=1;" edge="1" source="c2-gw-box" target="c2-srv-card-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-bar-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.6;arcSize=16;" vertex="1">
+          <mxGeometry as="geometry" x="640" y="636" width="440" height="62" />
+        </mxCell>
+        <mxCell id="c2-bar-icon-1" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cGF0aCBkPSJNMjIgMTIgSDYwIEw3OCAzMCBWODggSDIyIFoiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNNjAgMTIgVjMwIEg3OCIgZmlsbD0iI0NCRDVFMSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxsaW5lIHgxPSIzMyIgeTE9IjQ2IiB4Mj0iNjciIHkyPSI0NiIgc3Ryb2tlPSIjMjU2M0VCIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxsaW5lIHgxPSIzMyIgeTE9IjYwIiB4Mj0iNjciIHkyPSI2MCIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxsaW5lIHgxPSIzMyIgeTE9Ijc0IiB4Mj0iNTQiIHkyPSI3NCIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4=;" vertex="1">
+          <mxGeometry as="geometry" x="656" y="647" width="40" height="40" />
+        </mxCell>
+        <mxCell id="c2-bar-lbl-1" parent="1" value="Canlı Erişim Logları (JSON)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="702" y="647" width="364" height="40" />
+        </mxCell>
+        <mxCell id="c2-bar-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.6;arcSize=16;" vertex="1">
+          <mxGeometry as="geometry" x="640" y="714" width="440" height="62" />
+        </mxCell>
+        <mxCell id="c2-bar-icon-2" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSIzNiIgZmlsbD0iI0ZFQ0FDQSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMuOCIvPgogIDxsaW5lIHgxPSIyNyIgeTE9IjI3IiB4Mj0iNzMiIHkyPSI3MyIgc3Ryb2tlPSIjREMyNjI2IiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMy44Ii8+Cjwvc3ZnPg==;" vertex="1">
+          <mxGeometry as="geometry" x="656" y="725" width="40" height="40" />
+        </mxCell>
+        <mxCell id="c2-bar-lbl-2" parent="1" value="Engelleme Kuralları (HTTP 403)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="702" y="725" width="364" height="40" />
+        </mxCell>
+        <mxCell id="c2-bar-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.6;arcSize=16;" vertex="1">
+          <mxGeometry as="geometry" x="640" y="792" width="440" height="62" />
+        </mxCell>
+        <mxCell id="c2-bar-icon-3" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cGF0aCBkPSJNMTYgNzAgQTM2IDM2IDAgMSAxIDg0IDcwIiBmaWxsPSIjRkRFNjhBIiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8bGluZSB4MT0iMjIiIHkxPSI3MCIgeDI9Ijc4IiB5Mj0iNzAiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxsaW5lIHgxPSI1MCIgeTE9IjY4IiB4Mj0iNjgiIHkyPSI0NCIgc3Ryb2tlPSIjRDk3NzA2IiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iNjgiIHI9IjYiIGZpbGw9IiMxRTI5M0IiLz4KPC9zdmc+;" vertex="1">
+          <mxGeometry as="geometry" x="656" y="803" width="40" height="40" />
+        </mxCell>
+        <mxCell id="c2-bar-lbl-3" parent="1" value="Hız Sınırı Kuralları (HTTP 429)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="702" y="803" width="364" height="40" />
+        </mxCell>
+        <mxCell id="c2-edge-log" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.2;entryY=0;strokeColor=#64748B;strokeWidth=1.8;" edge="1" source="c2-gw-box" target="c2-bar-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c3-obs-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#0D9488;strokeWidth=1.8;arcSize=5;fillColor=#F0FDFA;" vertex="1">
+          <mxGeometry as="geometry" x="1180" y="168" width="440" height="182" />
+        </mxCell>
+        <mxCell id="c3-obs-icon" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTAwIj4KICA8cmVjdCB4PSIxMiIgeT0iMTQiIHdpZHRoPSI3NiIgaGVpZ2h0PSI2MiIgcng9IjgiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8cmVjdCB4PSIxMiIgeT0iMTQiIHdpZHRoPSI3NiIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiM5OUY2RTQiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8bGluZSB4MT0iMjMiIHkxPSI0MyIgeDI9IjU2IiB5Mj0iNDMiIHN0cm9rZT0iIzBEOTQ4OCIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxsaW5lIHgxPSIyMyIgeTE9IjU2IiB4Mj0iNTAiIHkyPSI1NiIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGxpbmUgeDE9IjIzIiB5MT0iNjgiIHgyPSI0NSIgeTI9IjY4IiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMy40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI3NiIgY3k9IjU0IiByPSIyMCIgZmlsbD0iI0NDRkJGMSIgZmlsbC1vcGFjaXR5PSIwLjk1IiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMy40Ii8+CiAgPHBhdGggZD0iTTY3IDU0IEw3MyA2MCBMODYgNDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBEOTQ4OCIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxsaW5lIHgxPSI5MCIgeTE9IjY5IiB4Mj0iMTA2IiB5Mj0iODYiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+;" vertex="1">
+          <mxGeometry as="geometry" x="1348" y="178" width="104" height="86" />
+        </mxCell>
+        <mxCell id="c3-obs-title" parent="1" value="Kesintisiz Gözlemci" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="1196" y="270" width="408" height="28" />
+        </mxCell>
+        <mxCell id="c3-obs-sub" parent="1" value="(3sn Sabit Adım · 24sn Kayan Hafıza)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontColor=#334155;" vertex="1">
+          <mxGeometry as="geometry" x="1196" y="302" width="408" height="34" />
+        </mxCell>
+        <mxCell id="c3-tensor-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#0D9488;strokeWidth=1.8;arcSize=5;fillColor=#F0FDFA;" vertex="1">
+          <mxGeometry as="geometry" x="1180" y="374" width="440" height="192" />
+        </mxCell>
+        <mxCell id="c3-tensor-icon" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTAwIj4KICA8cmVjdCB4PSIzNCIgeT0iMTAiIHdpZHRoPSI3NiIgaGVpZ2h0PSI1OCIgcng9IjYiIGZpbGw9IiNDQ0ZCRjEiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHJlY3QgeD0iMjQiIHk9IjIwIiB3aWR0aD0iNzYiIGhlaWdodD0iNTgiIHJ4PSI2IiBmaWxsPSIjOTlGNkU0IiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxyZWN0IHg9IjE0IiB5PSIzMCIgd2lkdGg9Ijc2IiBoZWlnaHQ9IjU4IiByeD0iNiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMuMiIvPgogIDxnIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIyIj4KICAgIDxyZWN0IHg9IjIxIiB5PSIzOCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjEyIiByeD0iMiIgZmlsbD0iIzJERDRCRiIvPgogICAgPHJlY3QgeD0iMzgiIHk9IjM4IiB3aWR0aD0iMTQiIGhlaWdodD0iMTIiIHJ4PSIyIiBmaWxsPSIjNUVFQUQ0Ii8+CiAgICA8cmVjdCB4PSI1NSIgeT0iMzgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiM5OUY2RTQiLz4KICAgIDxyZWN0IHg9IjcyIiB5PSIzOCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIgZmlsbD0iIzVFRUFENCIvPgogICAgPHJlY3QgeD0iMjEiIHk9IjUzIiB3aWR0aD0iMTQiIGhlaWdodD0iMTIiIHJ4PSIyIiBmaWxsPSIjNUVFQUQ0Ii8+CiAgICA8cmVjdCB4PSIzOCIgeT0iNTMiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiMxNEI4QTYiLz4KICAgIDxyZWN0IHg9IjU1IiB5PSI1MyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjEyIiByeD0iMiIgZmlsbD0iIzVFRUFENCIvPgogICAgPHJlY3QgeD0iNzIiIHk9IjUzIiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyIiBmaWxsPSIjOTlGNkU0Ii8+CiAgICA8cmVjdCB4PSIyMSIgeT0iNjgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiM5OUY2RTQiLz4KICAgIDxyZWN0IHg9IjM4IiB5PSI2OCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjEyIiByeD0iMiIgZmlsbD0iIzVFRUFENCIvPgogICAgPHJlY3QgeD0iNTUiIHk9IjY4IiB3aWR0aD0iMTQiIGhlaWdodD0iMTIiIHJ4PSIyIiBmaWxsPSIjMkRENEJGIi8+CiAgICA8cmVjdCB4PSI3MiIgeT0iNjgiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiM1RUVBRDQiLz4KICA8L2c+Cjwvc3ZnPg==;" vertex="1">
+          <mxGeometry as="geometry" x="1338" y="384" width="124" height="95" />
+        </mxCell>
+        <mxCell id="c3-tensor-title" parent="1" value="[K × 8 × 24] Toplu Sekans Tensörü" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="1192" y="486" width="416" height="30" />
+        </mxCell>
+        <mxCell id="c3-tensor-sub" parent="1" value="(Tüm Aktif IP'ler · 8×3sn Zaman Dizisi)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontColor=#334155;" vertex="1">
+          <mxGeometry as="geometry" x="1192" y="518" width="416" height="30" />
+        </mxCell>
+        <mxCell id="c3-feat-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#0D9488;strokeWidth=1.8;arcSize=4;fillColor=#FFFFFF;" vertex="1">
+          <mxGeometry as="geometry" x="1180" y="590" width="440" height="270" />
+        </mxCell>
+        <mxCell id="c3-feat-title" parent="1" value="Çıkarılan 24 Öznitelik Grubu" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="1196" y="598" width="408" height="28" />
+        </mxCell>
+        <mxCell id="c3-feat-1" parent="1" value="Akış Hızı &amp;amp; Ritim (RPS, Peak 5s, CV)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.5;fontStyle=1;fontSize=14;fontColor=#0F172A;arcSize=14;" vertex="1">
+          <mxGeometry as="geometry" x="1196" y="636" width="408" height="60" />
+        </mxCell>
+        <mxCell id="c3-feat-2" parent="1" value="HTTP Durum Oranları (2xx, 401, 404, 408, 5xx)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.5;fontStyle=1;fontSize=14;fontColor=#0F172A;arcSize=14;" vertex="1">
+          <mxGeometry as="geometry" x="1196" y="710" width="408" height="60" />
+        </mxCell>
+        <mxCell id="c3-feat-3" parent="1" value="Yük ve Boyut Analizi (Entropi, SQLi/XSS, Bayt)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.5;fontStyle=1;fontSize=14;fontColor=#0F172A;arcSize=14;" vertex="1">
+          <mxGeometry as="geometry" x="1196" y="784" width="408" height="60" />
+        </mxCell>
+        <mxCell id="c3-edge-1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#0D9488;strokeWidth=2;" edge="1" source="c3-obs-box" target="c3-tensor-box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c3-edge-2" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#0D9488;strokeWidth=2;" edge="1" source="c3-feat-box" target="c3-tensor-box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-layer-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#7C3AED;strokeWidth=1.8;arcSize=5;fillColor=#F5F3FF;" vertex="1">
+          <mxGeometry as="geometry" x="1720" y="168" width="440" height="144" />
+        </mxCell>
+        <mxCell id="c4-icon-1" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cmVjdCB4PSIxMCIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSI0OCIgcng9IjMiIGZpbGw9IiNFREU5RkUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIyLjgiLz4KICA8cmVjdCB4PSIyNyIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSI0OCIgcng9IjMiIGZpbGw9IiNEREQ2RkUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIyLjgiLz4KICA8cmVjdCB4PSI0NCIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSI0OCIgcng9IjMiIGZpbGw9IiNDNEI1RkQiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIyLjgiLz4KICA8cmVjdCB4PSIyNCIgeT0iMTgiIHdpZHRoPSIzNSIgaGVpZ2h0PSI2NCIgcng9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdDM0FFRCIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1kYXNoYXJyYXk9IjYsNCIvPgogIDxwYXRoIGQ9Ik02MiA1MCBINzYgTTcwIDQzIEw3NyA1MCBMNzAgNTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxyZWN0IHg9IjgwIiB5PSIzNCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjMyIiByeD0iMyIgZmlsbD0iI0E3OEJGQSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjIuOCIvPgo8L3N2Zz4=;" vertex="1">
+          <mxGeometry as="geometry" x="1903.0" y="178" width="74" height="74" />
+        </mxCell>
+        <mxCell id="c4-title-1" parent="1" value="1D-CNN (2 Katman, 64 Kanal)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=15.5;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="1732" y="254" width="416" height="26" />
+        </mxCell>
+        <mxCell id="c4-sub-1" parent="1" value="Yerel Öznitelik Çıkarımı" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontColor=#334155;" vertex="1">
+          <mxGeometry as="geometry" x="1732" y="280" width="416" height="24" />
+        </mxCell>
+        <mxCell id="c4-layer-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#7C3AED;strokeWidth=1.8;arcSize=5;fillColor=#F5F3FF;" vertex="1">
+          <mxGeometry as="geometry" x="1720" y="334" width="440" height="144" />
+        </mxCell>
+        <mxCell id="c4-icon-2" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTAgMTAwIj4KICA8cGF0aCBkPSJNMjYgMzAgSDg0IiBzdHJva2U9IiM3QzNBRUQiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNNTEgMjQgTDU5IDMwIEw1MSAzNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN0MzQUVEIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik04NCA3MCBIMjYiIHN0cm9rZT0iIzhCNUNGNiIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01OSA2NCBMNTEgNzAgTDU5IDc2IiBmaWxsPSJub25lIiBzdHJva2U9IiM4QjVDRjYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iMjIiIGN5PSI1MCIgcj0iMTEiIGZpbGw9IiNFREU5RkUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPGNpcmNsZSBjeD0iNTUiIGN5PSI1MCIgcj0iMTEiIGZpbGw9IiNEREQ2RkUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPGNpcmNsZSBjeD0iODgiIGN5PSI1MCIgcj0iMTEiIGZpbGw9IiNDNEI1RkQiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPg==;" vertex="1">
+          <mxGeometry as="geometry" x="1900.0" y="344" width="80" height="73" />
+        </mxCell>
+        <mxCell id="c4-title-2" parent="1" value="2-Katmanlı Çift Yönlü BiLSTM" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=15.5;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="1732" y="420" width="416" height="26" />
+        </mxCell>
+        <mxCell id="c4-sub-2" parent="1" value="Çıkış: 128 · Zamansal Hafıza" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontColor=#334155;" vertex="1">
+          <mxGeometry as="geometry" x="1732" y="446" width="416" height="24" />
+        </mxCell>
+        <mxCell id="c4-layer-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#7C3AED;strokeWidth=1.8;arcSize=5;fillColor=#F5F3FF;" vertex="1">
+          <mxGeometry as="geometry" x="1720" y="500" width="440" height="144" />
+        </mxCell>
+        <mxCell id="c4-icon-3" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cmVjdCB4PSIxNCIgeT0iNTQiIHdpZHRoPSIxNCIgaGVpZ2h0PSIyOCIgcng9IjMiIGZpbGw9IiNFREU5RkUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIyLjgiLz4KICA8cmVjdCB4PSIzNCIgeT0iNDIiIHdpZHRoPSIxNCIgaGVpZ2h0PSI0MCIgcng9IjMiIGZpbGw9IiNEREQ2RkUiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIyLjgiLz4KICA8cmVjdCB4PSI1NCIgeT0iMjAiIHdpZHRoPSIxNCIgaGVpZ2h0PSI2MiIgcng9IjMiIGZpbGw9IiNBNzhCRkEiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHJlY3QgeD0iNzQiIHk9IjQ4IiB3aWR0aD0iMTQiIGhlaWdodD0iMzQiIHJ4PSIzIiBmaWxsPSIjRERENkZFIiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMi44Ii8+CiAgPGNpcmNsZSBjeD0iNjEiIGN5PSIxNCIgcj0iNCIgZmlsbD0iIzdDM0FFRCIvPgogIDxsaW5lIHgxPSIxMCIgeTE9Ijg0IiB4Mj0iOTIiIHkyPSI4NCIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4=;" vertex="1">
+          <mxGeometry as="geometry" x="1903.0" y="510" width="74" height="74" />
+        </mxCell>
+        <mxCell id="c4-title-3" parent="1" value="Tek Başlı Toplamsal Attention" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=15.5;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="1732" y="586" width="416" height="26" />
+        </mxCell>
+        <mxCell id="c4-sub-3" parent="1" value="Kritik Adım Ağırlıklandırma" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontColor=#334155;" vertex="1">
+          <mxGeometry as="geometry" x="1732" y="612" width="416" height="24" />
+        </mxCell>
+        <mxCell id="c4-mlp-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#7C3AED;strokeWidth=1.8;arcSize=5;fillColor=#F5F3FF;" vertex="1">
+          <mxGeometry as="geometry" x="1720" y="666" width="440" height="194" />
+        </mxCell>
+        <mxCell id="c4-mlp-title" parent="1" value="Yoğun Sınıflandırıcı &amp;amp; Softmax (6 Sınıf)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=15.5;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="1736" y="674" width="408" height="30" />
+        </mxCell>
+        <mxCell id="c4-cls-1" parent="1" value="NORMAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;fontStyle=1;fontSize=14;fontColor=#0F172A;arcSize=18;" vertex="1">
+          <mxGeometry as="geometry" x="1740" y="712" width="192" height="38" />
+        </mxCell>
+        <mxCell id="c4-cls-2" parent="1" value="FLASH_CROWD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;fontStyle=1;fontSize=14;fontColor=#0F172A;arcSize=18;" vertex="1">
+          <mxGeometry as="geometry" x="1948" y="712" width="192" height="38" />
+        </mxCell>
+        <mxCell id="c4-cls-3" parent="1" value="L7_DOS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.5;fontStyle=1;fontSize=14;fontColor=#0F172A;arcSize=18;" vertex="1">
+          <mxGeometry as="geometry" x="1740" y="760" width="192" height="38" />
+        </mxCell>
+        <mxCell id="c4-cls-4" parent="1" value="BRUTE_FORCE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.5;fontStyle=1;fontSize=14;fontColor=#0F172A;arcSize=18;" vertex="1">
+          <mxGeometry as="geometry" x="1948" y="760" width="192" height="38" />
+        </mxCell>
+        <mxCell id="c4-cls-5" parent="1" value="WEB_SCAN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.5;fontStyle=1;fontSize=14;fontColor=#0F172A;arcSize=18;" vertex="1">
+          <mxGeometry as="geometry" x="1740" y="808" width="192" height="38" />
+        </mxCell>
+        <mxCell id="c4-cls-6" parent="1" value="C2_EXFIL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.5;fontStyle=1;fontSize=14;fontColor=#0F172A;arcSize=18;" vertex="1">
+          <mxGeometry as="geometry" x="1948" y="808" width="192" height="38" />
+        </mxCell>
+        <mxCell id="c4-edge-1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#7C3AED;strokeWidth=2;" edge="1" source="c4-layer-1" target="c4-layer-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-edge-2" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#7C3AED;strokeWidth=2;" edge="1" source="c4-layer-2" target="c4-layer-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-edge-3" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#7C3AED;strokeWidth=2;" edge="1" source="c4-layer-3" target="c4-mlp-box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-guard-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#2563EB;strokeWidth=1.8;arcSize=5;fillColor=#EFF6FF;" vertex="1">
+          <mxGeometry as="geometry" x="2260" y="168" width="440" height="216" />
+        </mxCell>
+        <mxCell id="c5-guard-icon" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cGF0aCBkPSJNNTAgMTAgTDg0IDIzIFY0OSBDODQgNzAgNjkgODMgNTAgOTEgQzMxIDgzIDE2IDcwIDE2IDQ5IFYyMyBaIiBmaWxsPSIjREJFQUZFIiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTUwIDE5IEw3NSAyOSBWNDkgQzc1IDY1IDY0IDc1IDUwIDgyIEMzNiA3NSAyNSA2NSAyNSA0OSBWMjkgWiIgZmlsbD0iIzkzQzVGRCIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zNiA1MSBMNDYgNjEgTDY2IDM5IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPg==;" vertex="1">
+          <mxGeometry as="geometry" x="2278" y="178" width="64" height="64" />
+        </mxCell>
+        <mxCell id="c5-guard-title" parent="1" value="Güvenlik Denetçisi ve&lt;br&gt;Koruma Kuralları" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="2354" y="178" width="330" height="64" />
+        </mxCell>
+        <mxCell id="c5-guard-bullets" parent="1" value="&lt;div&gt;&lt;b&gt;• Güvenli Liste:&lt;/b&gt; İç Servisler Korunur&lt;/div&gt;&lt;div style='margin-top:9px;'&gt;&lt;b&gt;• Güven Eşiği:&lt;/b&gt; (&amp;lt;0.65 | 0.65–0.82 | ≥0.82)&lt;/div&gt;&lt;div style='margin-top:9px;'&gt;&lt;b&gt;• Blok Taşkın Sınırı:&lt;/b&gt; En Fazla 30 IP / Dakika&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14.5;fontColor=#1E293B;" vertex="1">
+          <mxGeometry as="geometry" x="2278" y="250" width="408" height="118" />
+        </mxCell>
+        <mxCell id="c5-act-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=1.6;arcSize=4;fillColor=#FFFFFF;" vertex="1">
+          <mxGeometry as="geometry" x="2260" y="408" width="440" height="226" />
+        </mxCell>
+        <mxCell id="c5-act-1" parent="1" value="Gözlemde Kal (Kesintisiz Akış)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.6;fontStyle=1;fontSize=14.5;fontColor=#0F172A;arcSize=14;" vertex="1">
+          <mxGeometry as="geometry" x="2276" y="422" width="408" height="58" />
+        </mxCell>
+        <mxCell id="c5-act-2" parent="1" value="Hız Sınırı Uygula (HTTP 429)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.6;fontStyle=1;fontSize=14.5;fontColor=#0F172A;arcSize=14;" vertex="1">
+          <mxGeometry as="geometry" x="2276" y="492" width="408" height="58" />
+        </mxCell>
+        <mxCell id="c5-act-3" parent="1" value="Engelleme &amp;amp; İzolasyon (HTTP 403 · 30sn)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.6;fontStyle=1;fontSize=14.5;fontColor=#0F172A;arcSize=14;" vertex="1">
+          <mxGeometry as="geometry" x="2276" y="562" width="408" height="58" />
+        </mxCell>
+        <mxCell id="c5-dash-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=1.6;arcSize=5;fillColor=#F8FAFC;" vertex="1">
+          <mxGeometry as="geometry" x="2260" y="658" width="440" height="202" />
+        </mxCell>
+        <mxCell id="c5-dash-icon" parent="1" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTAwIj4KICA8cmVjdCB4PSIxMCIgeT0iMTQiIHdpZHRoPSIxMDAiIGhlaWdodD0iNzIiIHJ4PSI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiMxRTI5M0IiIHN0cm9rZS13aWR0aD0iMy4yIi8+CiAgPHJlY3QgeD0iMTAiIHk9IjE0IiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjE2IiByeD0iOCIgZmlsbD0iI0RCRUFGRSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjMuMiIvPgogIDxjaXJjbGUgY3g9IjIyIiBjeT0iMjIiIHI9IjIuOCIgZmlsbD0iIzFFMjkzQiIvPgogIDxjaXJjbGUgY3g9IjMxIiBjeT0iMjIiIHI9IjIuOCIgZmlsbD0iIzFFMjkzQiIvPgogIDxyZWN0IHg9IjIwIiB5PSI1NiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjIwIiByeD0iMiIgZmlsbD0iIzkzQzVGRCIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxyZWN0IHg9IjM3IiB5PSI0NCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjMyIiByeD0iMiIgZmlsbD0iIzYwQTVGQSIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxyZWN0IHg9IjU0IiB5PSI1MCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjI2IiByeD0iMiIgZmlsbD0iIzZFRTdCNyIgc3Ryb2tlPSIjMUUyOTNCIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxwb2x5bGluZSBwb2ludHM9IjcyLDcwIDgxLDU2IDkwLDYyIDEwMSw0MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjU2M0VCIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPg==;" vertex="1">
+          <mxGeometry as="geometry" x="2418" y="674" width="124" height="103" />
+        </mxCell>
+        <mxCell id="c5-dash-lbl" parent="1" value="Canlı Telemetri Paneli" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#0F172A;" vertex="1">
+          <mxGeometry as="geometry" x="2280" y="792" width="400" height="36" />
+        </mxCell>
+        <mxCell id="c5-edge-1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#2563EB;strokeWidth=2;" edge="1" source="c5-guard-box" target="c5-act-box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-edge-2" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#64748B;strokeWidth=2;" edge="1" source="c5-act-box" target="c5-dash-box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-1a-2" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.32;strokeColor=#059669;strokeWidth=2.5;" edge="1" source="c1-a-box" target="col-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-1b-2" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.38;strokeColor=#DC2626;strokeWidth=2.5;" edge="1" source="c1-b-box" target="col-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-2-3" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#2563EB;strokeWidth=2.5;" edge="1" source="col-2" target="col-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-3-4" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#2563EB;strokeWidth=2.5;" edge="1" source="col-3" target="col-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-4-5" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#2563EB;strokeWidth=2.5;" edge="1" source="col-4" target="col-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-feedback" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=1;strokeWidth=3;strokeColor=#DC2626;dashed=1;" edge="1" source="col-5" target="col-2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2480" y="938" />
+              <mxPoint x="860" y="938" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="feedback-label" parent="1" value="Geri Besleme: Otonom Kural Güncelleme ve 30sn Karantina Döngüsü" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=15.5;fontColor=#991B1B;" vertex="1">
+          <mxGeometry as="geometry" x="1160" y="950" width="1020" height="34" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

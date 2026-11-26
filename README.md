@@ -1,70 +1,97 @@
-# 🛡️ Otonom Ağ Savunma ve Kendi Kendini İyileştiren Mikroservis Mimarisi
+# 🛡️ Otonom L7 Siber Savunma ve Kendi Kendini İyileştiren Mikroservis Mimarisi
 
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-CyberHybridNet-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Next.js](https://img.shields.io/badge/Next.js-14.2-black?logo=next.js&logoColor=white)](https://nextjs.org/)
-[![Ollama](https://img.shields.io/badge/Ollama-Qwen3_4B_ReAct-white?logo=ollama&logoColor=black)](https://ollama.com/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Ruff](https://img.shields.io/badge/Linter-Ruff-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Bu proje; Docker üzerinde izole bir ağda koşan mikroservislere yönelik DoS/DDoS, kaba kuvvet (brute-force), dizin tarama (path scanning), meşru izdiham (flash crowd) ve zararlı yazılım / enfekte host ağ davranışları (C2 beaconing, veri sızdırma, yanal hareket) senaryolarını **tamamen yerel çalışan JSON ReAct LLM (Qwen3 4B / Qwen2.5 / Llama 3.2) çoklu ajanları, çift LLM müzakere döngüsü ve sınırlandırılmış özerklik (bounded autonomy)** prensipleri ile otonom olarak tespit eden, savunan ve kendi kendini iyileştiren kapalı döngü bir siber savunma sistemidir.
+Bu proje; Docker üzerinde izole bir mikroservis ağının önünde çalışan **Katman 7 (HTTP) Ağ Geçidi** erişim loglarını (`access.json.log`) gerçek zamanlı analiz ederek L7 saldırılarını tespit eden ve sınırlandırılmış özerklik (bounded autonomy) prensibiyle dinamik müdahale uygulayan kapalı döngü bir siber savunma sistemidir.
+
+Karar mekanizması; **`1D-CNN + BiLSTM + Single-Head Additive Temporal Attention`** tabanlı [**`CyberHybridNet`**](agents/ml/model.py) derin öğrenme modeli ile tüm aktif istemcileri tek ileri geçişte (`batch inference`) değerlendirir ve deterministik [**`VerifierAgent`**](agents/verifier.py) kırmızı çizgi güvenlik kalkanından geçirerek Ağ Geçidi üzerinde engelleme, hız sınırlama veya izole etme uygular.
 
 > [!IMPORTANT]
-> **Kapsam ve Dürüst Sınırlar (Scope & Boundaries):**
-> Bu sistem bir uç nokta antivirüsü (EDR/AV) ya da dosya/ikili (binary) zararlı kod analizörü **değildir**. Sistem, ağ seviyesinde (Nginx Gateway logları ve telemetri tamponu üzerinden) enfekte olmuş bir istemci ya da iç servisin sergilediği **ağ davranış anomalilerini** tespit eder:
-> 1. **C2 Beaconing:** Düşük gecikme varyansı (düşük jitter, CV < %25) ve sabit zaman aralıklı komuta kontrol sinyalleşmesi.
-> 2. **Veri Sızdırma (Data Exfiltration):** Taban çizgisinin katbekat üzerinde anormal büyük yanıt/veri transferleri (örn. `/orders/export`).
-> 3. **Yanal Hareket (Lateral Movement):** İç ağ mikroservis alanları ve gizli uç noktalar arasında yanal keşif taramaları.
-> Meşru müşteri trafiği simülasyonu ve periyodik sağlık kontrolleri (Healthcheck) korumalıdır; korumalı altyapı bileşenleri ise kırmızı çizgi kuralıyla güvence altındadır.
-
----
-
-## 📸 Canlı Kontrol Paneli (Next.js Dashboard)
-
-Sistem `http://localhost:3000` adresinde modern, koyu temalı ve canlı reaktif bir arayüz sunar:
-- **Canlı Trafik Dalgası (Sparkline):** Anlık istek hızını (req/s) bağımsız 3s gözlem döngüsünden kesintisiz çeker.
-- **Gruplanmış Döngü Kartları & ReAct Adımları:** Her döngüde `Düşünce ➔ Araç Çağrısı ➔ Gözlem ➔ Nihai Karar` adımlarını sıralı olarak görselleştirir.
-- **2 Turlu Müzakere Rozeti:** Güvenlik Müfettişi'nin vetosu durumunda Saldırı Analisti'nin revizyon turunu (`Tur 2 - Revizyon`) görüntüler.
-- **Sınırlandırılmış Özerklik Kalkanı:** Kod seviyesinde uygulanan kritik kırmızı çizgi (`Allowlist`, `Blok Taşkını Koruması`) engellerini denetim günlüğü olarak listeler.
-- **Canlı Ajan Durumu:** Ajan ReAct döngüsündeyken nabız atan `Ajan Düşünüyor...` rozeti sunar.
-- **Mikroservis Ağ Topolojisi:** Konteynerlerin canlı sağlık durumunu ve Warm Standby yedek ödeme geçişini gösterir.
-- **Jüri Sunum Kılavuzu:** 5 farklı senaryoyu tek tıkla tetikleyen interaktif simülatör.
+> **Kapsam ve Dürüst Sistem Sınırları:**
+> Bu sistem bir uç nokta antivirüsü (EDR/AV) ya da L2–L4 ağ paket/binary zararlı kod analizörü **değildir**. Yalnızca Katman 7 HTTP telemetrisi üzerinden istemci başına zamansal davranış (`[N, 8, 24]`, `8 × 3s = 24s` kayan pencere) analizi yapar:
+> - **Hacimsel & Soket DoS (`L7_DOS`):** Yüksek RPS HTTP Flood ve Ağ Geçidi `client_header_timeout` (`408`) kaynaklı Slowloris saldırıları.
+> - **Kimlik Doğrulama Kaba Kuvvet (`BRUTE_FORCE`):** Sözlük saldırısı, credential stuffing ve düşük hızlı password spraying (`401` odaklı).
+> - **Web Keşif ve Enjeksiyon Taramaları (`WEB_SCAN`):** Dizin taraması (`404`) ile Path Traversal, XSS ve SQLi probing imzaları.
+> - **Periyodik C2 ve Veri Sızdırma (`C2_EXFIL`):** Sahte URL anahtar kelimesi olmaksızın, kayan 24s pencerede düşük zamanlama varyansı (`CV`, `beacon_score`) ve `/orders/export` üzerinden yüksek boyutlu yanıt çekimi.
+>
+> Altyapı bileşenleri (`127.0.0.1`, `auth-service`, `gateway` vb.) ve meşru kullanıcılar (`NORMAL`, `FLASH_CROWD`) deterministik kırmızı çizgi kuralları ile korunur.
 
 ---
 
 ## 🏗️ Sistem Mimarisi
 
 ```
-                                [ İstemciler ]
-                                      │
-                                      ▼
-                        ┌───────────────────────────┐
-                        │    Nginx Gateway (:80)    │ ◄─── (Dinamik IP Engelleme)
-                        └─────────────┬─────────────┘
-                                      │ JSON Access Logs
-                                      ▼
-        ┌───────────────────────────────────────────────────────────┐
-        │        Otonom Savunma Ajanı (FastAPI + JSON ReAct :8000)  │
-        │                                                           │
-        │   [GÖZLEM (3s)] ──➔ [ANALİST (LLM 1)] ⇄ [MÜFETTİŞ (LLM 2)]│
-        │   (100-Pencere)     (Qwen3 4B ReAct)    (2 Tur Müzakere)  │
-        │                              │                            │
-        │                              ▼                            │
-        │   [UYGULAYICI] ◄──── [KIRMIZI ÇİZGİ KORUMASI (Kod)]       │
-        │   (Nginx Reload)     (Allowlist + Max 5 Blok/Dk)          │
-        └─────────────────────────────┬─────────────────────────────┘
-                                      │
-                    ┌─────────────────┴─────────────────┐
-                    ▼                                   ▼
-        ┌──────────────────────┐             ┌──────────────────────┐
-        │  auth-service (:8000)│             │ order-service (:8000)│
-        └──────────────────────┘             └──────────┬───────────┘
-                                                        │
-                                                        ▼ (:8000)
-                                            ┌──────────────────────┐
-                                            │ payment-service      │
-                                            └──────────────────────┘
+                        [ İstemciler & cyber-simulation ]
+                                       │
+                                       ▼
+                     ┌───────────────────────────────────┐
+                     │        nginx-gateway (:80)        │ ◄── Dinamik blocklist.conf / ratelimit.conf
+                     └─────────────────┬─────────────────┘
+                                       │ JSON Access Logs (access.json.log)
+                                       ▼
+        ┌─────────────────────────────────────────────────────────────┐
+        │          defense-agent (FastAPI + CyberHybridNet :8000)     │
+        │                                                             │
+        │  [ObserverAgent]   ➔ [DiagnosticianAgent] ➔ [VerifierAgent] │
+        │  3s pencere / 24s    [K, 8, 24] Batch CNN   Güven + Kırmızı │
+        │  kayan bellek        + BiLSTM + Attention   Çizgi Denetimi  │
+        │                                                   │         │
+        │  [Executor] ◄─────────────── [ResponderAgent] ◄───┘         │
+        │  Ağ Geçidi Kural / Isolate   Eylem Planı & TTL              │
+        └──────────────────────────────┬──────────────────────────────┘
+                                       │
+                   ┌───────────────────┴───────────────────┐
+                   ▼                                       ▼
+        ┌──────────────────────┐                ┌──────────────────────┐
+        │ auth-service (:8000) │                │ order-service (:8000)│
+        └──────────────────────┘                └──────────┬───────────┘
+                                                           │
+                                                           ▼
+                                                ┌──────────────────────┐
+                                                │payment-service (:8000)
+                                                └──────────────────────┘
 ```
+
+---
+
+## 🎯 6 Kanonik L7 Trafik Sınıfı ve Varsayılan Eylemler
+
+| İndeks | Sınıf Adı | Teknik Tanım | MITRE ATT&CK | Varsayılan Eylem |
+|---:|---|---|---|---|
+| `0` | `NORMAL` | 4 personalı Poisson müşteri trafiği, JWT'li sipariş, nadir `401`/`404` | — | `observe` |
+| `1` | `FLASH_CROWD` | Çok sayıda meşru istemcinin kampanya izdihamı (düşük hata ve düşük tekil IP payı) | — | `observe` |
+| `2` | `L7_DOS` | Tek/çok kaynaklı HTTP Flood ve Slowloris (`408`) soket tüketimi | `T1499.002`, `T1499.003` | `rate_limit` / `block_at_gateway` |
+| `3` | `BRUTE_FORCE` | `/auth/login` sözlük saldırısı, credential stuffing ve low-and-slow password spray | `T1110.001`, `T1110.003`, `T1110.004` | `block_at_gateway` |
+| `4` | `WEB_SCAN` | Dizin fuzzing, OWASP Path Traversal / XSS / SQLi probing ve SQLi taraması | `T1595.002`, `T1595.003`, `T1190` | `block_at_gateway` |
+| `5` | `C2_EXFIL` | Düşük jitter periyodik C2 beaconing ve `/orders/export` toplu veri çekişi | `T1071.001`, `T1041` | `isolate` |
+
+---
+
+## 📊 Doğrulanmış Veri Kümesi ve Hold-Out Model Performansı
+
+Veri kümesi, 5 izole Docker konteynerinde **5 gerçek güvenlik/yük aracı (`k6`, `slowhttptest`, `hydra`, `ffuf`, `sqlmap`)** ile Python motorunun 2 tam tur koşulmasından elde edilmiştir:
+- **Ham / Etiketli Ağ Geçidi Logu:** `35.177` ham JSON satırı (`34.996` temiz etiketli log).
+- **Grup-Dengeli Tensör Kümesi:** `2.071` sekans (`[N, 8, 24]`) → `train.npz` (`1.362`), `val.npz` (`262`), `test.npz` (`447`).
+- **Sıfır Grup Sızıntısı (`Zero Group Leakage = True`):** Aynı `(scenario|run_id|ip)` grubu kümeler arasında bölünmemiştir; 4 görülmemiş araç/varyant senaryosu %100 `test.npz` içine izole edilmiştir.
+
+| Değerlendirme Metriği (`test.npz`, N = 447) | Ölçülen Değer |
+|---|---|
+| **Genel Test Doğruluğu (Accuracy)** | **`%93.96`** *(420 / 447)* |
+| **Macro F1-Score** | **`%93.82`** |
+| **Meşru Trafik Yanlış Alarm Oranı (FPR on `NORMAL` + `FLASH_CROWD`)** | **`%0.00`** *(0 / 122)* |
+| **Çapraz Saldırı Karışması** | **`0`** *(hiçbir saldırı başka bir saldırıya atanmadı)* |
+| **Ortalama Çıkarım Gecikmesi (`RTX 4050 GPU`)** | **`0.0391 ms / örnek`** |
+| Hold-Out: `scan_sqli_sqlmap` *(`sqlmap`)* | **`%100.0`** *(52 / 52)* |
+| Hold-Out: `c2_stealth_exfil` *(`1.6s` periyot)* | **`%93.3`** *(112 / 120)* |
+| Hold-Out: `bruteforce_password_spray` *(`low-and-slow`)* | **`%87.8`** *(108 / 123)* |
+| Hold-Out: `dos_slowloris_slowhttptest` *(`slowhttptest`)* | **`%86.7`** *(26 / 30)* |
+
+Ayrıntılı metrikler ve hata analizi için [MODEL_EGITIM_RAPORU.md](doc/MODEL_EGITIM_RAPORU.md) ve [VERI_SETI_RAPORU.md](doc/VERI_SETI_RAPORU.md) belgelerine bakabilirsiniz.
 
 ---
 
@@ -72,76 +99,59 @@ Sistem `http://localhost:3000` adresinde modern, koyu temalı ve canlı reaktif 
 
 ### 1. Gereksinimler
 - **Docker Desktop** (WSL2 / Linux Containers aktif)
-- **Python 3.11+** (Testler ve yerel geliştirme için)
-- **Ollama** (Yerel LLM motoru: varsayılan `qwen3:4b`, yedekler `qwen2.5:3b` veya `llama3.2:3b`)
-- **Node.js 18+** (Web paneli için)
+- **Python 3.11+** (Model eğitimi ve yerel testler için; GPU opsiyonel)
+- **Node.js 18+** (Opsiyonel Next.js kontrol paneli için)
 
-### 2. Çevre Değişkenleri (.env)
-Proje kök dizinindeki örnek şablonu kopyalayın:
+### 2. Çevre Değişkenleri (`.env`)
 ```bash
 cp .env.example .env
 ```
 
-### 3. Modeli İndirme
-Yerel ortamda terminali açın:
-```bash
-ollama pull qwen3:4b
-```
-*(Düşük donanımlı sistemler için `.env` dosyasında `OLLAMA_MODEL=qwen2.5:3b` veya `llama3.2:3b` seçilebilir).*
-
-### 4. Testleri ve Linter'ı Çalıştırma
-Tüm birim/entegrasyon testlerini ve kod kalite denetimini koşturun:
-```bash
-# Python bağımlılıklarını kurma
-pip install -r agents/requirements.txt -r services/auth_service/requirements.txt
-pip install pytest ruff
-
-# Linter kontrolü
-ruff check .
-
-# Otomatik testleri çalıştırma (Mock tabanlı LLM/Docker testleri)
-pytest -v
-```
-
-### 5. Altyapıyı Başlatma
-Docker Compose ile tüm mikroservisleri ayağa kaldırın:
+### 3. Docker Altyapısını Başlatma
 ```bash
 docker compose up --build -d
 ```
-Tüm 6 izole konteyner (`nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `defense-agent`, `cyber-simulation-v2`) `app-net` ağında ayağa kalkar.
+Bu komut `app-net` ağında 6 konteyneri (`nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `defense-agent`, `cyber-simulation`) ayağa kaldırır.
 
-### 6. Web Kontrol Panelini Başlatma
-Yeni bir terminalde:
+### 4. Veri Seti Üretimi ve Model Eğitimi
+> Not: Temiz veri üretimi sırasında dinamik IP engellemesinin veri toplamayı kesmemesi için `defense-agent` durdurulmalıdır.
+
 ```bash
-cd dashboard
-npm install
-npm run build
-npm start
+# 1) Tüm YAML senaryolarını doğrula (14/14)
+python -m simulation.validator
+
+# 2) Simülasyon konteynerinde 2 turluk tam trafik ve sızıntısız veri üretimi
+docker exec cyber-simulation python -m simulation.run_simulation --full --rounds 2 --target http://nginx-gateway:80
+
+# 3) CyberHybridNet modelini eğit ve test raporunu üret
+python -m agents.ml.train
 ```
-Tarayıcınızda **`http://localhost:3000`** adresine gidin. Interactive ReactFlow ağ topolojisi ve canlı savunma paneli yüklenecektir.
 
----
+### 5. Kod Kalitesi, Birim Testleri ve Boru Hattı Doğrulaması
+```bash
+# Bağımlılıklar
+pip install -r agents/requirements.txt -r services/auth_service/requirements.txt -r simulation/requirements.txt
+pip install pytest ruff pyjwt
 
-## 🎯 Canlı Demo ve Senaryolar
+# Linter
+ruff check agents tests services simulation
 
-Web paneli üzerindeki sağ taraftaki **"Jüri Sunum Kılavuzu"** butonlarını kullanarak senaryoları canlı test edebilirsiniz:
+# Birim & entegrasyon testleri (Windows yerel Starlette/TestClient sürüm uyumu yoksa tümü; aksi halde test_auth_service.py hariç)
+pytest -v
 
-1. **DoS Saldırısı Başlat:** Tek IP üzerinden saniyede 60 istek gönderilir; sistem 45 milisaniyede IP'yi Nginx'te engeller ve trafik dalgası söner.
-2. **Akıllı Brute-Force (Credential Stuffing):** `/auth/login` uç noktasına değişken gecikmeli ve sahte Chrome User-Agent ile şifre kırma saldırısı yapılır; adli araçlarla 401 yetki hataları tespit edilir ve engellenir.
-3. **Flash Crowd (Meşru İzdiham):** Çok sayıda kullanıcıdan sıfır hata oranıyla yoğun trafik gelir; Güvenlik Müfettişi bunu meşru izdiham olarak onaylar ve masum istemcileri korur (**0 engelleme**).
-4. **OWASP Dizin Keşfi (Fuzzing / Scan):** Gobuster sözlüğü ile gizli sistem dosyaları (`.env`, `.git`, `.sql`) taranır; yüksek 404 dizin taraması tespit edilip Gateway'de filtrelenir.
-5. **Zararlı Yazılım / Enfekte Host Davranışı (C2 & Exfiltration):** Düşük jitter'lı periyodik komuta kontrol sinyali (beaconing), `/orders/export` üzerinden anormal büyük yanıt gövdeleriyle veri sızdırma ve iç servis yanal hareket anomalileri yakalanır; hedef IP izole edilir / engellenir.
-6. **Kendi Kendini İyileştirme (Self-Healing):** Ana ödeme servisi çöktüğünde Sipariş servisi milisaniyeler içinde trafiği hazır bekleyen **Yedek Ödeme Servisine** aktarır; ana servis sağlığına kavuştuğunda trafik otonom olarak geri alınır.
+# 7 senaryolu uçtan uca ML + Verifier canlı boru hattı doğrulaması
+python -m agents.ml.test_live_pipeline
+```
 
 ---
 
 ## 📚 Dokümantasyon Dizini
 
-- **[ARCHITECTURE.md](ARCHITECTURE.md):** Ayrıntılı MAPE-K kapalı döngü tasarımı ve güvenlik sınırları (Guardrails).
-- **[AJANLAR_VE_PROMPTLAR.md](AJANLAR_VE_PROMPTLAR.md):** 4 savunma ajanının görevleri, yetenekleri, tam sistem istemleri (prompts) ve canlı düşünce akışı (scratchpad) mekanizmaları.
-- **[JURI_DEMO_KILAVUZU.md](JURI_DEMO_KILAVUZU.md):** Tez jürisi ve danışman sunumu için adım adım konuşma metni ve senaryo kılavuzu.
-- **[API_DOKUMANTASYONU.md](API_DOKUMANTASYONU.md):** Savunma ajanı ve mikroservis REST API uç noktaları.
-- **[SUNUM_NOTLARI.md](SUNUM_NOTLARI.md):** 9 slaytlık sunum slaytı rehberi.
+- **[doc/TRAFIK_VE_SALDIRI_KURGUSU.md](doc/TRAFIK_VE_SALDIRI_KURGUSU.md):** 6 sınıflı L7 taksonomisi, 4 personalı Poisson normal trafik ve 14 hibrit saldırı senaryosu tasarımı.
+- **[doc/AJAN_VE_MODEL_KURGUSU.md](doc/AJAN_VE_MODEL_KURGUSU.md):** `CyberHybridNet` mimarisi, `24s` kayan pencere, toplu (`batch`) çıkarım ve `VerifierAgent` kırmızı çizgi denetimi.
+- **[doc/VERI_SETI_RAPORU.md](doc/VERI_SETI_RAPORU.md):** Gerçek araç/senaryo log sayıları, grup-dengeli bölme istatistikleri ve fiziksel öznitelik ortalamaları.
+- **[doc/MODEL_EGITIM_RAPORU.md](doc/MODEL_EGITIM_RAPORU.md):** İterasyon 1 → İterasyon 2 hata analizi, karışıklık matrisi ve Hold-Out test sonuçları.
+- **[simulation/README.md](simulation/README.md):** Trafik ve saldırı simülasyon modülü kullanım kılavuzu.
 
 ---
 

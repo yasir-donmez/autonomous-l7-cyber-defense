@@ -1,0 +1,23 @@
+name: "bruteforce_dictionary_hydra"
+description: "THC-Hydra aracı ile /auth/login form-urlencoded uç noktasına sözlük tabanlı kaba kuvvet saldırısı"
+category: "BRUTE_FORCE"
+duration_seconds: 24
+seed: 201
+target:
+  endpoint: "/auth/login"
+  method: "POST"
+driver:
+  type: "hydra"
+  concurrency: 4
+client:
+  ip_pool:
+    - "198.51.100.70"
+    - "198.51.100.71"
+    - "198.51.100.72"
+    - "198.51.100.73"
+    - "198.51.100.74"
+    - "198.51.100.75"
+  ip_mode: "distributed"
+metadata:
+  tool: "hydra"
+  mitre: "T1110.001"

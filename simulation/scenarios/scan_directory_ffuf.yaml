@@ -1,0 +1,23 @@
+name: "scan_directory_ffuf"
+description: "ffuf aracı ile gizli yapılandırma, yedek ve yönetim dizinlerinin yüksek hızlı fuzzing taraması"
+category: "WEB_SCAN"
+duration_seconds: 24
+seed: 301
+target:
+  endpoint: "/FUZZ"
+  method: "GET"
+driver:
+  type: "ffuf"
+  concurrency: 4
+client:
+  ip_pool:
+    - "192.0.2.10"
+    - "192.0.2.11"
+    - "192.0.2.12"
+    - "192.0.2.13"
+    - "192.0.2.14"
+    - "192.0.2.15"
+  ip_mode: "distributed"
+metadata:
+  tool: "ffuf"
+  mitre: "T1595.003"

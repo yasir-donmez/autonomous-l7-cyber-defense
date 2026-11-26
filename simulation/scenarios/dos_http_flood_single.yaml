@@ -1,0 +1,31 @@
+name: "dos_http_flood_single"
+description: "Tek kaynaktan dalgalı L7 DoS saldırısı: yüksek RPS, cache-buster ve ağır POST istekleri"
+category: "L7_DOS"
+duration_seconds: 24
+seed: 101
+target:
+  endpoint: "/orders"
+  method: "POST"
+driver:
+  type: "python_custom"
+  variant: "http_flood"
+  rps: 60.0
+  concurrency: 6
+  tool_args:
+    pulsating: true
+    heavy_post_ratio: 0.45
+client:
+  ip_pool:
+    - "203.0.113.10"
+  ip_mode: "single"
+metadata:
+  mitre: "T1499.002"
+  attack_vector: "Single-Source L7 HTTP Flood + Cache Buster"
+  repeat_runs: 6
+  repeat_ips:
+    - "203.0.113.10"
+    - "203.0.113.11"
+    - "203.0.113.12"
+    - "203.0.113.13"
+    - "203.0.113.14"
+    - "203.0.113.15"

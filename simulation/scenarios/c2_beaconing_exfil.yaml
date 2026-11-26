@@ -1,0 +1,36 @@
+name: "c2_beaconing_exfil"
+description: "Düşük jitter periyodik C2 haberleşmesi (0.8s) ve /orders/export üzerinden toplu veri sızdırma"
+category: "C2_EXFIL"
+duration_seconds: 24
+seed: 401
+target:
+  endpoint: "/orders"
+  method: "GET"
+driver:
+  type: "python_custom"
+  variant: "c2_exfil"
+  concurrency: 14
+  tool_args:
+    beacon_interval_sec: 0.90
+    beacon_interval_spread: 0.25
+    exfil_every_n: 3
+client:
+  ip_pool:
+    - "172.28.0.50"
+    - "172.28.0.51"
+    - "172.28.0.52"
+    - "172.28.0.53"
+    - "172.28.0.54"
+    - "172.28.0.55"
+    - "172.28.0.56"
+    - "172.28.0.57"
+    - "172.28.0.58"
+    - "172.28.0.59"
+    - "172.28.0.60"
+    - "172.28.0.61"
+    - "172.28.0.62"
+    - "172.28.0.63"
+  ip_mode: "distributed"
+metadata:
+  mitre: "T1071.001, T1041"
+  attack_vector: "Periodic C2 Beaconing + Bulk Order Export Exfiltration"

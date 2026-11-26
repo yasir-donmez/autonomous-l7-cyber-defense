@@ -23,9 +23,10 @@ def test_block_ip_validation(temp_executor):
     assert executor.block_ip("", 30, "test") is False
     assert not os.path.exists(blocklist) or os.path.getsize(blocklist) == 0
 
-    # Geçerli IP adresi kabul edilmeli
+    # Geçerli IP adresi kabul edilmeli ve mükerrer blokta TTL hatasız güncellenmeli
     with patch.object(executor, "_reload_nginx", return_value=True):
         assert executor.block_ip("192.168.1.100", 30, "test") is True
+        assert executor.block_ip("192.168.1.100", 60, "refresh") is True
         with open(blocklist, "r") as f:
             content = f.read()
         assert "deny 192.168.1.100;" in content

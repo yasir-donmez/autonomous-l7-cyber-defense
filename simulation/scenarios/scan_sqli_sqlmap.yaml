@@ -1,0 +1,22 @@
+name: "scan_sqli_sqlmap"
+description: "sqlmap aracı ile /orders sorgu parametreleri üzerinde otomatik SQLi zafiyet keşif (probing) taraması"
+category: "WEB_SCAN"
+duration_seconds: 24
+seed: 303
+target:
+  endpoint: "/orders"
+  method: "GET"
+driver:
+  type: "sqlmap"
+  concurrency: 2
+client:
+  ip_pool:
+    - "192.0.2.30"
+    - "192.0.2.31"
+    - "192.0.2.32"
+    - "192.0.2.33"
+  ip_mode: "distributed"
+metadata:
+  tool: "sqlmap"
+  mitre: "T1190"
+  hold_out_test: true

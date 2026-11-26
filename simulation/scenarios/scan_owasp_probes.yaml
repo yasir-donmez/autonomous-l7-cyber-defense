@@ -1,0 +1,29 @@
+name: "scan_owasp_probes"
+description: "OWASP Top 10 zafiyet probları: Path Traversal, XSS ve SQLi query/gövde keşif taraması"
+category: "WEB_SCAN"
+duration_seconds: 24
+seed: 302
+target:
+  endpoint: "/orders"
+  method: "GET"
+driver:
+  type: "python_custom"
+  variant: "owasp_probes"
+  rps: 24.0
+  concurrency: 6
+client:
+  ip_pool:
+    - "192.0.2.20"
+    - "192.0.2.21"
+    - "192.0.2.22"
+    - "192.0.2.23"
+    - "192.0.2.24"
+    - "192.0.2.25"
+    - "192.0.2.26"
+    - "192.0.2.27"
+    - "192.0.2.28"
+    - "192.0.2.29"
+  ip_mode: "distributed"
+metadata:
+  mitre: "T1595.002"
+  attack_vector: "OWASP Path Traversal + XSS + SQLi Probing"

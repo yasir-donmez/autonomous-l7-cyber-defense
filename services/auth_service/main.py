@@ -1,8 +1,9 @@
 import os
 import hashlib
+import urllib.parse
 from datetime import datetime, timezone, timedelta
 import jwt
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, Request, status
 from pydantic import BaseModel
 import uvicorn
 
@@ -58,15 +59,40 @@ def health_check():
     return {"service": "auth-service", "status": "healthy"}
 
 @app.post("/login", response_model=LoginResponse)
-def login(creds: LoginRequest):
+async def login(request: Request):
+    """JSON ve application/x-www-form-urlencoded (ör. Hydra) giriş isteklerini destekler."""
+    content_type = (request.headers.get("content-type") or "").lower()
+    raw_body = (await request.body()).decode("utf-8", errors="ignore")
+    username = None
+    password = None
+
+    if "application/x-www-form-urlencoded" in content_type:
+        form = urllib.parse.parse_qs(raw_body, keep_blank_values=True)
+        username = form.get("username", [None])[0]
+        password = form.get("password", [None])[0]
+    else:
+        try:
+            data = await request.json()
+        except Exception:
+            data = None
+        if isinstance(data, dict):
+            username = data.get("username")
+            password = data.get("password")
+
+    if not isinstance(username, str) or not isinstance(password, str):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="username and password are required"
+        )
+
     # Check credentials with secure hash comparison
-    input_hash = hash_password(creds.password)
-    if creds.username in VALID_USERS_HASH and VALID_USERS_HASH[creds.username] == input_hash:
-        token = create_jwt_token(creds.username)
+    input_hash = hash_password(password)
+    if username in VALID_USERS_HASH and VALID_USERS_HASH[username] == input_hash:
+        token = create_jwt_token(username)
         return LoginResponse(
             status="success",
             token=token,
-            username=creds.username
+            username=username
         )
     # Return 401 Unauthorized for invalid login attempt (essential for brute-force detection)
     raise HTTPException(

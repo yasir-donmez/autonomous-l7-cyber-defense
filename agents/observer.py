@@ -3,23 +3,27 @@ import json
 import time
 from datetime import datetime
 from typing import List, Dict, Optional
-from agents.config import LOG_FILE_PATH, WINDOW_SIZE_SECONDS, ALLOWLIST, BEACON_MAX_CV, BEACON_MIN_MEAN_INTERVAL, BEACON_MAX_MEAN_INTERVAL
+
+from agents.config import (
+    LOG_FILE_PATH,
+    WINDOW_SIZE_SECONDS,
+    BEACON_MAX_CV,
+    BEACON_MIN_MEAN_INTERVAL,
+    BEACON_MAX_MEAN_INTERVAL,
+)
 from agents.models import WindowStats, IPStats
 from agents.state import system_state
-from agents.behavior import BehaviorTracker, classify, format_telemetry_table
+from agents.behavior import BehaviorTracker, is_protected
+
 
 class ObserverAgent:
     """
     Ağ Telemetri ve Gözlem Ajanı (Observer Agent):
-
-    Mimari & Görev:
       - Nginx erişim loglarını (access.json.log) sürekli okur ve ayrıştırır.
-      - Sabit 3 saniyelik pencereler (WindowStats) üreterek sistem geçmişine ve metrik tamponuna yazar.
-      - Kayan pencere davranış takipçisini (BehaviorTracker) besler; istemci başına kümülatif
-        metrikleri (istek, 401, 404, tepe hız, beaconing CV, veri boyutu) günceller.
-      - LLM ajanlarının promptlarına doğrudan beslenen zengin telemetri tablosunun
-        (format_telemetry_table) ve ön analiz bulgularının üretilmesini sağlar.
+      - 3 saniyelik pencereler (WindowStats) üretir ve 24 saniyelik kayan pencere
+        davranış tamponunu (BehaviorTracker) günceller.
     """
+
     def __init__(self, log_path: str = LOG_FILE_PATH):
         self.log_path = log_path
         self.last_pos = 0
@@ -31,11 +35,10 @@ class ObserverAgent:
             except Exception:
                 self.last_pos = 0
         self.last_step_time = time.time()
-        # Kayan pencere (IP başına kümülatif) davranış izleyicisi
         self.tracker = BehaviorTracker()
 
-    def reset(self):
-        """Test/simülasyon sıfırlaması: kayan pencereyi temizle ve log okuma konumunu dosya sonuna al."""
+    def reset(self) -> None:
+        """Test/simülasyon sıfırlaması: kayan tamponu temizle ve log imlecini sona al."""
         self.tracker.reset()
         if os.path.exists(self.log_path):
             try:
@@ -51,7 +54,7 @@ class ObserverAgent:
         if not os.path.exists(self.log_path):
             return []
 
-        entries = []
+        entries: List[dict] = []
         try:
             with open(self.log_path, "r", encoding="utf-8") as f:
                 f.seek(self.last_pos)
@@ -63,8 +66,7 @@ class ObserverAgent:
                     if not line:
                         continue
                     try:
-                        record = json.loads(line)
-                        entries.append(record)
+                        entries.append(json.loads(line))
                     except json.JSONDecodeError:
                         pass
         except Exception as e:
@@ -85,6 +87,7 @@ class ObserverAgent:
         total_errors = 0
         total_auth_fails = 0
         total_bytes = 0
+        max_event_ts = now
 
         for r in entries:
             xff = r.get("x_forwarded_for") or r.get("http_x_forwarded_for")
@@ -92,6 +95,7 @@ class ObserverAgent:
                 ip = str(xff).split(",")[0].strip()
             else:
                 ip = r.get("remote_addr", "unknown")
+
             status_code = int(r.get("status", 200))
             uri = r.get("request_uri", "/")
             method = r.get("request_method", "GET")
@@ -99,14 +103,13 @@ class ObserverAgent:
                 lat = float(r.get("request_time", 0.01))
             except (ValueError, TypeError):
                 lat = 0.01
-            # strip query params for grouping
+
             base_endpoint = uri.split("?")[0]
             endpoints[base_endpoint] = endpoints.get(base_endpoint, 0) + 1
 
             bytes_sent = int(r.get("bytes_sent") or r.get("body_bytes_sent", 0))
             total_bytes += bytes_sent
 
-            # Parse timestamp for inter-request interval analysis (prefer high-resolution $msec)
             t_val = None
             if "msec" in r and r["msec"]:
                 try:
@@ -126,6 +129,8 @@ class ObserverAgent:
                     else:
                         t_val = now
 
+            max_event_ts = max(max_event_ts, float(t_val))
+
             if ip not in ip_counts:
                 ip_counts[ip] = {
                     "count": 0,
@@ -133,20 +138,26 @@ class ObserverAgent:
                     "errors": 0,
                     "endpoints": set(),
                     "total_bytes": 0,
-                    "timestamps": [],
-                    "user_agents": set()
                 }
 
-            self.tracker.add(ip, t_val, status_code, base_endpoint, bytes_sent, full_uri=uri, method=method, latency=lat)
+            body = str(r.get("request_body") or "")
+            self.tracker.add(
+                ip,
+                float(t_val),
+                status_code,
+                base_endpoint,
+                bytes_sent,
+                full_uri=uri,
+                method=method,
+                latency=lat,
+                request_body=body,
+            )
 
             ip_counts[ip]["count"] += 1
             ip_counts[ip]["endpoints"].add(base_endpoint)
             ip_counts[ip]["total_bytes"] += bytes_sent
-            ip_counts[ip]["timestamps"].append(t_val)
-            if r.get("http_user_agent"):
-                ip_counts[ip]["user_agents"].add(str(r["http_user_agent"]))
 
-            if status_code in [401, 403]:
+            if status_code in (401, 403):
                 total_auth_fails += 1
                 ip_counts[ip]["auth_fails"] += 1
 
@@ -155,36 +166,38 @@ class ObserverAgent:
                 ip_counts[ip]["errors"] += 1
 
         unique_ips = len(ip_counts)
-        # 24-Boyutlu Zamansal Pencere Adımını Kaydet
+        self.tracker.evict(max_event_ts)
         self.tracker.commit_window_step(duration=duration, global_total=total_reqs, global_unique_ips=unique_ips)
+        snap = self.tracker.snapshot()
 
-        max_req_per_ip = max([data["count"] for data in ip_counts.values()], default=0)
+        system_state.behavior = {
+            "timestamp": now,
+            "snapshot": snap,
+            "tracker": self.tracker,
+        }
+
+        max_req_per_ip = max((data["count"] for data in ip_counts.values()), default=0)
         error_rate = (total_errors / total_reqs) if total_reqs > 0 else 0.0
         auth_fail_rate = (total_auth_fails / total_reqs) if total_reqs > 0 else 0.0
         avg_payload = (total_bytes / total_reqs) if total_reqs > 0 else 0.0
 
-        # Kayan pencere: IP başına kümülatif davranış ölçümü + deterministik kanıt motoru
-        self.tracker.evict(now)
-        snap = self.tracker.snapshot()
-        verdict = classify(snap, self.tracker.global_peak_5s())
-        system_state.behavior = {"timestamp": now, "findings": verdict["findings"],
-                                 "flash_crowd": verdict["flash_crowd"], "global": verdict["global"],
-                                 "snapshot": snap, "telemetry_table": format_telemetry_table(snap),
-                                 "tracker": self.tracker}
-
-        # Top IP listesi: bu adımda görünen IP'ler + kayan penceredeki IP'ler, kayan istek sayısına göre sıralı
         top_ips_list: List[IPStats] = []
         all_ips = set(ip_counts.keys()) | set(snap.keys())
-        ranked = sorted(all_ips, key=lambda i: (snap.get(i, {}).get("n", 0), ip_counts.get(i, {}).get("count", 0)), reverse=True)
-        for ip in ranked[:10]:
+        ranked = sorted(
+            all_ips,
+            key=lambda i: (snap.get(i, {}).get("n", 0), ip_counts.get(i, {}).get("count", 0)),
+            reverse=True,
+        )
+        for ip in ranked[:15]:
             d = ip_counts.get(ip, {"count": 0, "auth_fails": 0, "errors": 0, "endpoints": set(), "total_bytes": 0})
             s = snap.get(ip)
             beacon = s["beacon"] if s else None
-            is_periodic = bool(beacon and beacon["cv"] < BEACON_MAX_CV
-                               and BEACON_MIN_MEAN_INTERVAL <= beacon["mean_interval"] <= BEACON_MAX_MEAN_INTERVAL)
-            is_protected = (ip in ALLOWLIST or ip in ["cyber-simulation-v2", "simulation", "gateway", "nginx-gateway"])
-            if is_protected:
-                is_periodic = False
+            is_periodic = bool(
+                beacon
+                and beacon["cv"] < BEACON_MAX_CV
+                and BEACON_MIN_MEAN_INTERVAL <= beacon["mean_interval"] <= BEACON_MAX_MEAN_INTERVAL
+                and not is_protected(ip)
+            )
             beaconing_score = round(max(0.0, min(1.0, 1.0 - beacon["cv"])), 2) if is_periodic else 0.0
 
             total_b = d["total_bytes"]
@@ -227,18 +240,18 @@ class ObserverAgent:
             unique_endpoints=len(endpoints),
             avg_payload_size=avg_payload,
             top_ips=top_ips_list,
-            endpoints=endpoints
+            endpoints=endpoints,
         )
 
         system_state.add_window(stats)
         if entries:
             system_state.add_raw_requests(entries)
 
-        # Log thought if traffic exists
         if total_reqs > 0:
             system_state.log_thought(
                 "OBSERVER",
-                f"Pencere özeti: {total_reqs} istek ({req_per_sec:.1f} req/s), {unique_ips} tekil IP, hata oranı: %{error_rate*100:.1f}, yetki hatası: %{auth_fail_rate*100:.1f}"
+                f"Pencere özeti: {total_reqs} istek ({req_per_sec:.1f} req/s), {unique_ips} tekil IP, "
+                f"hata oranı: %{error_rate*100:.1f}, yetki hatası: %{auth_fail_rate*100:.1f}",
             )
 
         return stats

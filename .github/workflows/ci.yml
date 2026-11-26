@@ -26,6 +26,7 @@ jobs:
           pip install ruff pytest pyjwt "starlette>=0.38.2,<0.41.0"
           pip install -r agents/requirements.txt
           pip install -r services/auth_service/requirements.txt
+          pip install -r simulation/requirements.txt
 
       - name: Run Ruff Lint
         run: ruff check agents tests services simulation

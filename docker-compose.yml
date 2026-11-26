@@ -86,9 +86,9 @@ services:
 
   simulation:
     build:
-      context: ./simulation/v2
-    image: cyber-simulation-v2
-    container_name: cyber-simulation-v2
+      context: ./simulation
+    image: cyber-simulation
+    container_name: cyber-simulation
     working_dir: /workspace
     volumes:
       - .:/workspace
@@ -96,7 +96,7 @@ services:
     environment:
       - PYTHONPATH=/workspace
       - PYTHONUNBUFFERED=1
-    command: sh -c "python /workspace/simulation/v2/normal_traffic.py --duration 999999 --mode normal --target http://nginx-gateway:80 --concurrency 6 & exec tail -f /dev/null"
+    command: sh -c "python /workspace/simulation/normal_traffic.py --duration 999999 --mode normal --target http://nginx-gateway:80 --concurrency 6 & exec tail -f /dev/null"
     networks:
       - app-net
     depends_on:

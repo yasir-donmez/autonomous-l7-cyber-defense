@@ -42,16 +42,16 @@ class WindowStats(BaseModel):
     endpoints: Dict[str, int] = Field(default_factory=dict)
 
 
-# --- CyberHybridNet Teşhis Raporu ---
 class IndictmentReport(BaseModel):
     """
     CyberHybridNet Derin Öğrenme Teşhis Raporu.
+    threat_type: NORMAL, FLASH_CROWD, L7_DOS, BRUTE_FORCE, WEB_SCAN, C2_EXFIL, ERROR
     """
     is_threat: bool = False
-    threat_type: str = "NORMAL"  # NORMAL, DOS, BRUTEFORCE, SCANNING, FLASH_CROWD, MALWARE, ERROR
+    threat_type: str = "NORMAL"
     confidence: float = 1.0
     target_ip: str = ""
-    candidate_action: str = "observe"  # block_at_gateway, observe, rate_limit, isolate
+    candidate_action: str = "observe"  # block_at_gateway, rate_limit, isolate, observe
     forensic_evidence: str = ""
     thought_process: str = "Trafik normal ve güvenli görünüyor."
     class_probabilities: Dict[str, float] = Field(default_factory=dict)
@@ -59,19 +59,15 @@ class IndictmentReport(BaseModel):
     attention_peak_step: int = 1
     key_features: Dict[str, Any] = Field(default_factory=dict)
     inference_latency_ms: float = 0.0
-    is_fallback: bool = False
-    fallback_type: str = ""
     error: str = ""
 
 
-# Geriye dönük takma ad
 DiagnosisReport = IndictmentReport
 
 
-# --- Güvenlik Denetçisi / Guardrail Raporu ---
 class VerificationReport(BaseModel):
     """
-    Güvenlik Denetçisi (Guardrail & Güven Kapısı) Denetim Raporu.
+    Güvenlik Denetçisi (Guardrail & Nöral Güven Kapısı) Denetim Raporu.
     """
     verdict: str = "APPROVED"  # APPROVED, VETOED, DOWNGRADED, ERROR
     approved_action: str = "observe"  # block_at_gateway, rate_limit, isolate, observe
@@ -84,8 +80,6 @@ class VerificationReport(BaseModel):
     veto_reason: str = ""
     is_red_line_rejection: bool = False
     red_line_reason: str = ""
-    is_fallback: bool = False
-    fallback_type: str = ""
     error: str = ""
 
 
@@ -96,7 +90,7 @@ class ActionProposal(BaseModel):
     ttl_seconds: int = 30
     reason: str = ""
     approved_by_guardrails: bool = False
-    critic_verdict: str = "APPROVED"  # APPROVED, VETOED, ERROR
+    verifier_verdict: str = "APPROVED"  # APPROVED, VETOED, DOWNGRADED, ERROR
 
 
 class EventRecord(BaseModel):
@@ -118,7 +112,6 @@ class ScratchpadEntry(BaseModel):
     level: str = "INFO"
 
 
-# --- Yapılandırılmış Ajan Adım Detayı ---
 class AgentStepDetail(BaseModel):
     agent: str  # GÖZLEM, DL ANALİST, GÜVENLİK DENETÇİSİ, UYGULAYICI
     status: str  # NORMAL, ALERT, WARN, SUCCESS
@@ -130,7 +123,6 @@ class AgentStepDetail(BaseModel):
     details: Dict[str, Any] = Field(default_factory=dict)
 
 
-# --- 3 Saniyelik Canlı Telemetri ve Savunma Döngüsü Kaydı ---
 class CycleRecord(BaseModel):
     cycle_id: int
     timestamp: float
