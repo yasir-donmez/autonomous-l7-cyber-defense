@@ -49,3 +49,8 @@ desktop.ini
 # Unused Diagrams / Drafts
 diagram/kullanmadıklarım/
 
+# Temporary / Generated Artifacts
+~$*
+*.tsbuildinfo
+bitirme_codebase.txt
+
