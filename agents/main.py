@@ -3,8 +3,7 @@ agents.main
 ~~~~~~~~~~~
 Kesintisiz Otonom Siber Savunma Servisi (FastAPI + CyberHybridNet):
   - Her WINDOW_SIZE_SECONDS (3 sn) pencerede gözlem, toplu (batch) derin öğrenme teşhisi,
-    guardrail denetimi ve Nginx/Docker icrasını yürütür.
-  - Saldırı anında baseline poisoning korumasını (system_state.is_alarm_active) aktif eder.
+    guardrail denetimi ve Ağ Geçidi kural icrasını yürütür.
 """
 import asyncio
 import json
@@ -93,7 +92,6 @@ async def run_pipeline_cycle(window_stats) -> None:
     diag_dur = round((time.time() - t1) * 1000, 2)
 
     primary = diagnoses[0]
-    system_state.is_alarm_active = any(d.is_threat for d in diagnoses)
 
     diag_status = "ALERT" if primary.is_threat else ("WARN" if primary.threat_type == "ERROR" else "NORMAL")
     extra_threats = max(0, len(diagnoses) - 1)
@@ -178,7 +176,7 @@ async def run_pipeline_cycle(window_stats) -> None:
     blocking_proposals = [
         p for p in proposals
         if p.approved_by_guardrails
-        and p.action_type in {"block_at_gateway", "rate_limit", "isolate", "restart_service"}
+        and p.action_type in {"block_at_gateway", "rate_limit"}
     ]
 
     if blocking_proposals:
@@ -186,14 +184,14 @@ async def run_pipeline_cycle(window_stats) -> None:
         has_error = exec_result and (not exec_result.get("success", True) or len(exec_result.get("errors", [])) > 0)
         if has_error:
             errors_str = "; ".join(exec_result.get("errors", []))
-            exec_summary = f"Nginx kuralı uygulanamadı ({', '.join(targets)})"
+            exec_summary = f"Ağ Geçidi kuralı uygulanamadı ({', '.join(targets)})"
             exec_thought = f"Uygulama hatası: {errors_str}"
             exec_status = "WARN"
         else:
             exec_summary = f"Kural uygulandı ({', '.join(targets[:3])})"
             exec_thought = (
-                f"Nginx/Docker kuralı uygulandı ({len(blocking_proposals)} hedef: {', '.join(targets[:5])}), "
-                f"Gateway reload edildi ({exec_dur} ms)."
+                f"Ağ Geçidi kuralı uygulandı ({len(blocking_proposals)} hedef: {', '.join(targets[:5])}), "
+                f"Ağ Geçidi reload edildi ({exec_dur} ms)."
             )
             exec_status = "SUCCESS"
     elif verification.is_red_line_rejection:
@@ -220,9 +218,6 @@ async def run_pipeline_cycle(window_stats) -> None:
             "errors": exec_result.get("errors", []) if exec_result else [],
             "enforced_at": enforced_at,
             "actions": [{"type": p.action_type, "target": p.target, "approved": p.approved_by_guardrails} for p in proposals],
-            "isolation": dict(executor.last_isolation)
-            if any(p.action_type == "isolate" and p.approved_by_guardrails for p in proposals)
-            else None,
         },
     )
 
@@ -348,6 +343,7 @@ def get_topology():
     return {
         "services": system_state.service_health,
         "active_blocks_count": len(system_state.active_quarantines),
+        "active_rate_limits_count": len(system_state.active_rate_limits),
         "red_line_rejections": system_state.red_line_rejections[-10:],
     }
 
@@ -370,7 +366,7 @@ def trigger_attack(
         "dos",
         pattern="^(dos|ddos|slowloris|slowloris_python|bruteforce|hydra|spray|scan|ffuf|sqlmap|c2|c2_stealth|malware|flash_crowd)$",
     ),
-    duration: int = 8,
+    duration: int = 24,
 ):
     system_state.log_thought("DEMO", f"Kullanıcı Panelinden Saldırı Simülasyonu Tetiklendi: {attack_type.upper()}", level="WARN")
     target_scenario = SCENARIO_MAP.get(attack_type, SCENARIO_MAP["dos"])
@@ -378,9 +374,10 @@ def trigger_attack(
     if docker_client:
         try:
             container = docker_client.containers.get("cyber-simulation")
+            concurrent_flag = "" if attack_type == "flash_crowd" else " --concurrent-normal"
             cmd = (
                 f"python /workspace/simulation/scenario_runner.py "
-                f"--scenario {target_scenario} --target http://nginx-gateway:80 --duration {duration} --concurrent-normal"
+                f"--scenario {target_scenario} --target http://nginx-gateway:80 --duration {duration}{concurrent_flag}"
             )
             container.exec_run(cmd, detach=True)
             return {"status": "success", "message": f"{attack_type} saldırısı ({target_scenario}) başlatıldı."}

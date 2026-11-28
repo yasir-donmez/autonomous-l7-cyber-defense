@@ -30,10 +30,8 @@ except Exception:
 class Executor:
     """
     Siber Savunma Uygulayıcısı ve Eylem İcra Motoru (Executor):
-      - block_at_gateway: Nginx blocklist.conf üzerinden IP engelleme.
-      - rate_limit: Nginx ratelimit.conf üzerinden hız sınırlama.
-      - isolate: Docker ağı izolasyonu + gateway çevre engeli.
-      - restart_service: Arızalı mikroservisi yeniden başlatma.
+      - block_at_gateway: Ağ Geçidi blocklist.conf üzerinden IP engelleme.
+      - rate_limit: Ağ Geçidi ratelimit.conf üzerinden hız sınırlama.
       - release: TTL süresi dolan engelleri kaldırma.
     """
 
@@ -44,7 +42,6 @@ class Executor:
     ):
         self.blocklist_path = blocklist_path
         self.ratelimit_path = ratelimit_path
-        self.last_isolation: Dict[str, Any] = {}
         self.recent_block_timestamps: List[float] = []
         self.sync_quarantines_from_blocklist()
 
@@ -129,24 +126,10 @@ class Executor:
                     result["success"] = False
                 else:
                     result["executed_count"] += 1
-            elif p.action_type == "isolate":
-                ok = self.isolate_container(p.target)
-                if not ok:
-                    result["errors"].append(f"isolate ({p.target}) başarısız oldu.")
-                    result["success"] = False
-                else:
-                    result["executed_count"] += 1
             elif p.action_type == "release":
                 ok = self.release_ip(p.target)
                 if not ok:
                     result["errors"].append(f"release ({p.target}) başarısız oldu.")
-                    result["success"] = False
-                else:
-                    result["executed_count"] += 1
-            elif p.action_type == "restart_service":
-                ok = self.restart_container(p.target)
-                if not ok:
-                    result["errors"].append(f"restart_service ({p.target}) başarısız oldu.")
                     result["success"] = False
                 else:
                     result["executed_count"] += 1
@@ -204,7 +187,7 @@ class Executor:
                 if reload_success:
                     system_state.log_thought(
                         "EXECUTOR",
-                        f"EYLEM İCRA EDİLDİ: {clean_ip} adresi Nginx Gateway üzerinde {ttl_seconds}s süresince engellendi.",
+                        f"EYLEM İCRA EDİLDİ: {clean_ip} adresi Ağ Geçidi üzerinde {ttl_seconds}s süresince engellendi.",
                         level="SUCCESS",
                     )
                 else:
@@ -322,95 +305,27 @@ class Executor:
             logger.warning("Hız sınırı kaldırma hatası (%s): %s", clean_ip, str(e))
             return False
 
-    def isolate_container(self, service_name: str) -> bool:
-        if service_name in ALLOWLIST or not check_allowlist(service_name).output.get("can_safely_block", True):
-            err_msg = f"KIRMIZI ÇİZGİ ENGELİ: '{service_name}' korumalı bir bileşendir, asla izole edilemez!"
-            logger.warning(err_msg)
-            system_state.add_red_line_rejection(service_name, "isolate", err_msg)
-            return False
-
-        system_state.log_thought("EXECUTOR", f"İstemci/konteyner ağdan izole ediliyor: {service_name}", level="WARN")
-        isolated = False
-        if docker_client:
-            try:
-                network = docker_client.networks.get("app-net")
-                container = None
-                try:
-                    container = docker_client.containers.get(service_name)
-                except Exception:
-                    for c in network.containers:
-                        ip = c.attrs.get("NetworkSettings", {}).get("Networks", {}).get("app-net", {}).get("IPAddress")
-                        if ip == service_name:
-                            container = c
-                            break
-
-                if container:
-                    network.disconnect(container)
-                    isolated = True
-                    system_state.log_thought(
-                        "EXECUTOR",
-                        f"KONTEYNER İZOLE EDİLDİ: '{container.name}' ({service_name}) app-net ağından koparıldı.",
-                        level="SUCCESS",
-                    )
-            except Exception as e:
-                err_msg = f"Konteyner izolasyon hatası ({service_name}): {str(e)}"
-                logger.warning(err_msg)
-                system_state.log_thought("EXECUTOR", err_msg, level="WARN")
-        else:
-            system_state.log_thought("EXECUTOR", f"[MOCK] '{service_name}' ağdan izole edildi.", level="INFO")
-            isolated = True
-
-        gateway_blocked = False
-        try:
-            gateway_blocked = bool(self.block_ip(service_name, DEFAULT_QUARANTINE_TTL, "isolate: çift savunma (gateway deny)"))
-        except Exception as e:
-            logger.warning("isolate sonrası gateway engeli hatası (%s): %s", service_name, str(e))
-
-        self.last_isolation = {
-            "target": service_name,
-            "network_disconnect": isolated,
-            "gateway_deny": gateway_blocked,
-        }
-        return isolated or gateway_blocked
-
     def _reload_nginx(self) -> bool:
         if docker_client:
             try:
                 container = docker_client.containers.get(NGINX_CONTAINER_NAME)
                 res = container.exec_run("nginx -s reload")
                 if res.exit_code != 0:
-                    err_msg = f"Docker Nginx reload hatası (çıkış kodu: {res.exit_code})"
+                    err_msg = f"Ağ Geçidi reload hatası (çıkış kodu: {res.exit_code})"
                     logger.warning(err_msg)
                     system_state.log_thought("EXECUTOR", err_msg, level="WARN")
                     return False
                 return True
             except Exception as e:
-                err_msg = f"Docker Nginx reload hatası: {str(e)}"
+                err_msg = f"Ağ Geçidi reload hatası: {str(e)}"
                 logger.warning(err_msg)
                 system_state.log_thought("EXECUTOR", err_msg, level="WARN")
                 return False
         else:
-            err_msg = f"Docker istemcisi mevcut değil. Nginx ({NGINX_CONTAINER_NAME}) reload edilemedi."
+            err_msg = f"Docker istemcisi mevcut değil. Ağ Geçidi ({NGINX_CONTAINER_NAME}) reload edilemedi."
             logger.warning(err_msg)
             system_state.log_thought("EXECUTOR", err_msg, level="WARN")
             return False
-
-    def restart_container(self, service_name: str) -> bool:
-        system_state.log_thought("EXECUTOR", f"Servis yeniden başlatılıyor: {service_name}", level="WARN")
-        if docker_client:
-            try:
-                container = docker_client.containers.get(service_name)
-                container.restart(timeout=5)
-                system_state.log_thought("EXECUTOR", f"{service_name} başarıyla yeniden başlatıldı.", level="SUCCESS")
-                return True
-            except Exception as e:
-                err_msg = f"Konteyner yeniden başlatma hatası ({service_name}): {str(e)}"
-                logger.warning(err_msg)
-                system_state.log_thought("EXECUTOR", err_msg, level="WARN")
-                return False
-        else:
-            system_state.log_thought("EXECUTOR", f"[MOCK] {service_name} yeniden başlatıldı.", level="INFO")
-            return True
 
     def check_health(self) -> None:
         for svc_name, url in SERVICE_HEALTH_TARGETS.items():
@@ -430,7 +345,6 @@ class Executor:
     def clear_all_blocks(self) -> bool:
         try:
             self.recent_block_timestamps.clear()
-            self.last_isolation = {}
             if os.path.exists(self.blocklist_path):
                 with open(self.blocklist_path, "w", encoding="utf-8") as f:
                     f.write("# Dynamic IP Blocklist managed autonomously by Defense Agent\n# Format: deny <IP_ADDRESS>;\n")
@@ -438,21 +352,6 @@ class Executor:
                 with open(self.ratelimit_path, "w", encoding="utf-8") as f:
                     f.write("# Dynamic IP Rate Limits\n")
             self._reload_nginx()
-
-            if docker_client:
-                try:
-                    network = docker_client.networks.get("app-net")
-                    for c_name in ["auth-service", "order-service", "payment-service"]:
-                        try:
-                            c = docker_client.containers.get(c_name)
-                            c.reload()
-                            c_nets = c.attrs.get("NetworkSettings", {}).get("Networks", {})
-                            if "app-net" not in c_nets:
-                                network.connect(c)
-                        except Exception:
-                            pass
-                except Exception as e:
-                    logger.warning("Konteynerleri ağa geri bağlama hatası: %s", str(e))
             return True
         except Exception as e:
             logger.warning("Blokları temizleme hatası: %s", str(e))

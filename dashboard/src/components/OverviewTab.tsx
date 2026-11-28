@@ -31,7 +31,7 @@ interface OverviewTabProps {
   quarantines: Record<string, number>;
   rateLimits: Record<string, number>;
   isConnected: boolean;
-  onTriggerScenario: (attackType: string, duration: number) => Promise<{ ok: boolean; message: string }>;
+  onTriggerScenario: (attackType: string) => Promise<{ ok: boolean; message: string }>;
   onNavigateTab: (tab: TabKey) => void;
 }
 
@@ -53,7 +53,6 @@ export default function OverviewTab({
   onTriggerScenario,
   onNavigateTab,
 }: OverviewTabProps) {
-  const [simDuration, setSimDuration] = useState<number>(15);
   const [runningScenario, setRunningScenario] = useState<string | null>(null);
   const [simFeedback, setSimFeedback] = useState<{ ok: boolean; message: string } | null>(null);
 
@@ -67,7 +66,7 @@ export default function OverviewTab({
   const handleRun = async (id: string) => {
     setRunningScenario(id);
     setSimFeedback(null);
-    const res = await onTriggerScenario(id, simDuration);
+    const res = await onTriggerScenario(id);
     setSimFeedback(res);
     setRunningScenario(null);
   };
@@ -212,7 +211,7 @@ export default function OverviewTab({
                           </td>
                           <td className="py-2.5 px-3">
                             <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200">
-                              Gateway Engeli (deny)
+                              Gateway Engeli (HTTP 403)
                             </span>
                           </td>
                           <td className="py-2.5 pl-3 text-right tabular-nums font-medium text-slate-700">
@@ -242,7 +241,7 @@ export default function OverviewTab({
                           </td>
                           <td className="py-2.5 px-3">
                             <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
-                              Hız Sınırı (2 req/s)
+                              Hız Sınırı (HTTP 429 · 2 req/s)
                             </span>
                           </td>
                           <td className="py-2.5 pl-3 text-right tabular-nums font-medium text-slate-700">
@@ -277,24 +276,8 @@ export default function OverviewTab({
                 Saldırı & Trafik Simülatörü
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Gerçek araçları canlı ağa enjekte et
+                Gerçek araçları canlı ağa enjekte et (24s)
               </p>
-            </div>
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-medium tabular-nums">
-              {[8, 15, 24].map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => setSimDuration(d)}
-                  className={`px-2 py-1 rounded-md transition-colors ${
-                    simDuration === d
-                      ? "bg-white text-indigo-700 shadow-sm border border-slate-200/80"
-                      : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  {d}s
-                </button>
-              ))}
             </div>
           </div>
 

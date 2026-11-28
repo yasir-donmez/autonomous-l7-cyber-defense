@@ -3,7 +3,7 @@ agents.config
 ~~~~~~~~~~~~~
 Otonom Siber Savunma Sistemi Konfigürasyonu ve Ortam Değişkenleri:
   1. Tekil Zamanlama ve Sekans Ayarları:
-     - WINDOW_SIZE_SECONDS: Nginx log okuma ve döngü adımı (varsayılan: 3 sn).
+     - WINDOW_SIZE_SECONDS: Ağ Geçidi log okuma ve döngü adımı (varsayılan: 3 sn).
      - SEQ_LEN: CyberHybridNet zamansal girdi uzunluğu (varsayılan: 8 adım).
      - SEQUENCE_WINDOW_SECONDS: Tekil kayan bellek penceresi (8 x 3s = 24 sn).
      - NUM_FEATURES: Adım başına öznitelik vektör boyutu (24).
@@ -45,7 +45,7 @@ CONFIDENCE_HIGH_THRESHOLD = float(os.getenv("CONFIDENCE_HIGH_THRESHOLD", "0.82")
 HEALTH_CHECK_INTERVAL = int(os.getenv("HEALTH_CHECK_INTERVAL", "5"))
 DEFAULT_QUARANTINE_TTL = int(os.getenv("DEFAULT_QUARANTINE_TTL", "30"))
 
-# Kırmızı Çizgi Güvenlik Duvarı (Asla engellenemeyecek veya izole edilemeyecek bileşenler)
+# Kırmızı Çizgi Güvenlik Duvarı (Asla engellenemeyecek bileşenler)
 ALLOWLIST = {
     "127.0.0.1",
     "::1",

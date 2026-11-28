@@ -113,7 +113,23 @@ docker compose up --build -d
 ```
 Bu komut `app-net` ağında 6 konteyneri (`nginx-gateway`, `auth-service`, `order-service`, `payment-service`, `defense-agent`, `cyber-simulation`) ayağa kaldırır.
 
-### 4. Veri Seti Üretimi ve Model Eğitimi
+### 4. Kontrol Panelini (Dashboard) Başlatma
+Docker konteynerleri ayaktayken Next.js kontrol panelini başlatmak için:
+```bash
+cd dashboard
+npm install
+npm run dev
+```
+Ardından tarayıcıdan `http://localhost:3000` adresini açabilirsiniz. Panel varsayılan olarak `defense-agent` API'sine (`http://localhost:8000`) bağlanır (`NEXT_PUBLIC_API_URL` ile özelleştirilebilir).
+
+Production derlemesiyle başlatmak için:
+```bash
+cd dashboard
+npm install
+npm run build && npm run start
+```
+
+### 5. Veri Seti Üretimi ve Model Eğitimi
 > Not: Temiz veri üretimi sırasında dinamik IP engellemesinin veri toplamayı kesmemesi için `defense-agent` durdurulmalıdır.
 
 ```bash
@@ -127,7 +143,7 @@ docker exec cyber-simulation python -m simulation.run_simulation --full --rounds
 python -m agents.ml.train
 ```
 
-### 5. Kod Kalitesi, Birim Testleri ve Boru Hattı Doğrulaması
+### 6. Kod Kalitesi, Birim Testleri ve Boru Hattı Doğrulaması
 ```bash
 # Bağımlılıklar
 pip install -r agents/requirements.txt -r services/auth_service/requirements.txt -r simulation/requirements.txt
@@ -137,7 +153,7 @@ pip install pytest ruff pyjwt
 ruff check agents tests services simulation
 
 # Birim & entegrasyon testleri (Windows yerel Starlette/TestClient sürüm uyumu yoksa tümü; aksi halde test_auth_service.py hariç)
-pytest -v
+pytest -v --ignore=tests/test_auth_service.py
 
 # 7 senaryolu uçtan uca ML + Verifier canlı boru hattı doğrulaması
 python -m agents.ml.test_live_pipeline
@@ -152,6 +168,7 @@ python -m agents.ml.test_live_pipeline
 - **[doc/VERI_SETI_RAPORU.md](doc/VERI_SETI_RAPORU.md):** Gerçek araç/senaryo log sayıları, grup-dengeli bölme istatistikleri ve fiziksel öznitelik ortalamaları.
 - **[doc/MODEL_EGITIM_RAPORU.md](doc/MODEL_EGITIM_RAPORU.md):** İterasyon 1 → İterasyon 2 hata analizi, karışıklık matrisi ve Hold-Out test sonuçları.
 - **[simulation/README.md](simulation/README.md):** Trafik ve saldırı simülasyon modülü kullanım kılavuzu.
+- **[tez/](tez/):** Bitirme tezi kaynak bölümleri, şekilleri ve derlenmiş tez dosyası (`Bitirme_Tezi_Yasir_Donmez.pdf`).
 
 ---
 

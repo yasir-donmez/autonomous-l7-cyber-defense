@@ -94,6 +94,7 @@ function ServiceCard({
 export default function TopologyFlow({ topology, isConnected }: TopologyFlowProps) {
   const services = topology?.services ?? {};
   const activeBlocks = topology?.active_blocks_count ?? 0;
+  const activeLimits = topology?.active_rate_limits_count ?? 0;
   const redLines = topology?.red_line_rejections ?? [];
 
   const isAuthOk = services["auth-service"] === true;
@@ -157,12 +158,16 @@ export default function TopologyFlow({ topology, isConnected }: TopologyFlowProp
                 2. API Geçidi & Otonom Kontrol
               </div>
               <ServiceCard
-                name="nginx-gateway"
+                name="ağ-geçidi (gateway)"
                 role="Katman 7 Reverse Proxy (:80)"
                 port="access.json.log"
                 healthy={isGatewayOk}
                 isConnected={isConnected}
-                badgeText={`${activeBlocks} Engelli IP`}
+                badgeText={
+                  activeLimits > 0
+                    ? `${activeBlocks} Engel · ${activeLimits} Sınır`
+                    : `${activeBlocks} Engelli IP`
+                }
                 icon={Shield}
               />
 

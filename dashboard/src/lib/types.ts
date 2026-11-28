@@ -77,6 +77,7 @@ export interface RedLineRejection {
 export interface TopologyState {
   services: Record<string, boolean>;
   active_blocks_count: number;
+  active_rate_limits_count?: number;
   red_line_rejections?: RedLineRejection[];
 }
 
@@ -90,45 +91,6 @@ export interface EventRecord {
   ttl_remaining: number;
   reasoning: string;
   details?: Record<string, unknown>;
-}
-
-export interface ClassMetrics {
-  precision: number;
-  recall: number;
-  f1_score: number;
-  support: number;
-}
-
-export interface ScenarioBreakdownItem {
-  expected_class: string;
-  samples: number;
-  correct: number;
-  accuracy: number;
-}
-
-export interface ModelReport {
-  model_name: string;
-  class_names: string[];
-  device: string;
-  seed: number;
-  training_time_seconds: number;
-  epochs_configured: number;
-  epochs_completed: number;
-  batch_size: number;
-  avg_inference_latency_ms: number;
-  train_samples: number;
-  val_samples: number;
-  test_samples: number;
-  test_metrics: {
-    accuracy: number;
-    macro_precision: number;
-    macro_recall: number;
-    macro_f1: number;
-    fpr_on_legitimate: number;
-    per_class: Record<string, ClassMetrics>;
-    confusion_matrix: number[][];
-  };
-  scenario_breakdown: Record<string, ScenarioBreakdownItem>;
 }
 
 export interface ClassMeta {
@@ -258,7 +220,8 @@ export const SCENARIO_GROUPS: ScenarioGroup[] = [
     scenarios: [
       { id: "dos", label: "Tekil HTTP Flood", tool: "Python", description: "Dalgalı GET/POST flood" },
       { id: "ddos", label: "Dağıtık HTTP Flood", tool: "k6", description: "8 IP çoklu kaynak yükü" },
-      { id: "slowloris", label: "Slowloris Soket", tool: "slowhttptest", description: "HTTP 408 timeout", isHoldOut: true },
+      { id: "slowloris_python", label: "Slowloris (6 IP)", tool: "Python", description: "HTTP 408 soket tüketimi" },
+      { id: "slowloris", label: "Slowloris Soket", tool: "slowhttptest", description: "HTTP 408 · Kırmızı Çizgi Veto", isHoldOut: true },
     ],
   },
   {
@@ -283,8 +246,8 @@ export const SCENARIO_GROUPS: ScenarioGroup[] = [
     category: "C2 & Exfil",
     badgeClass: "text-violet-700 bg-violet-50 border-violet-200",
     scenarios: [
-      { id: "c2", label: "C2 Beaconing", tool: "Python", description: "0.65–1.15s periyot + /export" },
-      { id: "c2_stealth", label: "Gizli C2 (1.6s)", tool: "Python", description: "Seyrek sızdırma", isHoldOut: true },
+      { id: "c2", label: "C2 Beaconing", tool: "Python", description: "0,65–1,15s periyot + /export" },
+      { id: "c2_stealth", label: "Gizli C2 (1,6s)", tool: "Python", description: "Seyrek sızdırma", isHoldOut: true },
     ],
   },
   {
@@ -297,9 +260,7 @@ export const SCENARIO_GROUPS: ScenarioGroup[] = [
 ];
 
 export const ACTION_LABELS: Record<string, string> = {
-  observe: "Gözlemle (Observe)",
-  rate_limit: "Hız Sınırla (Rate Limit)",
-  block_at_gateway: "Gateway'de Engelle (Deny)",
-  isolate: "İzole Et (Isolate)",
-  restart_service: "Servisi Yeniden Başlat",
+  observe: "Gözlemle",
+  rate_limit: "Hız Sınırla (HTTP 429)",
+  block_at_gateway: "Gateway'de Engelle (HTTP 403)",
 };

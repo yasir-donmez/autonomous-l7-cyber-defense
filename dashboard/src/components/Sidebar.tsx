@@ -33,7 +33,7 @@ const NAV_ITEMS: Array<{
   {
     key: "xai",
     label: "XAI & Model",
-    subtitle: "Dikkat & Hold-Out raporu",
+    subtitle: "Canlı dikkat & Guardrail",
     icon: BrainCircuit,
   },
   {

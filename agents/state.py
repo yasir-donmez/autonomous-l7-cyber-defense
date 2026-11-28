@@ -27,12 +27,6 @@ class SystemState:
         self.cycles: List[CycleRecord] = []
         self.cycle_counter: int = 1
 
-        self.baseline_payload_bytes: float = 1500.0
-        self.clean_payload_samples: List[float] = []
-        self.baseline_rps_samples: List[float] = []
-        self.baseline_rps: Optional[float] = None
-        self.is_alarm_active: bool = False
-
         self.decision_history: List[dict] = []
         self.red_line_rejections: List[dict] = []
         self.is_agent_busy: bool = False
@@ -48,11 +42,6 @@ class SystemState:
         self.events.clear()
         self.decision_history.clear()
         self.red_line_rejections.clear()
-        self.clean_payload_samples.clear()
-        self.baseline_payload_bytes = 1500.0
-        self.baseline_rps_samples.clear()
-        self.baseline_rps = None
-        self.is_alarm_active = False
         self.behavior = {}
 
     reset = reset_for_test
@@ -61,27 +50,6 @@ class SystemState:
         self.window_history.append(stats)
         if len(self.window_history) > 100:
             self.window_history.pop(0)
-
-        # Baseline Poisoning Koruması: alarm aktifken taban çizgisi güncellenmez
-        if not self.is_alarm_active and stats.total_requests > 0:
-            clean_bytes = 0
-            clean_count = 0
-            for ip_stat in stats.top_ips:
-                if ip_stat.ip not in self.active_quarantines and ip_stat.error_count == 0:
-                    clean_bytes += getattr(ip_stat, "total_bytes", 0)
-                    clean_count += ip_stat.req_count
-            if clean_count > 0:
-                avg_sample = clean_bytes / clean_count
-                self.clean_payload_samples.append(avg_sample)
-                if len(self.clean_payload_samples) > 50:
-                    self.clean_payload_samples.pop(0)
-                self.baseline_payload_bytes = sum(self.clean_payload_samples) / len(self.clean_payload_samples)
-
-            self.baseline_rps_samples.append(stats.req_per_sec)
-            if len(self.baseline_rps_samples) > 60:
-                self.baseline_rps_samples.pop(0)
-            if len(self.baseline_rps_samples) >= 5:
-                self.baseline_rps = round(sum(self.baseline_rps_samples) / len(self.baseline_rps_samples), 1)
 
     def add_decision(self, decision: dict) -> None:
         self.decision_history.append(decision)
@@ -184,7 +152,7 @@ class SystemState:
 
         sorted_top_eps = dict(sorted(endpoint_aggregates.items(), key=lambda x: x[1], reverse=True)[:5])
 
-        exfil_thresh = max(self.baseline_payload_bytes * 5.0, 20000.0)
+        exfil_thresh = 20000.0
         has_sensitive_traffic = any(endpoint_aggregates.get(sep, 0) > 0 for sep in SENSITIVE_ENDPOINTS)
 
         beaconing_ips = [item["ip"] for item in sorted_top_ips if item["is_periodic"] and item["ip"] not in ALLOWLIST]

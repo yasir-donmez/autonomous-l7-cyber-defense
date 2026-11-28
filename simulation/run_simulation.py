@@ -99,7 +99,7 @@ async def execute_full_simulation(
                     attacker_ips = list(sc_cfg.client.ip_pool) if sc_cfg.client.ip_pool else ["203.0.113.10"]
                     benign_ips = list(BENIGN_IP_POOL)
 
-                is_concurrent = sc_cfg.category != "NORMAL"
+                is_concurrent = sc_cfg.category not in {"NORMAL", "FLASH_CROWD"}
                 rep_suffix = f"#{rep_idx + 1}" if repeat_runs > 1 else ""
                 print(
                     f"  ({run_seq_counter:02d}) {(sc_cfg.name + rep_suffix):<34} "

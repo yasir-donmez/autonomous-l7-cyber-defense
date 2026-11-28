@@ -1,18 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
-import { BrainCircuit, ShieldCheck, AlertTriangle, Award } from "lucide-react";
+import { BrainCircuit, ShieldCheck, AlertTriangle } from "lucide-react";
 import {
   CANONICAL_CLASSES,
   ACTION_LABELS,
   getClassMeta,
   type CycleRecord,
-  type ModelReport,
 } from "../lib/types";
 
 interface XaiModelTabProps {
   cycles: CycleRecord[];
-  modelReport: ModelReport | null;
 }
 
 const FEATURE_DISPLAY: Array<{
@@ -34,7 +32,7 @@ const FEATURE_DISPLAY: Array<{
   { key: "sqli_score_max", label: "SQLi İmza Skoru", format: (v) => v.toFixed(2) },
 ];
 
-export default function XaiModelTab({ cycles, modelReport }: XaiModelTabProps) {
+export default function XaiModelTab({ cycles }: XaiModelTabProps) {
   const [inspectMode, setInspectMode] = useState<"latest" | "last_threat">("latest");
 
   const latestCycle = cycles[0] ?? null;
@@ -47,6 +45,7 @@ export default function XaiModelTab({ cycles, modelReport }: XaiModelTabProps) {
   const peakStep = activeCycle?.attention_peak_step ?? 1;
   const keyFeatures = activeCycle?.key_features ?? {};
   const guardrails = activeCycle?.guardrail_checks ?? {};
+  const diagDetails = (activeCycle?.diagnostician_step?.details ?? {}) as Record<string, unknown>;
   const responderDetails = (activeCycle?.responder_step?.details ?? {}) as Record<string, unknown>;
   const verdict = String(responderDetails.verdict ?? (activeCycle ? "APPROVED" : "—"));
   const approvedAction = String(
@@ -55,6 +54,23 @@ export default function XaiModelTab({ cycles, modelReport }: XaiModelTabProps) {
   const serviceImpact = String(responderDetails.service_impact ?? "—");
 
   const activeMeta = activeCycle ? getClassMeta(activeCycle.threat_type) : null;
+  const winnerConf = Number(
+    diagDetails.confidence ?? (activeCycle ? probs[activeCycle.threat_type] : 0) ?? 0
+  );
+  const confPct = (winnerConf * 100).toFixed(1).replace(".", ",");
+  const peakWeight =
+    attn.length >= peakStep
+      ? (Number(attn[peakStep - 1]) * 100).toFixed(1).replace(".", ",")
+      : null;
+  const extraThreats = Math.max(0, Number(diagDetails.detected_threats_count ?? 0) - 1);
+  const forensicEvidence =
+    typeof diagDetails.forensic_evidence === "string" ? diagDetails.forensic_evidence : "";
+  const evidenceChips = forensicEvidence
+    ? forensicEvidence
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
 
   return (
     <div className="space-y-6">
@@ -108,29 +124,72 @@ export default function XaiModelTab({ cycles, modelReport }: XaiModelTabProps) {
           </div>
         ) : (
           <>
-            {/* Summary strip */}
-            <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="font-mono font-semibold text-slate-500 tabular-nums">
+            {/* Structured Chip Summary Strip */}
+            <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-4 py-3 space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-white border border-slate-200 font-mono font-semibold text-slate-600 tabular-nums">
                   Döngü #{activeCycle.cycle_id} · {activeCycle.formatted_time}
                 </span>
+
                 {activeMeta && (
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md font-semibold border ${activeMeta.pillBg} ${activeMeta.pillText} ${activeMeta.pillBorder}`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold border ${activeMeta.pillBg} ${activeMeta.pillText} ${activeMeta.pillBorder}`}
                   >
                     <span className={`w-1.5 h-1.5 rounded-full ${activeMeta.dotColor}`} />
                     {activeMeta.shortLabel}
                   </span>
                 )}
-                {activeCycle.target_ip && (
-                  <span className="font-mono font-semibold text-slate-800">
+
+                <span
+                  className={`inline-flex items-center px-2.5 py-1 rounded-md font-semibold border tabular-nums ${
+                    !activeCycle.threat_detected || winnerConf >= 0.82
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : winnerConf >= 0.65
+                        ? "bg-amber-50 text-amber-800 border-amber-200"
+                        : "bg-slate-100 text-slate-700 border-slate-200"
+                  }`}
+                >
+                  Güven: %{confPct}
+                </span>
+
+                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium tabular-nums">
+                  Dikkat Zirvesi: T{peakStep} ({peakStep}. Adım{peakWeight ? ` · %${peakWeight}` : ""})
+                </span>
+
+                {activeCycle.target_ip ? (
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-rose-50 text-rose-800 border border-rose-200 font-mono font-semibold">
                     Hedef: {activeCycle.target_ip}
                   </span>
+                ) : (
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
+                    Tüm Aktif IP&apos;ler Meşru
+                  </span>
                 )}
+
+                {extraThreats > 0 && (
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-semibold tabular-nums">
+                    +{extraThreats} ek tehdit
+                  </span>
+                )}
+
+                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-white text-slate-700 border border-slate-200 font-medium">
+                  Karar: {ACTION_LABELS[approvedAction] || approvedAction}
+                </span>
               </div>
-              <div className="text-slate-600">
-                {activeCycle.diagnostician_step?.thought || activeCycle.diagnostician_step?.summary}
-              </div>
+
+              {activeCycle.threat_detected && evidenceChips.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/70">
+                  <span className="text-[11px] font-semibold text-slate-500 mr-0.5">Kanıt:</span>
+                  {evidenceChips.map((ev, idx) => (
+                    <span
+                      key={idx}
+                      className="inline-flex items-center px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] text-slate-700 font-medium tabular-nums"
+                    >
+                      {ev}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -296,13 +355,15 @@ export default function XaiModelTab({ cycles, modelReport }: XaiModelTabProps) {
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2 text-xs text-slate-600 leading-relaxed">
                     {activeCycle.responder_step?.thought}
-                  </p>
+                  </div>
 
                   {Object.keys(guardrails).length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {Object.entries(guardrails).map(([chk, val]) => {
+                      {Object.entries(guardrails)
+                        .filter(([chk]) => chk !== "status")
+                        .map(([chk, val]) => {
                         if (chk === "allowlist" && val && typeof val === "object") {
                           const obj = val as Record<string, unknown>;
                           const ok = obj.passed === true;
@@ -370,156 +431,6 @@ export default function XaiModelTab({ cycles, modelReport }: XaiModelTabProps) {
                     </div>
                   )}
                 </div>
-              </div>
-            </div>
-          </>
-        )}
-      </section>
-
-      {/* SECTION 2: TRAINED HOLD-OUT MODEL REPORT (training_report.json) */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-600">
-              <Award className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900">
-                Hold-Out Test Performansı & Karışıklık Matrisi
-              </h3>
-              <p className="text-xs text-slate-500">
-                {modelReport
-                  ? `${modelReport.model_name} · Eğitim: ${modelReport.train_samples} · Doğrulama: ${modelReport.val_samples} · Hold-Out Test: ${modelReport.test_samples} sekans`
-                  : "training_report.json üzerinden okunur"}
-              </p>
-            </div>
-          </div>
-          <span className="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold">
-            Zero Group Leakage = True
-          </span>
-        </div>
-
-        {!modelReport ? (
-          <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-xs text-slate-500">
-            Model eğitim raporu henüz yüklenemedi (`GET /api/dashboard/model-report`). Savunma ajanı konteyneri aktif olduğunda otomatik görüntülenir.
-          </div>
-        ) : (
-          <>
-            {/* 4 Hold-Out KPIs */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="rounded-lg bg-slate-50 border border-slate-200/80 p-3">
-                <span className="text-[11px] text-slate-500 block">Hold-Out Test Doğruluğu</span>
-                <span className="text-xl font-semibold text-slate-900 tabular-nums">
-                  %{(modelReport.test_metrics.accuracy * 100).toFixed(2)}
-                </span>
-              </div>
-              <div className="rounded-lg bg-slate-50 border border-slate-200/80 p-3">
-                <span className="text-[11px] text-slate-500 block">Macro F1-Score</span>
-                <span className="text-xl font-semibold text-indigo-700 tabular-nums">
-                  %{(modelReport.test_metrics.macro_f1 * 100).toFixed(2)}
-                </span>
-              </div>
-              <div className="rounded-lg bg-slate-50 border border-slate-200/80 p-3">
-                <span className="text-[11px] text-slate-500 block">Meşru Trafik FPR</span>
-                <span className="text-xl font-semibold text-emerald-700 tabular-nums">
-                  %{(modelReport.test_metrics.fpr_on_legitimate * 100).toFixed(2)}
-                </span>
-              </div>
-              <div className="rounded-lg bg-slate-50 border border-slate-200/80 p-3">
-                <span className="text-[11px] text-slate-500 block">Ortalama Gecikme</span>
-                <span className="text-xl font-semibold text-slate-900 tabular-nums">
-                  {modelReport.avg_inference_latency_ms.toFixed(4)} ms
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-              {/* 6x6 Confusion Matrix */}
-              <div className="xl:col-span-6 rounded-lg border border-slate-200 p-4 overflow-x-auto">
-                <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider mb-3">
-                  6×6 Karışıklık Matrisi (Gerçek \ Tahmin)
-                </h4>
-                <table className="w-full text-center border-collapse text-[11px] tabular-nums">
-                  <thead>
-                    <tr className="text-slate-500 border-b border-slate-200">
-                      <th className="py-1.5 px-2 text-left font-semibold">Gerçek \ Tahmin</th>
-                      {modelReport.class_names.map((cn) => (
-                        <th key={cn} className="py-1.5 px-1.5 font-semibold">
-                          {cn.replace("_", " ")}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {modelReport.test_metrics.confusion_matrix.map((row, rIdx) => {
-                      const rowLabel = modelReport.class_names[rIdx] ?? String(rIdx);
-                      return (
-                        <tr key={rowLabel}>
-                          <td className="py-2 px-2 text-left font-semibold text-slate-700 whitespace-nowrap">
-                            {rowLabel}
-                          </td>
-                          {row.map((cell, cIdx) => {
-                            const isDiag = rIdx === cIdx;
-                            let cellClass = "text-slate-300 bg-white";
-                            if (isDiag && cell > 0) {
-                              cellClass = "bg-indigo-50 text-indigo-800 font-bold border border-indigo-200/70";
-                            } else if (!isDiag && cell > 0) {
-                              cellClass = "bg-rose-50 text-rose-700 font-semibold border border-rose-200/70";
-                            }
-                            return (
-                              <td key={`${rIdx}-${cIdx}`} className={`py-2 px-2 rounded ${cellClass}`}>
-                                {cell}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Per-Scenario Hold-Out Breakdown */}
-              <div className="xl:col-span-6 rounded-lg border border-slate-200 p-4 overflow-x-auto">
-                <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider mb-3">
-                  Senaryo Bazlı Hold-Out Test Kırılımı
-                </h4>
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
-                      <th className="py-1.5 pr-2">Senaryo</th>
-                      <th className="py-1.5 px-2">Sınıf</th>
-                      <th className="py-1.5 px-2 text-right tabular-nums">Doğru</th>
-                      <th className="py-1.5 pl-2 text-right tabular-nums">Oran</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {Object.entries(modelReport.scenario_breakdown).map(([scName, sc]) => {
-                      const meta = getClassMeta(sc.expected_class);
-                      const pct = sc.accuracy * 100;
-                      return (
-                        <tr key={scName} className="hover:bg-slate-50/70">
-                          <td className="py-2 pr-2 font-mono text-[11px] text-slate-800">
-                            {scName}
-                          </td>
-                          <td className="py-2 px-2">
-                            <span
-                              className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold border ${meta.pillBg} ${meta.pillText} ${meta.pillBorder}`}
-                            >
-                              {meta.shortLabel}
-                            </span>
-                          </td>
-                          <td className="py-2 px-2 text-right tabular-nums text-slate-600">
-                            {sc.correct} / {sc.samples}
-                          </td>
-                          <td className="py-2 pl-2 text-right tabular-nums font-semibold text-slate-900">
-                            %{pct.toFixed(1)}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
               </div>
             </div>
           </>

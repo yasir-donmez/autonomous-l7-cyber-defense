@@ -68,17 +68,12 @@ def test_rate_limit_ip_and_release(temp_executor):
             new_content = f.read()
         assert "172.20.0.45 1;" not in new_content
 
-def test_isolate_container_guardrail_allowlist(temp_executor):
+def test_block_ip_guardrail_allowlist(temp_executor):
     executor, _, _ = temp_executor
 
-    # Allowlist'teki korumalı servisler asla izole edilemez
+    # Allowlist'teki korumalı servisler asla engellenemez
     for protected_service in ["gateway", "auth-service", "order-service", "payment-service"]:
-        assert executor.isolate_container(protected_service) is False
-
-    # Allowlist'te olmayan harici bir servis izole edilebilir
-    with patch("agents.executor.docker_client", None):
-        # Docker olmadığında mock olarak izin verilir
-        assert executor.isolate_container("malicious-bot-container") is True
+        assert executor.block_ip(protected_service, 30, "test") is False
 
 def test_reload_nginx_when_docker_none(temp_executor):
     executor, _, _ = temp_executor

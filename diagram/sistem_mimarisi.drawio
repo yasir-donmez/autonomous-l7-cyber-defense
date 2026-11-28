@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title-main" parent="1" value="OTONOM L7 SİBER SAVUNMA SİSTEM MİMARİSİ" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontColor=#0F172A;fontSize=28;fontStyle=1;" vertex="1">
+        <mxCell id="title-main" parent="1" value="OTONOM L7 SİBER SAVUNMA SİSTEM MİMARİSİ" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontColor=#0F172A;fontSize=30;fontStyle=1;" vertex="1">
           <mxGeometry as="geometry" x="80" y="24" width="2640" height="52" />
         </mxCell>
         <mxCell id="col-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=2;arcSize=3;fillColor=#FFFFFF;" vertex="1">
@@ -319,7 +319,7 @@
         <mxCell id="c5-guard-title" parent="1" value="Güvenlik Denetçisi ve&lt;br&gt;Koruma Kuralları" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#0F172A;" vertex="1">
           <mxGeometry as="geometry" x="2354" y="178" width="330" height="64" />
         </mxCell>
-        <mxCell id="c5-guard-bullets" parent="1" value="&lt;div&gt;&lt;b&gt;• Güvenli Liste:&lt;/b&gt; İç Servisler Korunur&lt;/div&gt;&lt;div style='margin-top:9px;'&gt;&lt;b&gt;• Güven Eşiği:&lt;/b&gt; (&amp;lt;0.65 | 0.65–0.82 | ≥0.82)&lt;/div&gt;&lt;div style='margin-top:9px;'&gt;&lt;b&gt;• Blok Taşkın Sınırı:&lt;/b&gt; En Fazla 30 IP / Dakika&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14.5;fontColor=#1E293B;" vertex="1">
+        <mxCell id="c5-guard-bullets" parent="1" value="&lt;div&gt;&lt;b&gt;• Güvenli Liste:&lt;/b&gt; İç Servisler Korunur&lt;/div&gt;&lt;div style='margin-top:9px;'&gt;&lt;b&gt;• Güven Eşiği:&lt;/b&gt; (&amp;lt;0,65 | 0,65–0,82 | ≥0,82)&lt;/div&gt;&lt;div style='margin-top:9px;'&gt;&lt;b&gt;• Blok Taşkın Sınırı:&lt;/b&gt; En Fazla 30 IP / Dakika&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14.5;fontColor=#1E293B;" vertex="1">
           <mxGeometry as="geometry" x="2278" y="250" width="408" height="118" />
         </mxCell>
         <mxCell id="c5-act-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=1.6;arcSize=4;fillColor=#FFFFFF;" vertex="1">
@@ -331,7 +331,7 @@
         <mxCell id="c5-act-2" parent="1" value="Hız Sınırı Uygula (HTTP 429)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.6;fontStyle=1;fontSize=14.5;fontColor=#0F172A;arcSize=14;" vertex="1">
           <mxGeometry as="geometry" x="2276" y="492" width="408" height="58" />
         </mxCell>
-        <mxCell id="c5-act-3" parent="1" value="Engelleme &amp;amp; İzolasyon (HTTP 403 · 30sn)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.6;fontStyle=1;fontSize=14.5;fontColor=#0F172A;arcSize=14;" vertex="1">
+        <mxCell id="c5-act-3" parent="1" value="Ağ Geçidinde Engelle (HTTP 403 · 30sn)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.6;fontStyle=1;fontSize=14.5;fontColor=#0F172A;arcSize=14;" vertex="1">
           <mxGeometry as="geometry" x="2276" y="562" width="408" height="58" />
         </mxCell>
         <mxCell id="c5-dash-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#64748B;strokeWidth=1.6;arcSize=5;fillColor=#F8FAFC;" vertex="1">

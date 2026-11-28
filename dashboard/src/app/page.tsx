@@ -14,7 +14,6 @@ import type {
   CycleRecord,
   EventRecord,
   TopologyState,
-  ModelReport,
 } from "../lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -29,25 +28,11 @@ export default function DashboardPage() {
   const [quarantines, setQuarantines] = useState<Record<string, number>>({});
   const [rateLimits, setRateLimits] = useState<Record<string, number>>({});
   const [topology, setTopology] = useState<TopologyState | null>(null);
-  const [modelReport, setModelReport] = useState<ModelReport | null>(null);
 
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [isResetting, setIsResetting] = useState<boolean>(false);
   const [lastUpdated, setLastUpdated] = useState<string>("");
-
-  const fetchModelReport = useCallback(async () => {
-    try {
-      const res = await fetch(`${API_BASE}/api/dashboard/model-report`, { cache: "no-store" });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data?.available && data.report) {
-        setModelReport(data.report as ModelReport);
-      }
-    } catch {
-      // Backend henüz çevrimdışı olabilir; sessizce bekle.
-    }
-  }, []);
 
   const fetchLiveState = useCallback(async () => {
     try {
@@ -88,14 +73,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchLiveState();
-    fetchModelReport();
-  }, [fetchLiveState, fetchModelReport]);
-
-  useEffect(() => {
-    if (isConnected && !modelReport) {
-      fetchModelReport();
-    }
-  }, [isConnected, modelReport, fetchModelReport]);
+  }, [fetchLiveState]);
 
   useEffect(() => {
     if (isPaused) return;
@@ -104,14 +82,11 @@ export default function DashboardPage() {
   }, [isPaused, fetchLiveState]);
 
   const handleTriggerScenario = async (
-    attackType: string,
-    duration: number
+    attackType: string
   ): Promise<{ ok: boolean; message: string }> => {
     try {
       const res = await fetch(
-        `${API_BASE}/api/simulation/attack?attack_type=${encodeURIComponent(
-          attackType
-        )}&duration=${duration}`,
+        `${API_BASE}/api/simulation/attack?attack_type=${encodeURIComponent(attackType)}`,
         { method: "POST" }
       );
       const data = await res.json();
@@ -119,7 +94,7 @@ export default function DashboardPage() {
         return { ok: false, message: data?.message || "Senaryo başlatılamadı." };
       }
       await fetchLiveState();
-      return { ok: true, message: data?.message || `${attackType} başlatıldı (${duration}s).` };
+      return { ok: true, message: data?.message || `${attackType} başlatıldı (24s).` };
     } catch {
       return { ok: false, message: "Savunma ajanı API sunucusuna ulaşılamadı." };
     }
@@ -160,7 +135,6 @@ export default function DashboardPage() {
           onTogglePause={() => setIsPaused((p) => !p)}
           onRefreshNow={() => {
             fetchLiveState();
-            fetchModelReport();
           }}
           onReset={handleReset}
         />
@@ -181,7 +155,6 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => {
                   fetchLiveState();
-                  fetchModelReport();
                 }}
                 className="px-2.5 py-1 rounded-md bg-white border border-amber-300 text-amber-900 font-medium hover:bg-amber-100 shrink-0"
               >
@@ -204,9 +177,7 @@ export default function DashboardPage() {
             />
           )}
 
-          {activeTab === "xai" && (
-            <XaiModelTab cycles={cycles} modelReport={modelReport} />
-          )}
+          {activeTab === "xai" && <XaiModelTab cycles={cycles} />}
 
           {activeTab === "forensics" && (
             <ForensicsTab cycles={cycles} totalCyclesCount={totalCyclesCount} />

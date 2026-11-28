@@ -19,7 +19,7 @@ from agents.behavior import BehaviorTracker, is_protected
 class ObserverAgent:
     """
     Ağ Telemetri ve Gözlem Ajanı (Observer Agent):
-      - Nginx erişim loglarını (access.json.log) sürekli okur ve ayrıştırır.
+      - Ağ Geçidi erişim loglarını (access.json.log) sürekli okur ve ayrıştırır.
       - 3 saniyelik pencereler (WindowStats) üretir ve 24 saniyelik kayan pencere
         davranış tamponunu (BehaviorTracker) günceller.
     """

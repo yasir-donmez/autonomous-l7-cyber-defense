@@ -1,22 +1,18 @@
-import time
 from typing import List, Tuple, Optional
 
 from agents.config import ALLOWLIST, DEFAULT_QUARANTINE_TTL
 from agents.models import IndictmentReport, ActionProposal, VerificationReport, WindowStats
 from agents.verifier import VerifierAgent
-from agents.state import system_state
 
 
 class ResponderAgent:
     """
     Müdahale Koordinatörü (Responder Agent):
       - Güvenlik Denetçisi'nin hükmüne göre tekil veya çoklu tehdit eylem teklifleri (ActionProposal) üretir.
-      - Mikroservislerin sağlık durumunu izleyerek arıza anında self-healing (restart_service) önerir.
     """
 
     def __init__(self, quarantine_ttl: int = DEFAULT_QUARANTINE_TTL):
         self.quarantine_ttl = quarantine_ttl
-        self.last_restart_times: dict[str, float] = {}
         self.verifier = VerifierAgent()
 
     def _build_proposal_for_indictment(
@@ -28,7 +24,7 @@ class ResponderAgent:
         chosen_action = verification.approved_action or "observe"
 
         if indictment.is_threat and verification.verdict in {"APPROVED", "DOWNGRADED"} and chosen_action != "observe":
-            if chosen_action in {"block_at_gateway", "rate_limit", "isolate"} and action_target in ALLOWLIST:
+            if chosen_action in {"block_at_gateway", "rate_limit"} and action_target in ALLOWLIST:
                 return ActionProposal(
                     action_type=chosen_action,
                     target=action_target,
@@ -76,23 +72,6 @@ class ResponderAgent:
             verifier_verdict=verification.verdict,
         )
 
-    def _collect_self_healing_proposals(self) -> List[ActionProposal]:
-        proposals: List[ActionProposal] = []
-        now = time.time()
-        for svc_name, is_healthy in system_state.service_health.items():
-            if not is_healthy:
-                last_restart = self.last_restart_times.get(svc_name, 0.0)
-                if now - last_restart >= 45:
-                    self.last_restart_times[svc_name] = now
-                    proposals.append(ActionProposal(
-                        action_type="restart_service",
-                        target=svc_name,
-                        reason=f"{svc_name} sağlık kontrolünden geçemedi; otomatik yeniden başlatılıyor.",
-                        approved_by_guardrails=True,
-                        verifier_verdict="APPROVED",
-                    ))
-        return proposals
-
     def plan_batch(
         self,
         indictments: List[IndictmentReport],
@@ -108,7 +87,6 @@ class ResponderAgent:
             verifications.append(ver)
             proposals.append(self._build_proposal_for_indictment(ind, ver))
 
-        proposals.extend(self._collect_self_healing_proposals())
         return proposals, verifications
 
     def plan(

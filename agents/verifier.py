@@ -15,7 +15,7 @@ class VerifierAgent:
     """
     Bağımsız Siber Güvenlik Denetçisi ve Guardrail Müfettişi (Verifier):
       1. Kırmızı Çizgi Koruması: ALLOWLIST içindeki kritik altyapı bileşenleri asla
-         engellenemez veya izole edilemez (VETOED).
+         engellenemez (VETOED).
       2. Nöral Güven Kapısı:
          * conf >= CONFIDENCE_HIGH_THRESHOLD (0.82): APPROVED (tam eylem)
          * CONFIDENCE_LOW_THRESHOLD <= conf < CONFIDENCE_HIGH_THRESHOLD: DOWNGRADED (rate_limit)

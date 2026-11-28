@@ -2,7 +2,7 @@
 agents.ml.train
 ~~~~~~~~~~~~~~~
 CyberHybridNet Derin Öğrenme Modeli Eğitimi ve Performans Değerlendirme Modülü:
-  - Gerçek Nginx loglarından üretilmiş train.npz, val.npz ve test.npz (Hold-Out) kümelerini kullanır.
+  - Gerçek Ağ Geçidi loglarından üretilmiş train.npz, val.npz ve test.npz (Hold-Out) kümelerini kullanır.
   - Sıfır Veri Sızıntısı: Normalizasyon istatistikleri (norm_stats.npz: mean/std)
     YALNIZCA train.npz üzerinden hesaplanır; val ve test bu parametrelerle normalize edilir.
   - Sınıf ağırlıklı CrossEntropyLoss (label_smoothing=0.05) + AdamW + CosineAnnealingLR + Early Stopping.

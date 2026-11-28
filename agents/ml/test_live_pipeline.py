@@ -2,7 +2,7 @@
 agents.ml.test_live_pipeline
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Uçtan Uca Canlı Boru Hattı (End-to-End Live Pipeline) Doğrulama Testi:
-  1. Nginx Ham Log Ayrıştırıcı & 24-Öznitelik Çıkarımı (ObserverAgent & BehaviorTracker)
+  1. Ağ Geçidi Ham Log Ayrıştırıcı & 24-Öznitelik Çıkarımı (ObserverAgent & BehaviorTracker)
   2. CyberHybridNet Toplu (Batch) Çıkarsama (DLInferenceEngine & DiagnosticianAgent)
   3. Kırmızı Çizgi ve Nöral Güven Denetçisi (VerifierAgent)
   4. 7 Kritik Senaryo:
@@ -211,7 +211,7 @@ def run_pipeline_test() -> None:
     print(f"  Müfettiş Hükmü  : {ver6.verdict} | Onaylanan Eylem: {ver6.approved_action}")
     assert ind6.threat_type == "C2_EXFIL", f"Beklenen C2_EXFIL, alınan: {ind6.threat_type}"
     assert ind6.is_threat is True and ind6.target_ip == c2_ip
-    assert ver6.verdict == "APPROVED" and ver6.approved_action in ("isolate", "block_at_gateway")
+    assert ver6.verdict == "APPROVED" and ver6.approved_action == "block_at_gateway"
     test_results.append(("Senaryo 6: C2_EXFIL Sızdırma", True))
 
     # 7. ALLOWLIST VETO

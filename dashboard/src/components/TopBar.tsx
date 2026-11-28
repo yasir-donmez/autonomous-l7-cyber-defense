@@ -23,7 +23,7 @@ const TAB_TITLES: Record<TabKey, { title: string; description: string }> = {
   },
   xai: {
     title: "Yapay Zeka & Açıklanabilirlik (XAI)",
-    description: "CyberHybridNet sınıf olasılıkları, 8 adımlı zamansal dikkat ve Hold-Out test raporu",
+    description: "CyberHybridNet 6 sınıf olasılıkları, 8 adımlı zamansal dikkat ve VerifierAgent denetimi",
   },
   forensics: {
     title: "Döngü & Adli Kayıtlar",

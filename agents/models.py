@@ -51,7 +51,7 @@ class IndictmentReport(BaseModel):
     threat_type: str = "NORMAL"
     confidence: float = 1.0
     target_ip: str = ""
-    candidate_action: str = "observe"  # block_at_gateway, rate_limit, isolate, observe
+    candidate_action: str = "observe"  # block_at_gateway, rate_limit, observe
     forensic_evidence: str = ""
     thought_process: str = "Trafik normal ve güvenli görünüyor."
     class_probabilities: Dict[str, float] = Field(default_factory=dict)
@@ -70,7 +70,7 @@ class VerificationReport(BaseModel):
     Güvenlik Denetçisi (Guardrail & Nöral Güven Kapısı) Denetim Raporu.
     """
     verdict: str = "APPROVED"  # APPROVED, VETOED, DOWNGRADED, ERROR
-    approved_action: str = "observe"  # block_at_gateway, rate_limit, isolate, observe
+    approved_action: str = "observe"  # block_at_gateway, rate_limit, observe
     target: str = ""
     ttl_seconds: int = 30
     allowlist_passed: bool = True
@@ -85,7 +85,7 @@ class VerificationReport(BaseModel):
 
 class ActionProposal(BaseModel):
     """Uygulayıcıya (Executor) iletilecek eylem teklifi nesnesi."""
-    action_type: str  # block_at_gateway, rate_limit, isolate, release, restart_service, observe
+    action_type: str  # block_at_gateway, rate_limit, release, observe
     target: str
     ttl_seconds: int = 30
     reason: str = ""

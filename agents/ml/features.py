@@ -3,7 +3,7 @@ agents.ml.features
 ~~~~~~~~~~~~~~~~~~
 Siber Tehdit ve Ağ Akış Öznitelik Çıkarım Motoru (Feature Extraction Engine):
 
-Bu modül, Nginx erişim telemetrisi ve istemcinin kayan zaman penceresinden
+Bu modül, Ağ Geçidi erişim telemetrisi ve istemcinin kayan zaman penceresinden
 24 boyutlu istatistiksel ve imza tabanlı öznitelik vektörlerini çıkarır.
 
 Öznitelik Boyutu: NUM_FEATURES = 24

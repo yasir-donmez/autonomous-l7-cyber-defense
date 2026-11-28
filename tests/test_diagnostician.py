@@ -203,15 +203,3 @@ def test_rolling_24s_c2_beaconing_and_408_features(observer):
     vec = extract_step_features(slow_reqs)
     assert vec[FEATURE_NAMES.index("status_408_ratio")] == 1.0
 
-
-def test_baseline_poisoning_guard_respects_is_alarm_active(observer):
-    """system_state.is_alarm_active=True iken baseline_payload_bytes zehirlenmemeli."""
-    system_state.reset_for_test()
-    system_state.baseline_payload_bytes = 500.0
-    system_state.is_alarm_active = True
-
-    now = time.time()
-    logs = [make_raw_log("172.28.0.50", "/orders/export", "GET", 200, bytes_sent=40000, t=now - 0.5)]
-    observer.process_window(logs, elapsed_seconds=3.0)
-    assert system_state.baseline_payload_bytes == 500.0
-

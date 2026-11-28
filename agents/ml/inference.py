@@ -134,9 +134,7 @@ class DLInferenceEngine:
         is_threat = threat_type not in {"NORMAL", "FLASH_CROWD"}
         target_ip = ip if is_threat else ""
 
-        if threat_type == "C2_EXFIL":
-            candidate_action = "isolate"
-        elif is_threat:
+        if is_threat:
             candidate_action = "block_at_gateway"
         else:
             candidate_action = "observe"
