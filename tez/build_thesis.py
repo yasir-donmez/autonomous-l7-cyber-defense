@@ -600,21 +600,52 @@ def extract_prose_paragraphs(section_md: str) -> List[str]:
     return paras
 
 
+def add_symbol_key_runs(p, key: str, size_pt: float = 10.0) -> None:
+    if key == "S_val":
+        r1 = p.add_run("S")
+        set_run_font(r1, "Times New Roman", size_pt, bold=False, color_rgb=RGBColor(0, 0, 0))
+        r2 = p.add_run("val")
+        set_run_font(r2, "Times New Roman", size_pt, bold=False, color_rgb=RGBColor(0, 0, 0))
+        r2.font.subscript = True
+    elif key == "w_c":
+        r1 = p.add_run("w")
+        set_run_font(r1, "Times New Roman", size_pt, bold=False, color_rgb=RGBColor(0, 0, 0))
+        r2 = p.add_run("c")
+        set_run_font(r2, "Times New Roman", size_pt, bold=False, color_rgb=RGBColor(0, 0, 0))
+        r2.font.subscript = True
+    else:
+        rk = p.add_run(key)
+        set_run_font(rk, "Times New Roman", size_pt, bold=False, color_rgb=RGBColor(0, 0, 0))
+
+
 def add_symbol_or_abbr_line(doc: Document, key: str, desc: str) -> None:
     p = doc.add_paragraph()
     pf = p.paragraph_format
-    pf.first_line_indent = Cm(0)
-    pf.left_indent = Cm(2.4)
-    pf.first_line_indent = Cm(-2.4)
+    pf.left_indent = Cm(2.8)
+    pf.first_line_indent = Cm(-2.8)
     pf.line_spacing = 1.25
     pf.space_before = Pt(0)
     pf.space_after = Pt(2)
     pf.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    pf.tab_stops.clear_all()
-    pf.tab_stops.add_tab_stop(Cm(2.4), WD_TAB_ALIGNMENT.LEFT)
 
-    rk = p.add_run(f"{key}\t: ")
-    set_run_font(rk, "Times New Roman", 10.0, bold=False, color_rgb=RGBColor(0, 0, 0))
+    pPr = p._p.get_or_add_pPr()
+    old_tabs = pPr.find(qn("w:tabs"))
+    if old_tabs is not None:
+        pPr.remove(old_tabs)
+    tabs = OxmlElement("w:tabs")
+    t_clr = OxmlElement("w:tab")
+    t_clr.set(qn("w:val"), "clear")
+    t_clr.set(qn("w:pos"), "567")
+    t_left = OxmlElement("w:tab")
+    t_left.set(qn("w:val"), "left")
+    t_left.set(qn("w:pos"), "1588")
+    tabs.append(t_clr)
+    tabs.append(t_left)
+    pPr.append(tabs)
+
+    add_symbol_key_runs(p, key, size_pt=10.0)
+    rc = p.add_run("\t: ")
+    set_run_font(rc, "Times New Roman", 10.0, bold=False, color_rgb=RGBColor(0, 0, 0))
     add_inline_formatted_runs(p, desc, base_size=10.0, color_rgb=RGBColor(0, 0, 0))
 
 
