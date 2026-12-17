@@ -56,7 +56,7 @@ Eğitim sırasında sınıf dengesizliğini telafi etmek amacıyla her sınıf i
 
 $$w_c = min(N_train / (6 · N_c), 8,0) · α_c   (meşru sınıflar için α_c = 1,2; saldırı sınıfları için α_c = 1,0)$$
 
-Optimizasyon `AdamW` (`lr = 1e-3`, `weight_decay = 1e-4`) [32] ve öğrenme oranını `1e-5` tabanına indiren `CosineAnnealingLR` zamanlayıcısı [33] ile `32` yığın boyutunda (`batch_size = 32`) gerçekleştirilir. Her adımda `max_norm = 1,5` gradyan kırpması uygulanır. En iyi ağırlık kontrol noktası doğrulama bileşik ölçütüne göre seçilir; en az 12 epoch tamamlandıktan sonra doğrulama skorunun `patience = 8` epoch boyunca iyileşmemesi hâlinde erken durdurma (*early stopping*) devreye girer:
+Optimizasyon, azami `35` epoch olarak yapılandırılan eğitimde `AdamW` (`lr = 1e-3`, `weight_decay = 1e-4`) [32] ve öğrenme oranını `1e-5` tabanına indiren `CosineAnnealingLR` zamanlayıcısı [33] ile `32` yığın boyutunda (`batch_size = 32`) gerçekleştirilir. Her adımda `max_norm = 1,5` gradyan kırpması uygulanır. En iyi ağırlık kontrol noktası doğrulama bileşik ölçütüne göre seçilir; en az 12 epoch tamamlandıktan sonra doğrulama skorunun `patience = 8` epoch boyunca iyileşmemesi hâlinde erken durdurma (*early stopping*) devreye girer:
 
 $$S_val = (val_MacroF1 × 10,0) − val_loss$$
 
@@ -76,7 +76,7 @@ $$S_val = (val_MacroF1 × 10,0) − val_loss$$
 
 `ObserverAgent` (`agents/observer.py`), Nginx `access.json.log` dosyasını dosya imleci (`last_pos`) takibiyle yalnızca yeni eklenen satırları okuyacak şekilde tarar. Başlangıçta imleç dosya sonuna konumlandırılır; böylece ajan devreye girdiğinde geçmişten kalan eski logları yeniden işleyerek yanlış alarm üretmez. Her yeni log satırında `x_forwarded_for` öncelikli olmak üzere gerçek istemci IP'si, HTTP durum kodu, temel yol, yanıt boyutu (`bytes_sent`), istek işleme süresi (`request_time`) ve varsa `request_body` içeriği ayıklanır ve olaylar `BehaviorTracker` (`agents/behavior.py`) içine eklenir.
 
-`BehaviorTracker`, her IP için son `SEQUENCE_WINDOW_SECONDS = 24` saniyelik olay geçmişini (`deque`) tutar; her pencere adımında süresi dolan kayıtları `evict(max_event_ts)` ile temizler ve aktif her IP için `commit_window_step()` üzerinden `extract_step_features()` çağrısıyla son 8 adımın `[8, 24]` vektörlerini günceller. Eğitim boru hattındaki `DatasetBuilder` ile birebir aynı öznitelik çıkarıcının ve aynı 24 saniyelik `rolling_timestamps` mantığının kullanılması, canlı sistemde özellik dağılımı kaymasını (*train-serve skew*) tamamen ortadan kaldırır. Ayrıca `snapshot()` metoduyla her aktif IP için 24 saniyelik özet istatistikler (`n_401`, `n_404`, `n_408`, `peak_5s`, `sens_hits`, `beacon`) hesaplanarak `WindowStats` üzerinden kontrol paneline aktarılır.
+`BehaviorTracker`, her IP için son `SEQUENCE_WINDOW_SECONDS = 24` saniyelik olay geçmişini (`deque`) tutar; her pencere adımında süresi dolan kayıtları `evict(max_event_ts)` ile temizler ve aktif her IP için `commit_window_step()` üzerinden `extract_step_features()` çağrısıyla son 8 adımın `[8, 24]` vektörlerini günceller. Eğitim boru hattındaki `DatasetBuilder` ile birebir aynı öznitelik çıkarıcının ve aynı 24 saniyelik `rolling_timestamps` mantığının kullanılması, canlı sistemde özellik dağılımı kayması (*train-serve skew*) riskini en aza indirir. Ayrıca `snapshot()` metoduyla her aktif IP için 24 saniyelik özet istatistikler (`n_401`, `n_404`, `n_408`, `peak_5s`, `sens_hits`, `beacon`) hesaplanarak `WindowStats` üzerinden kontrol paneline aktarılır.
 
 ### 5.4.2. Toplu Teşhis Ajanı (`DiagnosticianAgent`)
 

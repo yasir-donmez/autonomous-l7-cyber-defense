@@ -8,7 +8,7 @@ Model eğitimi ve çıkarım gecikmesi ölçümleri; Windows işletim sistemi ü
 
 Çok sınıflı dengesiz siber güvenlik problemlerinde yalnızca genel doğruluğa bakmak yanıltıcı olabileceğinden [5], [8], model başarımı beş tamamlayıcı metrikle ölçülmüştür:
 
-$$Doğruluk (Accuracy) = (TP + TN) / (TP + TN + FP + FN)$$
+$$Doğruluk (Accuracy) = Doğru Tahmin Sayısı / N$$
 
 $$Kesinlik (Precision_c) = TP_c / (TP_c + FP_c)$$
 
@@ -41,13 +41,15 @@ Tablo 6.1. İterasyon 1 ve İterasyon 2 Hold-Out test performansı karşılaşt�
 | `c2_stealth_exfil` (`1,6 s` Periyot) | `c2_beaconing_exfil` aralığı `0,65–1,15 s` olarak çeşitlendirildi | %74,2 *(92/124)* | **%93,3** *(112/120)* |
 | **Genel Hold-Out Test Özeti** | **`Zero Group Leakage = True`** | **Acc: %63,66 / F1: %58,75** | **Acc: %93,96 / F1: %93,82** |
 
+*Not: İterasyon 1 ve İterasyon 2 arasındaki test sekans sayısı farkı (128 → 123 ve 124 → 120), `balance_by_group` dengelemesinin Hold-Out saldırı senaryolarına dokunmamasından dolayı dengeleme kaynaklı olmayıp, İterasyon 2 için simülasyon boru hattının yeniden çalıştırılması sırasında oluşan doğal pencere zamanlaması farklılığından kaynaklanmaktadır; Hold-Out senaryolar eğitim ve doğrulamadan %100 izole kalmıştır.*
+
 ![Şekil 6.1. İterasyon 1 ve İterasyon 2 Hold-Out test performans karşılaştırması](../sekiller/sekil_6_1_iterasyon_karsilastirma.png)
 
 ## 6.3. Eğitim Süreci ve Yakınsama Davranışı
 
-İterasyon 2 eğitim sürecine ait kayıp ve doğruluk eğrileri Şekil 6.2'de verilmektedir. İlk epoch'ta eğitim kaybı `0,6806` ve eğitim doğruluğu `%87,59` iken, 2. epoch sonunda doğrulama kaybı `0,2646` düzeyine inmiş ve doğrulama doğruluğu `%100,0`'a ulaşmıştır. `CosineAnnealingLR` ve `label_smoothing = 0,05` etkisiyle eğitim kaybı 24. epoch'ta `0,2601` seviyesine pürüzsüz biçimde yakınsamış (`val_loss = 0,2605`, `val_f1 = 1,0000`), aşırı uyum (*overfitting*) belirtisi gözlenmeden erken durdurma gerçekleşmiştir.
+İterasyon 2 eğitim sürecine ait kayıp ve doğruluk eğrileri Şekil 6.2'de verilmektedir. İlk epoch'ta eğitim kaybı `0,6806` ve eğitim doğruluğu `%87,59` iken, 2. epoch sonunda doğrulama kaybı `0,2646` düzeyine inmiş ve doğrulama doğruluğu `%100,0`'a ulaşmıştır. `CosineAnnealingLR` ve `label_smoothing = 0,05` etkisiyle eğitim kaybı 24. epoch'ta `0,2601` seviyesine pürüzsüz biçimde yakınsamış (`val_loss = 0,2605`, `val_f1 = 1,0000`) ve doğrulama kümesinin 2. epoch'tan itibaren %100,0 doğrulukta doyuma ulaşmasıyla birlikte 24. epoch'ta erken durdurma gerçekleşmiştir (doğrulama kümesindeki %100,0 doyum ile görülmemiş Hold-Out test kümesindeki %93,96 başarım arasındaki 6 puanlık dağılım farkı Bölüm 7.4'te değerlendirilmektedir).
 
-Eğitim sürecindeki dönüm noktalarına ait seçili epoch ölçümleri Tablo 6.2'de özetlenmektedir. Görüldüğü üzere en iyi doğrulama kaybına (`0,2604`) 16. ve 20. epoch'larda ulaşılmış, sonraki sekiz epoch boyunca doğrulama bileşik skorunda iyileşme gerçekleşmediği için erken durdurma mekanizması 24. epoch'ta eğitimi sonlandırarak en iyi kontrol noktasını `cyber_hybrid_net.pt` olarak saklamıştır. Toplam eğitim süresinin yalnızca `7,74 s` olması, modelin yeni saldırı senaryoları eklendiğinde saniyeler içinde yeniden eğitilebilmesine olanak tanımaktadır.
+Eğitim sürecindeki dönüm noktalarına ait seçili epoch ölçümleri Tablo 6.2'de özetlenmektedir. Görüldüğü üzere en iyi doğrulama bileşik skoruna (`val_loss = 0,2604`) 16. epoch'ta ulaşılmış (20. epoch yalnızca dört ondalık yuvarlamada aynı kayıp değerini vermiştir), katı iyileşme koşulu (`score > best_score`) sonraki sekiz epoch boyunca sağlanmadığı için erken durdurma mekanizması 24. epoch'ta eğitimi sonlandırarak 16. epoch kontrol noktasını `cyber_hybrid_net.pt` olarak saklamıştır. Toplam eğitim süresinin yalnızca `7,74 s` olması, modelin yeni saldırı senaryoları eklendiğinde saniyeler içinde yeniden eğitilebilmesine olanak tanımaktadır.
 
 Tablo 6.2. Seçili epoch'larda CyberHybridNet eğitim ve doğrulama metrikleri (`training_report.json`)
 
@@ -75,7 +77,7 @@ Eğitim ve doğrulama kümelerinden tamamen izole edilmiş `test.npz` (`N = 447`
 - **Çapraz Saldırı Karışması:** **0** *(hiçbir saldırı sınıfı başka bir saldırı sınıfına atanmamıştır)*
 - **Ortalama Çıkarım Gecikmesi (`RTX 4050 GPU`, `batch_size = 32`):** **0,0391 ms / örnek**
 
-Elde edilen `0,0391 ms / örnek` (`batch_size = 32` yığınlarla ölçülmüştür) çıkarım gecikmesi, ölçülen örnek başına gecikme doğrusal olarak ölçeklendiğinde tek bir 3 saniyelik pencerede 100 eşzamanlı aktif istemci için dahi yaklaşık 4 ms mertebesinde bir ileri geçiş süresine işaret etmektedir. Bu hız, üç saniyelik savunma döngüsü bütçesinin yalnızca çok küçük bir bölümünü oluşturmaktadır. Tablo 6.3 ve Şekil 6.3'te sınıf bazlı kesinlik, duyarlılık ve F1-skoru değerleri; Tablo 6.4 ve Şekil 6.4'te ise test kümesinin karışıklık matrisi sunulmaktadır.
+Elde edilen `0,0391 ms / örnek` GPU (`RTX 4050`, `batch_size = 32`) çıkarım gecikmesi 100 aktif istemci için ~4 ms'ye karşılık gelirken, GPU'suz canlı Docker konteynerinde (`CPU`, toplu `[K, 8, 24]` geçişi) ölçülen gerçek gecikme de `0,40 ms` düzeyindedir (Şekil 3.3); her iki ortamda da 3 saniyelik bütçenin çok altındadır. Tablo 6.3 ve Şekil 6.3'te sınıf bazlı kesinlik, duyarlılık ve F1-skoru değerleri; Tablo 6.4 ve Şekil 6.4'te ise test kümesinin karışıklık matrisi sunulmaktadır.
 
 Tablo 6.3. Test kümesi (`N = 447`) sınıf bazlı başarım metrikleri
 
@@ -103,7 +105,7 @@ Tablo 6.4. Hold-Out test kümesi karışıklık matrisi (`N = 447`)
 
 ![Şekil 6.4. Hold-Out test kümesi karışıklık matrisi ısı haritası](../sekiller/sekil_6_4_karisiklik_matrisi.png)
 
-Karışıklık matrisi incelendiğinde öne çıkan en önemli bulgu, modelin beş saldırı ve izdiham sınıfının tamamında (`FLASH_CROWD`, `L7_DOS`, `BRUTE_FORCE`, `WEB_SCAN`, `C2_EXFIL`) **%100,00 kesinlik** elde etmiş olmasıdır. Toplam 27 hatalı tahminin (%6,04) tamamı, saldırı oturumlarının ilk ön-ek adımlarının (`L7_DOS` için 4, `BRUTE_FORCE` için 15, `C2_EXFIL` için 8 örnek) yeterli kanıt birikene kadar temkinli biçimde `NORMAL` sınıfında tutulmasından kaynaklanmaktadır.
+Karışıklık matrisi incelendiğinde öne çıkan en önemli bulgu, modelin beş saldırı ve izdiham sınıfının tamamında (`FLASH_CROWD`, `L7_DOS`, `BRUTE_FORCE`, `WEB_SCAN`, `C2_EXFIL`) **%100,00 kesinlik** elde etmiş olmasıdır. Toplam 27 hatalı tahminin (%6,04) tamamı saldırı sınıflarından `NORMAL` sınıfına düşmektedir. `test.npz` üzerinde yapılan adım uzunluğu incelemesi, bu 27 hatanın **20'sinin (%74,1)** saldırı oturumlarının ilk ön-ek adımlarından (`L7_DOS` için 4/4 `k = 2`, `C2_EXFIL` için 8/8 `k = 2`, `BRUTE_FORCE` için 8/15 `k = 2–3`), kalan **7'sinin (%25,9)** ise çok düşük hızlı `bruteforce_password_spray` oturumlarının tam 8 adımlı pencerelerinden (`k = 8`) kaynaklandığını göstermektedir.
 
 ## 6.5. Senaryo Bazlı Hold-Out Kırılımı
 
@@ -123,7 +125,7 @@ Tablo 6.5. Test kümesi senaryo bazlı doğruluk kırılımı (`test.npz`)
 
 ![Şekil 6.5. Test kümesi senaryo bazlı doğruluk kırılımı](../sekiller/sekil_6_5_holdout_senaryo.png)
 
-Modelin eğitimde yalnızca `ffuf` ve Python OWASP problarıyla öğrendiği `WEB_SCAN` kavramını tamamen görülmemiş `sqlmap` aracı üzerinde **%100,0** (52/52) doğrulukla yakalaması, ayrıca eğitimde görmediği `slowhttptest` C aracında **%86,7** ve `1,6 s` periyotlu gizli C2 akışında **%93,3** başarı sağlaması, öğrenilen temsillerin araç bağımlı ezberden uzak olduğunu doğrulamaktadır.
+Modelin eğitimde yalnızca `ffuf` ve Python OWASP problarıyla öğrendiği `WEB_SCAN` kavramını tamamen görülmemiş `sqlmap` aracı üzerinde **%100,0** (52/52) doğrulukla yakalaması, ayrıca eğitimde görmediği `slowhttptest` C aracında **%86,7** ve `1,6 s` periyotlu gizli C2 akışında **%93,3** başarı sağlaması, öğrenilen temsillerin araç bağımlı ezberden uzak olduğunu desteklemektedir.
 
 ## 6.6. Yazılım Kalitesi, Birim Testleri ve Canlı Boru Hattı Doğrulaması
 
@@ -134,8 +136,10 @@ Tablo 6.6. Yazılım kalitesi ve uçtan uca boru hattı doğrulama sonuçları
 | Doğrulama Aracı / Komut | Kapsam | Gözlenen Sonuç |
 |---|---|---|
 | `ruff check agents tests services simulation` | Tüm kaynak ve test modüllerinde statik kod denetimi | **0 hata** (`All checks passed!`) |
-| `python -m pytest -v --ignore=tests/test_auth_service.py` | 6 test dosyasında birim ve entegrasyon testleri | **34 / 34 geçti** (`7,59 s`) |
+| `python -m pytest -v --ignore=tests/test_auth_service.py` | 6 test dosyasında birim ve entegrasyon testleri | **34 / 34 geçti** (örnek koşum: ~7,6 s) |
 | `python -m agents.ml.test_live_pipeline` | 6 sınıf + Allowlist Kırmızı Çizgi canlı uçtan uca testi | **7 / 7 senaryo geçti** |
+
+*Not: `tests/test_auth_service.py` dosyası yerel konak makinedeki FastAPI/Starlette sürüm uyumsuzluğu nedeniyle konak `pytest` koşumunda hariç tutulmuş olup `auth-service` konteyner ortamında sabitlenmiş bağımlılık sürümleriyle çalışmaktadır; `pytest` süresi donanım yüküne göre değişiklik gösterebilir.*
 
 Birim testleri; çoklu IP batch teşhisini (gürültülü normal trafik arkasındaki gizli C2 tespiti), 24 saniyelik beaconing ve `408` özniteliklerini, `Executor` IP doğrulama, hata yakalama ve `block_ip` / `rate_limit` allowlist kırmızı çizgi korumasını, `VerifierAgent` güven kapısı eşiklerini, girdi temizlemeyi (`sanitize_text`) ve sıfır sızıntılı veri bölmeyi kapsamaktadır. Canlı boru hattı doğrulamasında (`test_live_pipeline`) ise yedi siber güvenlik senaryosunun tamamı sıfır hatayla doğrulanmıştır:
    - `NORMAL` (%95 güven → `observe` onaylandı),

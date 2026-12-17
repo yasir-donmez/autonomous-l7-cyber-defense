@@ -7,9 +7,12 @@ tez/bolumler/*.md dosyalarını birebir şablon kurallarına uygun biçimde
 tez/Bitirme_Tezi_Yasir_Donmez.docx dosyasına derler.
 """
 import copy
+import io
 import re
 from pathlib import Path
 from typing import List, Optional, Tuple
+
+from PIL import Image
 
 from docx import Document
 from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
@@ -23,6 +26,15 @@ BOLUM_DIR = TEZ_DIR / "bolumler"
 TEMPLATE_DOCX = TEZ_DIR / "MS WORD Bitirme Projesi Şablonu v1.docx"
 OUT_DOCX = TEZ_DIR / "Bitirme_Tezi_Yasir_Donmez.docx"
 FALLBACK_DOCX = TEZ_DIR / "Bitirme_Tezi_Yasir_Donmez_Guncel.docx"
+
+ROTATE_FULLPAGE_FIGURES = {
+    "sekil_3_1_sistem_mimarisi.png",
+    "sekil_4_1_trafik_ekosistemi.png",
+    "sekil_4_2_veri_pipeline_ve_bolme.png",
+    "sekil_5_1_cyberhybridnet_mimari.png",
+    "sekil_5_2_ajan_mapek_akis.png",
+    "sekil_5_3_yapay_zeka_mudahale_akisi.png",
+}
 
 THESIS_TITLE_TR = "Otonom L7 Siber Savunma ve Mikroservis Güvenlik Mimarisi"
 THESIS_TITLE_EN = "Autonomous L7 Cyber Defense and Microservice Security Architecture"
@@ -993,6 +1005,7 @@ def render_body_file(doc: Document, md_text: str, base_dir: Path, is_first_chapt
     eq_counter = 0
     is_special_section = False  # Kaynaklar veya Ekler
     is_appendix_section = False
+    last_ended_with_page_break = False
 
     while i < n:
         stripped = lines[i].strip()
@@ -1002,6 +1015,7 @@ def render_body_file(doc: Document, md_text: str, base_dir: Path, is_first_chapt
 
         # Kod bloğu
         if stripped.startswith("```"):
+            last_ended_with_page_break = False
             i += 1
             code_lines = []
             while i < n and not lines[i].strip().startswith("```"):
@@ -1067,9 +1081,10 @@ def render_body_file(doc: Document, md_text: str, base_dir: Path, is_first_chapt
                 fig_counter = 0
                 tbl_counter = 0
                 eq_counter = 0
-                if not is_first_chapter:
+                if not is_first_chapter and not last_ended_with_page_break:
                     add_page_break_para(doc)
                 doc.add_paragraph(title_only, style="Heading 1")
+                last_ended_with_page_break = False
             i += 1
             continue
 
@@ -1119,19 +1134,41 @@ def render_body_file(doc: Document, md_text: str, base_dir: Path, is_first_chapt
             cap_title = re.sub(r"^Şekil\s+\d+\.\d+\.\s*", "", raw_cap)
             fig_counter += 1
 
-            p_sp = doc.add_paragraph("", style="BOŞLUK")
-            p_sp.paragraph_format.keep_with_next = True
-
-            if img_path.exists():
+            if img_path.exists() and img_path.name in ROTATE_FULLPAGE_FIGURES:
+                if not last_ended_with_page_break:
+                    add_page_break_para(doc)
+                with Image.open(img_path) as im:
+                    rot = im.rotate(90, expand=True)
+                    rw, rh = rot.size
+                    bio = io.BytesIO()
+                    rot.save(bio, format="PNG")
+                    bio.seek(0)
+                max_w_cm, max_h_cm = 14.5, 20.8
+                scale = min(max_w_cm / rw, max_h_cm / rh)
+                height_cm = rh * scale
                 p_img = doc.add_paragraph(style="ŞekilNesnesi")
                 p_img.paragraph_format.keep_with_next = True
-                p_img.paragraph_format.space_before = Pt(4)
-                p_img.paragraph_format.space_after = Pt(2)
-                p_img.add_run().add_picture(str(img_path), width=Cm(14.5))
+                p_img.paragraph_format.space_before = Pt(0)
+                p_img.paragraph_format.space_after = Pt(4)
+                p_img.add_run().add_picture(bio, height=Cm(height_cm))
                 add_figure_caption(doc, current_chap_num, fig_counter, cap_title)
+                add_page_break_para(doc)
+                last_ended_with_page_break = True
             else:
-                p_miss = doc.add_paragraph(f"[Eksik Şekil: {rel_path}]")
-                p_miss.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                last_ended_with_page_break = False
+                p_sp = doc.add_paragraph("", style="BOŞLUK")
+                p_sp.paragraph_format.keep_with_next = True
+
+                if img_path.exists():
+                    p_img = doc.add_paragraph(style="ŞekilNesnesi")
+                    p_img.paragraph_format.keep_with_next = True
+                    p_img.paragraph_format.space_before = Pt(4)
+                    p_img.paragraph_format.space_after = Pt(2)
+                    p_img.add_run().add_picture(str(img_path), width=Cm(14.5))
+                    add_figure_caption(doc, current_chap_num, fig_counter, cap_title)
+                else:
+                    p_miss = doc.add_paragraph(f"[Eksik Şekil: {rel_path}]")
+                    p_miss.alignment = WD_ALIGN_PARAGRAPH.CENTER
             i += 1
             continue
 
@@ -1192,6 +1229,7 @@ def render_body_file(doc: Document, md_text: str, base_dir: Path, is_first_chapt
             continue
 
         # Normal paragraf veya Kaynakça satırı
+        last_ended_with_page_break = False
         para_lines = [stripped]
         i += 1
         while i < n:

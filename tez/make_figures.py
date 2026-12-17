@@ -186,7 +186,7 @@ def make_per_class_metrics():
     for bars in (b1, b2, b3):
         for b in bars:
             h = b.get_height()
-            ax.text(b.get_x() + b.get_width() / 2, h + 1.0, f"{h:.1f}".replace(".", ","), ha="center", va="bottom", fontsize=7.3)
+            ax.text(b.get_x() + b.get_width() / 2, h + 1.0, f"{h:.2f}".replace(".", ","), ha="center", va="bottom", fontsize=6.4)
 
     ax.set_xticks(x)
     ax.set_xticklabels(CLASS_NAMES, fontsize=9.5, fontweight="bold")
@@ -220,9 +220,10 @@ def make_iteration_comparison():
     b2 = ax.bar(x + w / 2, iter2, w, label="İterasyon 2 (Kapsam İyileştirmesi Sonrası)", color="#2563EB", edgecolor="#1E293B", linewidth=0.5)
 
     for bars in (b1, b2):
-        for b in bars:
+        for idx_b, b in enumerate(bars):
             h = b.get_height()
-            ax.text(b.get_x() + b.get_width() / 2, h + 1.2, f"%{h:.1f}".replace(".", ","), ha="center", va="bottom", fontsize=8.2, fontweight="bold")
+            fmt = f"%{h:.2f}" if idx_b >= 3 else f"%{h:.1f}"
+            ax.text(b.get_x() + b.get_width() / 2, h + 1.2, fmt.replace(".", ","), ha="center", va="bottom", fontsize=8.0, fontweight="bold")
 
     ax.set_xticks(x)
     ax.set_xticklabels(categories, fontsize=9, fontweight="bold")

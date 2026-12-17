@@ -2,9 +2,10 @@
 tez/upgrade_pdf_images.py
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 Word'ün PDF dışa aktarımında 200 DPI'ya düşürdüğü şekil görsellerini,
-sayfa düzenini veya metni değiştirmeden doğrudan PDF içindeki XObject
+sayfa düzenini veya metni değiştirmeden doğrudan PDF içindeki aktif XObject
 görüntülerini tez/sekiller/*.png kaynaklarının tam doğal çözünürlüğüyle
-(5K/4K kayıpsız PNG) değiştirir.
+(5K/4K kayıpsız PNG; saat yönünün tersine 90° döndürülmüş tam sayfa
+şekiller dahil) değiştirir.
 """
 import io
 import os
@@ -33,8 +34,10 @@ def collect_ordered_figure_paths() -> List[Path]:
     return paths
 
 
-def to_lossless_rgb_png_bytes(img_path: Path) -> bytes:
+def to_lossless_rgb_png_bytes(img_path: Path, rotate_ccw90: bool = False) -> bytes:
     with Image.open(img_path) as im:
+        if rotate_ccw90:
+            im = im.rotate(90, expand=True)
         if im.mode in ("RGBA", "LA") or ("transparency" in im.info):
             rgba = im.convert("RGBA")
             bg = Image.new("RGB", rgba.size, (255, 255, 255))
@@ -56,28 +59,30 @@ def upgrade_pdf_images(pdf_path: Path = IN_PDF) -> Path:
 
     pdf_imgs = []
     for pno in range(len(doc)):
-        for info in doc[pno].get_images(full=True):
-            # (page_idx, xref, width, height)
-            pdf_imgs.append((pno, info[0], info[2], info[3]))
+        for info in doc[pno].get_image_info(xrefs=True):
+            pdf_imgs.append((pno, info["xref"], info["width"], info["height"]))
 
     if len(pdf_imgs) != len(fig_paths):
         raise RuntimeError(
-            f"PDF içindeki görsel sayısı ({len(pdf_imgs)}) ile tez şekil sayısı ({len(fig_paths)}) eşleşmiyor!"
+            f"PDF içindeki aktif görsel sayısı ({len(pdf_imgs)}) ile tez şekil sayısı ({len(fig_paths)}) eşleşmiyor!"
         )
 
     for idx, ((pno, xref, pw, ph), fig_path) in enumerate(zip(pdf_imgs, fig_paths), 1):
         with Image.open(fig_path) as src_im:
             sw, sh = src_im.size
+        rotate_ccw90 = (pw < ph) and (sw > sh)
+        eff_w, eff_h = (sh, sw) if rotate_ccw90 else (sw, sh)
         pdf_ar = pw / max(ph, 1)
-        src_ar = sw / max(sh, 1)
+        src_ar = eff_w / max(eff_h, 1)
         if abs(pdf_ar - src_ar) > 0.03:
             raise ValueError(
-                f"En-boy oranı uyuşmazlığı (Şekil #{idx}): PDF={pw}x{ph} ({pdf_ar:.3f}) vs {fig_path.name}={sw}x{sh} ({src_ar:.3f})"
+                f"En-boy oranı uyuşmazlığı (Şekil #{idx}): PDF={pw}x{ph} ({pdf_ar:.3f}) vs {fig_path.name}={eff_w}x{eff_h} ({src_ar:.3f})"
             )
 
-        png_bytes = to_lossless_rgb_png_bytes(fig_path)
+        png_bytes = to_lossless_rgb_png_bytes(fig_path, rotate_ccw90=rotate_ccw90)
         doc[pno].replace_image(xref, stream=png_bytes)
-        print(f"  [{idx:02d}/17] S.{pno + 1}: {pw}x{ph} -> {sw}x{sh} ({fig_path.name})")
+        rot_tag = " [90° CCW]" if rotate_ccw90 else ""
+        print(f"  [{idx:02d}/17] S.{pno + 1}: {pw}x{ph} -> {eff_w}x{eff_h}{rot_tag} ({fig_path.name})")
 
     tmp_pdf = TEZ_DIR / "_tmp_hd_upgrade.pdf"
     doc.save(str(tmp_pdf), garbage=4, deflate=True)

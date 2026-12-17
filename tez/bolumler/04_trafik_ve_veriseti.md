@@ -42,7 +42,7 @@ Saldırı trafiğinin yalnızca tek bir özel betikle üretilmesi hâlinde model
 Beş gerçek aracın yapılandırma detayları şöyledir:
 - **`K6Driver` (`k6 v0.54.0`):** `ddos_http_flood_k6.yaml` senaryosu için dinamik bir JavaScript yük testi betiği oluşturur; 8 farklı IP'yi sanal kullanıcılara (`__VU % ips.length`) dağıtarak yüksek RPS'li dağıtık GET flood üretir ve `--summary-export` JSON çıktısından gerçek sayıları okur.
 - **`SlowHttpDriver` (`slowhttptest`):** `dos_slowloris_slowhttptest.yaml` senaryosunda C tabanlı `slowhttptest` aracını `-H -c 120 -i 10 -r 6 -t GET -l 24 -g` bayraklarıyla çalıştırır [10]. Araç `X-Forwarded-For` başlığı göndermeyip konteynerin gerçek kaynak IP'sini kullandığı için sürücü `_detect_container_ip()` ile bu IP'yi tespit edip manifestoya kaydeder; CSV raporundan bağlantı ve kapanma sayılarını okur. Çevrimdışı veri etiketlemede bu IP zaman penceresi içinde `L7_DOS` olarak temiz biçimde ayrıştırılırken, canlı modda tek konteyner adresi korumalı altyapı listesinde (`ALLOWLIST`) yer alır.
-- **`HydraDriver` (`THC-Hydra v9.5`):** `bruteforce_dictionary_hydra.yaml` senaryosunda 5 kullanıcı ve 18 hatalı paroladan oluşan listeyi `http-post-form` modülüyle `/auth/login` uç noktasına eşzamanlı 6 IP üzerinden uygular.
+- **`HydraDriver` (`THC-Hydra v9.5`):** `bruteforce_dictionary_hydra.yaml` senaryosunda 5 kullanıcı ve 18 hatalı paroladan oluşan listeyi `http-post-form` modülüyle `/auth/login` uç noktasına eşzamanlı 6 IP üzerinden uygular (kısa süreli yüksek yoğunluklu yapısı nedeniyle dengelenmiş veri kümesinde 9 eğitim ve 3 doğrulama olmak üzere 12 sekanslık temsile sahiptir).
 - **`FfufDriver` (`ffuf v2.1.0`):** `scan_directory_ffuf.yaml` senaryosunda `.env`, `.git/HEAD`, `actuator/heapdump`, `wp-config.php.bak` ve `etc/passwd` yollarını içeren genişletilmiş 62 girdilik kelime listesini 3 turda (sorgu varyasyonlarıyla) 6 IP üzerinden tarar ve JSON raporunu ayrıştırır.
 - **`SqlmapDriver` (`sqlmap`):** `scan_sqli_sqlmap.yaml` senaryosunda `/orders?id=1&category=electronics` üzerinde `--batch --flush-session --level 1 --risk 1` parametreleriyle 4 IP üzerinden otomatik SQLi keşif taraması yürütür.
 
@@ -54,22 +54,22 @@ Tablo 4.2. 14 senaryolu hibrit simülasyon kataloğu ve veri bölme rolleri
 |---:|---|---|---|---|---|
 | 1 | `normal_ecommerce` | `NORMAL` | `normal_persona` | 45 IP (Dağıtık) | Train / Val / Test (Grup) |
 | 2 | `flash_crowd_campaign` | `FLASH_CROWD` | `normal_persona` | 35 IP (Dağıtık) | Train / Val / Test (Grup) |
-| 3 | `dos_http_flood_single` | `L7_DOS` | `python_custom` | 1 IP × 6 Tekrar | Train / Val / Test (Grup) |
-| 4 | `ddos_http_flood_k6` | `L7_DOS` | `k6` | 8 IP (Dağıtık) | Train / Val / Test (Grup) |
-| 5 | `dos_slowloris_python` | `L7_DOS` | `python_custom` | 6 IP (Dağıtık) | Train / Val / Test (Grup) |
+| 3 | `dos_http_flood_single` | `L7_DOS` | `python_custom` | 1 IP × 6 Tekrar | Train / Val (Grup) |
+| 4 | `ddos_http_flood_k6` | `L7_DOS` | `k6` | 8 IP (Dağıtık) | Train / Val (Grup) |
+| 5 | `dos_slowloris_python` | `L7_DOS` | `python_custom` | 6 IP (Dağıtık) | Train / Val (Grup) |
 | 6 | `dos_slowloris_slowhttptest` | `L7_DOS` | `slowhttptest` | Konteyner IP × 2 | **Hold-Out Test** |
-| 7 | `bruteforce_dictionary_hydra` | `BRUTE_FORCE` | `hydra` | 6 IP (Dağıtık) | Train / Val / Test (Grup) |
-| 8 | `bruteforce_credential_stuffing` | `BRUTE_FORCE` | `python_custom` | 10 IP (Dağıtık) | Train / Val / Test (Grup) |
+| 7 | `bruteforce_dictionary_hydra` | `BRUTE_FORCE` | `hydra` | 6 IP (Dağıtık) | Train / Val (Grup) |
+| 8 | `bruteforce_credential_stuffing` | `BRUTE_FORCE` | `python_custom` | 10 IP (Dağıtık) | Train / Val (Grup) |
 | 9 | `bruteforce_password_spray` | `BRUTE_FORCE` | `python_custom` | 8 IP (Dağıtık) | **Hold-Out Test** |
-| 10 | `scan_directory_ffuf` | `WEB_SCAN` | `ffuf` | 6 IP (Dağıtık) | Train / Val / Test (Grup) |
-| 11 | `scan_owasp_probes` | `WEB_SCAN` | `python_custom` | 10 IP (Dağıtık) | Train / Val / Test (Grup) |
+| 10 | `scan_directory_ffuf` | `WEB_SCAN` | `ffuf` | 6 IP (Dağıtık) | Train / Val (Grup) |
+| 11 | `scan_owasp_probes` | `WEB_SCAN` | `python_custom` | 10 IP (Dağıtık) | Train / Val (Grup) |
 | 12 | `scan_sqli_sqlmap` | `WEB_SCAN` | `sqlmap` | 4 IP (Dağıtık) | **Hold-Out Test** |
-| 13 | `c2_beaconing_exfil` | `C2_EXFIL` | `python_custom` | 14 IP (Dağıtık) | Train / Val / Test (Grup) |
+| 13 | `c2_beaconing_exfil` | `C2_EXFIL` | `python_custom` | 14 IP (Dağıtık) | Train / Val (Grup) |
 | 14 | `c2_stealth_exfil` | `C2_EXFIL` | `python_custom` | 8 IP (Dağıtık) | **Hold-Out Test** |
 
 ## 4.4. Log Toplama, Zemin Gerçeği Etiketleme ve Öznitelik Çıkarımı
 
-Tam veri üretim boru hattı (`simulation/run_simulation.py`) altı aşamada çalışır: önce `validator.py` ile 14 YAML dosyası Pydantic şemasına göre doğrulanır; ardından `LogCollector` Nginx log dosyasını ve manifestoyu sıfırlar, senaryolar iki tam tur (`rounds = 2`, senaryo başına `24s`) boyunca eşzamanlı normal trafikle koşturulur ve her koşum `ScenarioManifestRecord` olarak kaydedilir.
+Tam veri üretim boru hattı (`simulation/run_simulation.py`) altı aşamada çalışır: önce `validator.py` ile 14 YAML dosyası Pydantic şemasına göre doğrulanır; ardından `LogCollector` Nginx log dosyasını ve manifestoyu sıfırlar, senaryolar varsayılan tek tur yerine `--rounds 2` parametresiyle iki tam tur (senaryo başına `24s`) boyunca eşzamanlı normal trafikle koşturulur ve her koşum `ScenarioManifestRecord` olarak kaydedilir.
 
 Dördüncü aşamada `GroundTruthLabeler` (`simulation/pipeline/labeler.py`), ham log satırlarını yalnızca zaman aralığına göre değil, **zaman penceresi + gerçek istemci IP'si** (`X-Forwarded-For` veya `remote_addr`) eşleşmesiyle etiketler. Saldırı senaryosu sırasında arka planda çalışan meşru IP'lerin ürettiği istekler `normal_background` senaryosu altında `NORMAL` olarak ayrılırken, zaman penceresi dışındaki 181 artık satır veri kirliliğini önlemek için dışlanmıştır. Böylece 35.177 ham JSON satırından 34.996 temiz etiketli log kaydı elde edilmiştir. Ham log izlerinden zemin gerçeği etiketlemesine, 24 boyutlu öznitelik çıkarımına, grup dengelemeye ve sızıntısız iki katmanlı bölmeye kadar uzanan uçtan uca veri boru hattı Şekil 4.2'de özetlenmektedir.
 
@@ -77,7 +77,7 @@ Dördüncü aşamada `GroundTruthLabeler` (`simulation/pipeline/labeler.py`), ha
 
 ### 4.4.1. 24 Boyutlu Öznitelik Vektörü (`agents/ml/features.py`)
 
-Hem `DatasetBuilder` hem de canlı `BehaviorTracker` aynı `extract_step_features()` fonksiyonunu çağırarak her 3 saniyelik adımda istemci başına dört ana kategoride toplanan 24 boyutlu bir öznitelik vektörü üretir: (1) Hız ve Zamanlama (indeks 0–5), (2) HTTP Durum ve Yöntem Dağılımı (6–13), (3) Yük, Gecikme ve Küresel Bağlam (14–18) ve (4) İstek Yükü İmza ve Entropi Skorları (19–23). Özellikle varyasyon katsayısı (`cv`, indeks 4) ve periyodiklik skoru (`beacon_score`, indeks 5), yalnızca son 3 saniyeye değil istemcinin son 24 saniyelik `rolling_timestamps` geçmişine bakılarak hesaplanır (`len(intervals) >= 4`, `cv < 0,15` ve ortalama aralık `0,2–10,0 s`). Bu birleştirme, `0,8–1,6 s` aralıklı C2 sinyallerinin 3 saniyelik pencerede sıfır çıkmasını engeller ve sıfır eğitim-canlı uyumsuzluğu sağlar [12], [13].
+Hem `DatasetBuilder` hem de canlı `BehaviorTracker` aynı `extract_step_features()` fonksiyonunu çağırarak her 3 saniyelik adımda istemci başına dört ana kategoride toplanan 24 boyutlu bir öznitelik vektörü üretir: (1) Hız ve Zamanlama (indeks 0–5), (2) HTTP Durum ve Yöntem Dağılımı (6–13), (3) Yük, Gecikme ve Küresel Bağlam (14–18) ve (4) İstek Yükü İmza ve Entropi Skorları (19–23). Özellikle varyasyon katsayısı (`cv`, indeks 4) ve periyodiklik skoru (`beacon_score`, indeks 5), yalnızca son 3 saniyeye değil istemcinin son 24 saniyelik `rolling_timestamps` geçmişine bakılarak hesaplanır (`len(intervals) >= 4`, `cv < 0,15` ve ortalama aralık `0,2–10,0 s`). Bu birleştirme, `0,65–1,6 s` aralıklı C2 sinyallerinin (`c2_beaconing_exfil`: `0,65–1,15 s`; `c2_stealth_exfil`: `1,6 s`) 3 saniyelik pencerede sıfır çıkmasını engeller ve eğitim-canlı uyumsuzluğu riskini en aza indirir [12], [13].
 
 $$CV = min(σ(Δt) / μ(Δt), 2,0)   |   beacon_score = max(0, 1 − CV)  (n_aralık ≥ 4, CV < 0,15, 0,2 ≤ μ(Δt) ≤ 10,0 s)$$
 
@@ -122,7 +122,7 @@ Arka plan trafiği nedeniyle ham dizilerde baskın olan `NORMAL` sınıfını (2
 
 Ardından `DatasetSplitter` (`simulation/pipeline/splitter.py`) iki katmanlı **Katmanlı Grup Bölmesi** uygular [5]:
 - **1. Katman (Hold-Out Araç ve Varyant İzolasyonu):** `dos_slowloris_slowhttptest`, `bruteforce_password_spray`, `scan_sqli_sqlmap` ve `c2_stealth_exfil` senaryolarının tüm sekansları eğitim ve doğrulamadan %100 izole edilerek doğrudan `test.npz` kümesine atanır.
-- **2. Katman (Grup Bütünlüklü %70 / %15 / %15 Bölme):** Kalan senaryolar `(scenario|run_id|ip)` grup kimliğine göre tek parça hâlinde `train.npz`, `val.npz` ve `test.npz` kümelerine dağıtılır ve kümeler arası kesişimin boş küme olduğu (`zero_group_leakage = True`) çalışma zamanında `AssertionError` denetimiyle garanti altına alınır.
+- **2. Katman (Sınıf Bazlı Grup Bütünlüklü Bölme):** Kalan senaryolar `(scenario|run_id|ip)` grup kimliği bölünmeden tek parça hâlinde dağıtılır. Hold-Out test senaryosu bulunan dört saldırı sınıfında kalan eğitim/doğrulama senaryolarından test kümesine örnek aktarılmaz (`n_test = 0`) ve bu gruplar yaklaşık %85 `train.npz` / %15 `val.npz` olarak ayrılır; böylece saldırı sınıflarının test performansı %100 görülmemiş araç ve varyantlar üzerinde ölçülür. Hold-Out senaryosu bulunmayan `NORMAL` ve `FLASH_CROWD` sınıflarında ise gruplar %70 `train.npz` / %15 `val.npz` / %15 `test.npz` oranında bölünür. Kümeler arası `(scenario|run_id|ip)` grup kesişiminin boş küme olduğu (`zero_group_leakage = True`) çalışma zamanında `AssertionError` denetimiyle garanti altına alınır (aynı havuz IP adresi farklı bağımsız koşumlarda yeniden kullanılabilse de aynı oturumun örtüşen pencereleri asla kümeler arasına sızmaz).
 
 Tablo 4.4 ve Şekil 4.3, derlenen nihai veri kümesinin alt küme ve sınıf dağılımını göstermektedir. Tablo 4.5 ise altı sınıfın çıkarılan tensörlerdeki fiziksel öznitelik ortalamalarını sunarak verinin alan gerçekçiliğini doğrulamaktadır.
 
@@ -130,10 +130,10 @@ Tablo 4.4. Sıfır grup sızıntılı nihai veri kümesinin alt küme ve sınıf
 
 | Küme | Sekans Sayısı | Oran (%) | Tekil Grup | `NORMAL` | `FLASH_CROWD` | `L7_DOS` | `BRUTE_FORCE` | `WEB_SCAN` | `C2_EXFIL` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `train.npz` | 1.362 | %65,8 | 289 | 298 | 284 | 252 | 142 | 194 | 192 |
-| `val.npz` | 262 | %12,7 | 58 | 61 | 68 | 44 | 19 | 38 | 32 |
-| `test.npz` | 447 | %21,6 | 82 | 54 | 68 | 30 | 123 | 52 | 120 |
-| **Toplam** | **2.071** | **%100,0** | **429** | **413** | **420** | **326** | **284** | **284** | **344** |
+| `train.npz` | 1.362 | %65,77 | 289 | 298 | 284 | 252 | 142 | 194 | 192 |
+| `val.npz` | 262 | %12,65 | 58 | 61 | 68 | 44 | 19 | 38 | 32 |
+| `test.npz` | 447 | %21,58 | 82 | 54 | 68 | 30 | 123 | 52 | 120 |
+| **Toplam** | **2.071** | **%100,00** | **429** | **413** | **420** | **326** | **284** | **284** | **344** |
 
 ![Şekil 4.3. Sınıf ve alt küme bazında sekans dağılımı](../sekiller/sekil_4_3_veri_dagilimi.png)
 
@@ -147,3 +147,5 @@ Tablo 4.5. Sınıf bazlı gerçek öznitelik profili (son adım ortalamaları, `
 | `BRUTE_FORCE` | 2,51 | 0,000 | 1,000 | 0,000 | 0,000 | 0,184 | 0,229 | 196 B | 0,006 s | 0,080 | 0,000 |
 | `WEB_SCAN` | 5,00 | 0,331 | 0,116 | 0,000 | 0,552 | 0,037 | 0,217 | 596 B | 0,006 s | 0,121 | 0,634 |
 | `C2_EXFIL` | 0,92 | 1,000 | 0,000 | 0,000 | 0,000 | 0,906 | 0,016 | 13.079 B | 0,002 s | 0,054 | 0,000 |
+
+*Not: Oran toplamlarındaki 0,001 düzeyindeki farklar üç ondalık basamağa yuvarlamadan ve ihmal edilebilir düzeydeki diğer durum kodlarından kaynaklanmaktadır.*
